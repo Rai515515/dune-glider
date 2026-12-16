@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Setup done. Cloud compiles, tests pass (7/7), Linux build works.
+Building Slice 1. Latest committed task: T01 (DONE).
 
 ## Last session
 - Date: 2026-12-16
 - Tool: claude-code
-- Task: T00 (done)
-- What was done: public repo, cloud project creation, secrets set by Rahul, image version 4, test-results permission, 'Build succeeded!' line in CiBuild.cs.
-- Cloud result: PASS, https://github.com/Rai515515/dune-glider/actions/runs/49789116083
+- Task: T01
+- What was done: PlayerInputReader (new Input System)
+- Cloud result: check with tools/ai.sh cloud-status
 
 ## Next step
-T01 — Input reader (see TASKS.md).
+T02 — walk / run / jump.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.

@@ -1,7 +1,7 @@
 {
     "name": "DuneGlider.Runtime",
     "rootNamespace": "DuneGlider",
-    "references": [],
+    "references": ["Unity.InputSystem"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
