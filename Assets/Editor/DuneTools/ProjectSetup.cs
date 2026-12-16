@@ -32,6 +32,10 @@ namespace DuneTools
             // Linux (test target)
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.rahulgames.duneglider");
 
+            // Browser build: GitHub Pages cannot label compressed files, so let the page unpack them itself
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
+
             AssetDatabase.SaveAssets();
             Debug.Log("[DuneTools] PROJECT SETUP OK");
         }
