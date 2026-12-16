@@ -1,0 +1,61 @@
+// Third-person camera that orbits the player and does not go inside dunes.
+using DuneGlider.Player;
+using UnityEngine;
+
+namespace DuneGlider.CameraRig
+{
+    public class ThirdPersonCamera : MonoBehaviour
+    {
+        public Transform target;
+        public PlayerInputReader input;
+        public float distance = 5f;          // m
+        public float height = 1.6f;          // m above the target's feet
+        public float minPitch = -20f;        // degrees
+        public float maxPitch = 70f;         // degrees
+        public float followSmooth = 12f;
+        public float collisionRadius = 0.3f; // m
+        public LayerMask collisionMask = ~0;
+
+        float yaw;
+        float pitch = 15f;
+        readonly RaycastHit[] hits = new RaycastHit[16];
+
+        // The player's position is the middle of the capsule, so the feet are 1 m lower.
+        Vector3 Pivot => target.position + Vector3.up * (height - 1f);
+
+        void Start()
+        {
+            if (target == null) return;
+            yaw = target.eulerAngles.y;
+            transform.position = Pivot - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * distance;
+            transform.LookAt(Pivot);
+        }
+
+        void LateUpdate()
+        {
+            if (target == null) return;
+            if (input != null)
+            {
+                Vector2 look = input.Look;
+                yaw += look.x;
+                pitch = Mathf.Clamp(pitch - look.y, minPitch, maxPitch);
+            }
+
+            Vector3 pivot = Pivot;
+            Vector3 back = -(Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward);
+            float wanted = distance;
+            int count = Physics.SphereCastNonAlloc(pivot, collisionRadius, back, hits, distance,
+                collisionMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (hits[i].transform.root == target.root || hits[i].distance <= 0f) continue;
+                wanted = Mathf.Min(wanted, Mathf.Max(0.5f, hits[i].distance - 0.2f));
+            }
+
+            Vector3 goal = pivot + back * wanted;
+            transform.position = Vector3.Lerp(transform.position, goal,
+                1f - Mathf.Exp(-followSmooth * Time.deltaTime));
+            transform.LookAt(pivot);
+        }
+    }
+}

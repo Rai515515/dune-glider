@@ -10,7 +10,7 @@ Status values: `TODO`, `DOING`, `DONE`, `PARTIAL`, `BLOCKED`. Update the status 
 | T00 | Project setup (PROMPT_00) | DONE | cloud PASS 2026-12-16 |
 | T01 | Input reader | DONE | PlayerInputReader (new Input System) |
 | T02 | Walk / run / jump | DONE | walk, run, jump + tests |
-| T03 | Third-person camera | TODO | |
+| T03 | Third-person camera | DONE | orbit camera |
 | T04 | Wire player + camera into the test scene | TODO | Rahul play-tests after |
 | T05 | Slide math + tests | TODO | |
 | T06 | Slide controller (sliding on legs) | TODO | Rahul play-tests after |
