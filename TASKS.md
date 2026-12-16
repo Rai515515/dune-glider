@@ -21,7 +21,7 @@ Status values: `TODO`, `DOING`, `DONE`, `PARTIAL`, `BLOCKED`. Update the status 
 | T11 | Simple on-screen meters (HUD) | DONE | HUD |
 | T12 | Oasis water source | DONE | drinking |
 | T13 | Sandbuck animal (placeholder) | DONE | wander/flee |
-| T14 | Spear: stab, throw, meat | TODO | Rahul play-tests after |
+| T14 | Spear: stab, throw, meat | DONE | spear + meat |
 | T15 | Burrower worm: noise + alert math | TODO | |
 | T16 | Burrower worm: chase behaviour | TODO | Rahul play-tests after |
 | T17 | Death + respawn at camp | TODO | |

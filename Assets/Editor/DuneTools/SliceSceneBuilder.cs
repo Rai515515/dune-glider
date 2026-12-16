@@ -53,6 +53,7 @@ namespace DuneTools
         static void BuildSandbucks(Terrain terrain)
         {
             var hide = SceneCommon.Lit(Folder, "Sandbuck", new Color(0.45f, 0.28f, 0.15f));
+            var meat = SceneCommon.Lit(Folder, "Meat", new Color(0.65f, 0.12f, 0.1f));
             var spots = new[] { new Vector2(850f, 700f), new Vector2(866f, 712f),
                                 new Vector2(838f, 684f), new Vector2(872f, 690f) };
             for (int i = 0; i < spots.Length; i++)
@@ -61,7 +62,7 @@ namespace DuneTools
                 buck.transform.localScale = new Vector3(0.6f, 0.5f, 1.2f);
                 buck.transform.position = OnGround(terrain, spots[i].x, spots[i].y, 0.6f);
                 buck.AddComponent<Health>().maxHealth = 30f;
-                buck.AddComponent<SandbuckAI>();
+                buck.AddComponent<SandbuckAI>().meatMaterial = meat;
             }
         }
 

@@ -12,6 +12,7 @@ namespace DuneGlider.Animals
         public float fleeSpeed = 9f;       // m/s
         public float homeRadius = 60f;     // m
         public float standHeight = 0.6f;   // m, body centre above the sand
+        public Material meatMaterial;
 
         Health health;
         Transform player;
@@ -87,6 +88,14 @@ namespace DuneGlider.Animals
         {
             transform.Rotate(0f, 0f, 90f, Space.Self);
             transform.position += Vector3.down * 0.3f;
+
+            var meat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            meat.name = "Meat";
+            meat.transform.localScale = Vector3.one * 0.3f;
+            meat.transform.position = transform.position + Vector3.right * 0.9f;
+            Destroy(meat.GetComponent<Collider>());
+            if (meatMaterial != null) meat.GetComponent<MeshRenderer>().sharedMaterial = meatMaterial;
+            meat.AddComponent<MeatPickup>();
         }
     }
 }
