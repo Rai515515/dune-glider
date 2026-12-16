@@ -1,0 +1,39 @@
+// Sets project-wide settings from code, so nobody edits ProjectSettings/*.asset by hand.
+// Runs inside RebuildAll (cloud builds, or menu DuneTools > Rebuild Everything). Safe to run again.
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEngine;
+
+namespace DuneTools
+{
+    public static class ProjectSetup
+    {
+        [MenuItem("DuneTools/Apply Project Settings")]
+        public static void Run()
+        {
+            // Names (working name; change when the final name is chosen)
+            PlayerSettings.companyName = "RahulGames";
+            PlayerSettings.productName = "DuneGlider";
+
+            // Realistic look needs linear colour space
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+
+            // Keep everything as readable text + visible .meta files (good for git)
+            EditorSettings.serializationMode = SerializationMode.ForceText;
+            VersionControlSettings.mode = "Visible Meta Files";
+
+            // Android (release target, later)
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.rahulgames.duneglider");
+            // IL2CPP turns C# into machine code: faster on phones and much harder to reverse-engineer.
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26; // Android 8.0
+
+            // Linux (test target)
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.rahulgames.duneglider");
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[DuneTools] PROJECT SETUP OK");
+        }
+    }
+}
