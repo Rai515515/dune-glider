@@ -6,6 +6,7 @@ using System.IO;
 using DuneGlider.CameraRig;
 using DuneGlider.Player;
 using DuneGlider.Survival;
+using DuneGlider.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -89,6 +90,7 @@ namespace DuneTools
             player.AddComponent<SlideController>();
             player.AddComponent<Health>();
             player.AddComponent<SurvivalMeters>();
+            player.AddComponent<DebugHud>();
             player.AddComponent<TouchControls>();
 
             // --- Camera ---

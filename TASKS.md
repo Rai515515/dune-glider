@@ -18,7 +18,7 @@ Status values: `TODO`, `DOING`, `DONE`, `PARTIAL`, `BLOCKED`. Update the status 
 | T08 | Slice scene builder | DONE | Ember Basin scene, safe rocks, camp |
 | T09 | Day / night cycle | DONE | sun, moonlit nights |
 | T10 | Health + survival meters | DONE | water/food/health |
-| T11 | Simple on-screen meters (HUD) | TODO | Rahul play-tests after |
+| T11 | Simple on-screen meters (HUD) | DONE | HUD |
 | T12 | Oasis water source | TODO | |
 | T13 | Sandbuck animal (placeholder) | TODO | |
 | T14 | Spear: stab, throw, meat | TODO | Rahul play-tests after |

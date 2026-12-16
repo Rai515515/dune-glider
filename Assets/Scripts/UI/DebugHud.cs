@@ -1,0 +1,78 @@
+// Simple temporary on-screen meters, prompt text, FPS and slide speed.
+using DuneGlider.Player;
+using DuneGlider.Survival;
+using UnityEngine;
+
+namespace DuneGlider.UI
+{
+    public class DebugHud : MonoBehaviour
+    {
+        static string prompt;
+        static int promptFrame = -10;
+
+        SurvivalMeters meters;
+        Health health;
+        SlideController slide;
+        float fps = 60f;
+        GUIStyle label, centre;
+
+        // Call every frame while the prompt applies; it vanishes by itself afterwards.
+        public static void ShowPrompt(string text)
+        {
+            prompt = PlayerInputReader.TouchMode ? text.Replace("Press E", "Tap USE") : text;
+            promptFrame = Time.frameCount;
+        }
+
+        void Awake()
+        {
+            meters = GetComponent<SurvivalMeters>();
+            health = GetComponent<Health>();
+            slide = GetComponent<SlideController>();
+        }
+
+        void Update()
+        {
+            if (Time.unscaledDeltaTime > 0f) fps = Mathf.Lerp(fps, 1f / Time.unscaledDeltaTime, 0.05f);
+        }
+
+        void OnGUI()
+        {
+            // Draw on a 720-pixel-high virtual screen so it is readable on phones too.
+            float scale = Screen.height / 720f;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+            float width = Screen.width / scale;
+            if (label == null)
+            {
+                label = new GUIStyle(GUI.skin.label) { fontSize = 18 };
+                centre = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, fontSize = 24 };
+            }
+
+            string top = "FPS " + Mathf.RoundToInt(fps);
+            if (slide != null && slide.IsSliding) top += "    " + Mathf.RoundToInt(slide.SlideSpeed * 3.6f) + " km/h";
+            GUI.Label(new Rect(16f, 8f, 320f, 30f), top, label);
+
+            if (meters != null && health != null)
+            {
+                // Top left so the touch stick below stays clear.
+                Bar(40f, "Water", meters.Water, new Color(0.25f, 0.55f, 0.95f));
+                Bar(62f, "Food", meters.Food, new Color(0.95f, 0.6f, 0.2f));
+                Bar(84f, "Health", health.Current, new Color(0.85f, 0.2f, 0.2f));
+                string warning = meters.IsWaterLow ? "Thirsty" : meters.IsFoodLow ? "Hungry" : null;
+                if (warning != null) GUI.Label(new Rect(16f, 108f, 200f, 30f), warning, label);
+            }
+
+            if (Time.frameCount - promptFrame <= 1)
+                GUI.Label(new Rect(width / 2f - 320f, 470f, 640f, 40f), prompt, centre);
+        }
+
+        void Bar(float y, string name, float value, Color colour)
+        {
+            GUI.color = new Color(0f, 0f, 0f, 0.5f);
+            GUI.DrawTexture(new Rect(16f, y, 200f, 14f), Texture2D.whiteTexture);
+            GUI.color = colour;
+            GUI.DrawTexture(new Rect(16f, y, 2f * value, 14f), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUI.Label(new Rect(224f, y - 7f, 160f, 28f), name + " " + Mathf.CeilToInt(value), label);
+        }
+    }
+}
