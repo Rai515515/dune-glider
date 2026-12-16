@@ -8,7 +8,8 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
-2026-12-16 | claude-code | T05 | slide math | cloud RUNNING | DONE
+2026-12-16 | claude-code | T06 | sliding on legs | cloud RUNNING | DONE
+2026-12-16 | claude-code | T05 | slide math | cloud PASS | DONE
 2026-12-16 | claude-code | T04T | touch stick, buttons, look-drag | cloud PASS | DONE
 2026-12-16 | claude-code | T04 | player + camera in test scene | cloud PASS | DONE
 2026-12-16 | claude-code | T03 | orbit camera | cloud PASS | DONE
