@@ -4,13 +4,13 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Building Slice 1. Latest committed task: T17 (DONE).
+Building Slice 1. Latest committed task: T18 (DONE).
 
 ## Last session
 - Date: 2026-12-16
 - Tool: claude-code
-- Task: T17
-- What was done: respawn
+- Task: T18
+- What was done: shadow distance per quality level
 - Cloud result: check with tools/ai.sh cloud-status
 
 ## Next step

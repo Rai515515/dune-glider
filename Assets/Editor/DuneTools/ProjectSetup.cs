@@ -3,6 +3,7 @@
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace DuneTools
 {
@@ -35,6 +36,16 @@ namespace DuneTools
             // Browser build: GitHub Pages cannot label compressed files, so let the page unpack them itself
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
+
+            // Shorter shadows on phones keep the frame rate up.
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                var asset = QualitySettings.GetRenderPipelineAssetAt(i) as UniversalRenderPipelineAsset;
+                if (asset == null) continue;
+                asset.shadowDistance = QualitySettings.names[i].Contains("Mobile") ? 30f : 60f;
+                EditorUtility.SetDirty(asset);
+                Debug.Log("[DuneTools] quality " + QualitySettings.names[i] + " shadowDistance=" + asset.shadowDistance);
+            }
 
             AssetDatabase.SaveAssets();
             Debug.Log("[DuneTools] PROJECT SETUP OK");

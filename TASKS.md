@@ -25,7 +25,7 @@ Status values: `TODO`, `DOING`, `DONE`, `PARTIAL`, `BLOCKED`. Update the status 
 | T15 | Burrower worm: noise + alert math | DONE | worm math |
 | T16 | Burrower worm: chase behaviour | DONE | worm chase + dust |
 | T17 | Death + respawn at camp | DONE | respawn |
-| T18 | Quality levels (laptop / phone) | TODO | |
+| T18 | Quality levels (laptop / phone) | DONE | shadow distance per quality level |
 | T19 | First Android APK from the cloud | TODO | Rahul starts the cloud build |
 | T20 | Swap placeholders for Claude's art | WAIT | only when Assets/Art/IMPORT_GUIDE.md exists |
 
