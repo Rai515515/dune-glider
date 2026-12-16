@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Building Slice 1. Latest committed task: T03 (DONE).
+Building Slice 1. Latest committed task: T04 (DONE).
 
 ## Last session
 - Date: 2026-12-16
 - Tool: claude-code
-- Task: T03
-- What was done: orbit camera
+- Task: T04
+- What was done: player + camera in test scene
 - Cloud result: check with tools/ai.sh cloud-status
 
 ## Next step
-T04 — wire player and camera into the test scene.
+Touch controls for iPhone.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.

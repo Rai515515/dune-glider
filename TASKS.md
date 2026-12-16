@@ -11,7 +11,7 @@ Status values: `TODO`, `DOING`, `DONE`, `PARTIAL`, `BLOCKED`. Update the status 
 | T01 | Input reader | DONE | PlayerInputReader (new Input System) |
 | T02 | Walk / run / jump | DONE | walk, run, jump + tests |
 | T03 | Third-person camera | DONE | orbit camera |
-| T04 | Wire player + camera into the test scene | TODO | Rahul play-tests after |
+| T04 | Wire player + camera into the test scene | DONE | player + camera in test scene |
 | T05 | Slide math + tests | TODO | |
 | T06 | Slide controller (sliding on legs) | TODO | Rahul play-tests after |
 | T07 | Desert terrain builder (1.5 km) | TODO | |

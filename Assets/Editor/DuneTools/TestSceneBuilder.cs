@@ -3,6 +3,8 @@
 // Runs as part of RebuildAll (cloud build, or menu DuneTools > Rebuild Everything). Safe to run again.
 // To change the scene, change THIS FILE and run it again. Never edit the .unity file.
 using System.IO;
+using DuneGlider.CameraRig;
+using DuneGlider.Player;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -81,6 +83,8 @@ namespace DuneTools
             cc.radius = 0.4f;
             cc.center = Vector3.zero;
             player.transform.position = new Vector3(0f, HeightAt(0f, 0f) + 1.3f, 0f);
+            var reader = player.AddComponent<PlayerInputReader>();
+            player.AddComponent<PlayerMotor>();
 
             // --- Camera ---
             var camGo = new GameObject("Main Camera");
@@ -89,6 +93,9 @@ namespace DuneTools
             cam.nearClipPlane = 0.2f;
             cam.farClipPlane = 1500f;
             camGo.AddComponent<AudioListener>();
+            var follow = camGo.AddComponent<ThirdPersonCamera>();
+            follow.target = player.transform;
+            follow.input = reader;
             camGo.transform.position = player.transform.position + new Vector3(0f, 2.5f, -6f);
             camGo.transform.LookAt(player.transform.position + Vector3.up);
 
