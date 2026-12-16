@@ -42,6 +42,7 @@ namespace DuneTools
                 bool ok = report.summary.result == BuildResult.Succeeded;
                 Debug.Log("[DuneTools] BUILD " + (ok ? "OK" : "FAILED") + " target=" + target +
                           " path=" + path + " errors=" + report.summary.totalErrors);
+                if (ok) Debug.Log("Build succeeded!");
                 EditorApplication.Exit(ok ? 0 : 1);
             }
             catch (Exception e)
