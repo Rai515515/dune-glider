@@ -35,6 +35,12 @@ namespace DuneTools
             SceneCommon.PlayerAndCamera(Folder, spawn);
             new GameObject("Camp").transform.position = spawn;
 
+            var water = SceneCommon.Shape(PrimitiveType.Cylinder, "OasisWater",
+                SceneCommon.Lit(Folder, "Water", new Color(0.15f, 0.45f, 0.65f)), false);
+            water.transform.localScale = new Vector3(6f, 0.05f, 6f);
+            water.transform.position = OnGround(terrain, DesertTerrainBuilder.Oasis.x, DesertTerrainBuilder.Oasis.y, 0.15f);
+            water.AddComponent<WaterSource>();
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             Debug.Log("[DuneTools] SLICE SCENE OK: " + ScenePath);

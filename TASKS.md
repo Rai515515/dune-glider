@@ -19,7 +19,7 @@ Status values: `TODO`, `DOING`, `DONE`, `PARTIAL`, `BLOCKED`. Update the status 
 | T09 | Day / night cycle | DONE | sun, moonlit nights |
 | T10 | Health + survival meters | DONE | water/food/health |
 | T11 | Simple on-screen meters (HUD) | DONE | HUD |
-| T12 | Oasis water source | TODO | |
+| T12 | Oasis water source | DONE | drinking |
 | T13 | Sandbuck animal (placeholder) | TODO | |
 | T14 | Spear: stab, throw, meat | TODO | Rahul play-tests after |
 | T15 | Burrower worm: noise + alert math | TODO | |
