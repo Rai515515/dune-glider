@@ -1,6 +1,7 @@
 // Scene pieces shared by the builders: sun, sky, haze, player and camera.
 using DuneGlider.CameraRig;
 using DuneGlider.Player;
+using DuneGlider.Survival;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -80,6 +81,8 @@ namespace DuneTools
             var reader = player.AddComponent<PlayerInputReader>();
             player.AddComponent<PlayerMotor>();
             player.AddComponent<SlideController>();
+            player.AddComponent<Health>();
+            player.AddComponent<SurvivalMeters>();
             player.AddComponent<TouchControls>();
 
             var camGo = new GameObject("Main Camera");
