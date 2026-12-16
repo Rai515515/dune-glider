@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Building Slice 1. Latest committed task: T16 (DONE).
+Building Slice 1. Latest committed task: T17 (DONE).
 
 ## Last session
 - Date: 2026-12-16
 - Tool: claude-code
-- Task: T16
-- What was done: worm chase + dust
+- Task: T17
+- What was done: respawn
 - Cloud result: check with tools/ai.sh cloud-status
 
 ## Next step
-T17 — respawn.
+Rahul play-tests the whole slice.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.

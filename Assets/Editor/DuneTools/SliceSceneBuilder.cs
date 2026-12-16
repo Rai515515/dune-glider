@@ -1,6 +1,7 @@
 // Builds the playable slice "The Ember Basin" from code. Needs DesertTerrainBuilder to run first.
 using DuneGlider.Animals;
 using DuneGlider.Creatures;
+using DuneGlider.Player;
 using DuneGlider.Survival;
 using DuneGlider.World;
 using UnityEditor;
@@ -35,8 +36,10 @@ namespace DuneTools
             BuildRocks(terrain);
 
             var spawn = OnGround(terrain, 790f, 760f, 2f);
-            SceneCommon.PlayerAndCamera(Folder, spawn);
-            new GameObject("Camp").transform.position = spawn;
+            var player = SceneCommon.PlayerAndCamera(Folder, spawn);
+            var camp = new GameObject("Camp");
+            camp.transform.position = spawn;
+            player.AddComponent<RespawnManager>().camp = camp.transform;
 
             var water = SceneCommon.Shape(PrimitiveType.Cylinder, "OasisWater",
                 SceneCommon.Lit(Folder, "Water", new Color(0.15f, 0.45f, 0.65f)), false);
