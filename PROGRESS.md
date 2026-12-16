@@ -4,20 +4,20 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Not set up yet. Next: run PROMPT_00_setup.md (task T00).
+Project created in the cloud (6000.7.0f1). First full cloud check NOT run yet.
 
 ## Last session
-- Date: —
-- Tool: —
-- Task: —
-- What was done: —
-- Cloud result: —
+- Date: 2026-12-16
+- Tool: claude-code
+- Task: T00 (partial)
+- What was done: public repo, starter files, cloud bootstrap PASS. No Unity editor on the laptop.
+- Cloud result: bootstrap PASS; tests + Linux build not run yet
 
 ## Next step
-T00 — project setup (see docs/prompts/PROMPT_00_setup.md).
+Rahul adds the UNITY_EMAIL and UNITY_PASSWORD secrets (two-step verification off, Hub signed out). Then PROMPT_00 step 8: tools/ai.sh bg cloud.
 
 ## Problems
-- None yet.
+- Secrets not set yet, so the first cloud check is waiting.
 
 ## What Rahul should play-test now
 - Nothing yet.
