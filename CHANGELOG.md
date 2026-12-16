@@ -8,3 +8,4 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
+2026-12-16 | claude-code | T00 | repo + cloud project; tests 7/7; Linux job fails after good build | cloud FAIL | PARTIAL

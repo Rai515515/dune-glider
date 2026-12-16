@@ -4,20 +4,23 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Project created in the cloud (6000.7.0f1). First cloud check running.
+Setup done except the last step: tests PASS in the cloud (7/7); the Linux game builds (BUILD OK, errors=0) but the run is still marked FAIL, so no download is saved.
 
 ## Last session
 - Date: 2026-12-16
 - Tool: claude-code
 - Task: T00 (partial)
-- What was done: public repo, starter files, cloud bootstrap PASS. No Unity editor on the laptop.
-- Cloud result: bootstrap PASS; tests + Linux build not run yet
+- What was done: public repo, cloud project creation, secrets set by Rahul, 2 workflow fixes (image version 4; tests job may post results). No Unity editor on the laptop.
+- Cloud result: FAIL, https://github.com/Rai515515/dune-glider/actions/runs/49784033492
 
 ## Next step
-Rahul adds the UNITY_EMAIL and UNITY_PASSWORD secrets (two-step verification off, Hub signed out). Then PROMPT_00 step 8: tools/ai.sh bg cloud.
+T00: fix the Linux build job (needs Rahul's OK, 2 fix attempts are used up). Then tools/ai.sh bg cloud.
 
 ## Problems
-- None yet.
+- Linux build: Unity log says '[DuneTools] BUILD OK ... errors=0', then game-ci/unity-builder@v6.0.0 reports 'There was an error building the project' (exit 1) in validateBuild; upload step is skipped.
+- Likely cause (NOT confirmed): the tool expects its own success summary, which DuneTools/CiBuild.cs does not print.
+- tools/ai.sh did not show this error: the failed-log download was cut off once by a network error.
+- To do (Rahul): nothing to install. Say whether an AI may try one more fix.
 
 ## What Rahul should play-test now
 - Nothing yet.
