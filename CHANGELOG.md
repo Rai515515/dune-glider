@@ -8,7 +8,8 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
-2026-12-16 | claude-code | T15 | worm math | cloud RUNNING | DONE
+2026-12-16 | claude-code | T16 | worm chase + dust | cloud RUNNING | DONE
+2026-12-16 | claude-code | T15 | worm math | cloud PASS | DONE
 2026-12-16 | claude-code | T14 | spear + meat | cloud PASS | DONE
 2026-12-16 | claude-code | T13 | wander/flee | cloud PASS | DONE
 2026-12-16 | claude-code | T12 | drinking | cloud PASS | DONE

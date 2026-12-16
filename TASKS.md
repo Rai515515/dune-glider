@@ -23,7 +23,7 @@ Status values: `TODO`, `DOING`, `DONE`, `PARTIAL`, `BLOCKED`. Update the status 
 | T13 | Sandbuck animal (placeholder) | DONE | wander/flee |
 | T14 | Spear: stab, throw, meat | DONE | spear + meat |
 | T15 | Burrower worm: noise + alert math | DONE | worm math |
-| T16 | Burrower worm: chase behaviour | TODO | Rahul play-tests after |
+| T16 | Burrower worm: chase behaviour | DONE | worm chase + dust |
 | T17 | Death + respawn at camp | TODO | |
 | T18 | Quality levels (laptop / phone) | TODO | |
 | T19 | First Android APK from the cloud | TODO | Rahul starts the cloud build |

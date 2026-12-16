@@ -1,5 +1,6 @@
 // Builds the playable slice "The Ember Basin" from code. Needs DesertTerrainBuilder to run first.
 using DuneGlider.Animals;
+using DuneGlider.Creatures;
 using DuneGlider.Survival;
 using DuneGlider.World;
 using UnityEditor;
@@ -45,6 +46,8 @@ namespace DuneTools
 
             BuildSandbucks(terrain);
 
+            BuildBurrower(terrain);
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             Debug.Log("[DuneTools] SLICE SCENE OK: " + ScenePath);
@@ -64,6 +67,44 @@ namespace DuneTools
                 buck.AddComponent<Health>().maxHealth = 30f;
                 buck.AddComponent<SandbuckAI>().meatMaterial = meat;
             }
+        }
+
+        static void BuildBurrower(Terrain terrain)
+        {
+            var worm = new GameObject("Burrower");
+            worm.transform.position = OnGround(terrain, 300f, 1200f, -3f);
+
+            var skin = SceneCommon.Lit(Folder, "Worm", new Color(0.22f, 0.12f, 0.08f));
+            var shape = SceneCommon.Shape(PrimitiveType.Capsule, "WormBody", skin, false);
+            shape.transform.SetParent(worm.transform, false);
+            shape.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            shape.transform.localScale = new Vector3(3.5f, 5f, 2.5f);
+
+            var dustGo = new GameObject("Dust");
+            dustGo.transform.SetParent(worm.transform, false);
+            dustGo.transform.localPosition = new Vector3(0f, 1f, 0f);
+            var dust = dustGo.AddComponent<ParticleSystem>();
+            var main = dust.main;
+            main.startLifetime = 2.5f;
+            main.startSpeed = 6f;
+            main.startSize = new ParticleSystem.MinMaxCurve(1.5f, 4f);
+            main.startColor = new Color(0.62f, 0.48f, 0.3f, 1f);
+            main.gravityModifier = 0.3f;
+            main.maxParticles = 300;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = dust.emission;
+            emission.rateOverTime = 60f;
+            var cone = dust.shape;
+            cone.shapeType = ParticleSystemShapeType.Hemisphere;
+            cone.radius = 2f;
+            var dustMaterial = new Material(TestSceneBuilder.FindShaderOrFail("Universal Render Pipeline/Particles/Unlit"));
+            dustMaterial.SetColor("_BaseColor", new Color(0.62f, 0.48f, 0.3f));
+            TestSceneBuilder.SaveAsset(dustMaterial, Folder + "/Dust.mat");
+            dustGo.GetComponent<ParticleSystemRenderer>().sharedMaterial = dustMaterial;
+
+            var ai = worm.AddComponent<BurrowerAI>();
+            ai.body = shape.transform;
+            ai.dust = dust;
         }
 
         public static Vector3 OnGround(Terrain terrain, float x, float z, float above)
