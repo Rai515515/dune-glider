@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Building Slice 1. Latest committed task: T01 (DONE).
+Building Slice 1. Latest committed task: T02 (DONE).
 
 ## Last session
 - Date: 2026-12-16
 - Tool: claude-code
-- Task: T01
-- What was done: PlayerInputReader (new Input System)
+- Task: T02
+- What was done: walk, run, jump + tests
 - Cloud result: check with tools/ai.sh cloud-status
 
 ## Next step
-T02 — walk / run / jump.
+T03 — third-person camera.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.

@@ -8,6 +8,7 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
+2026-12-16 | claude-code | T02 | walk, run, jump + tests | cloud RUNNING | DONE
 2026-12-16 | claude-code | T01 | PlayerInputReader (new Input System) | cloud RUNNING | DONE
 2026-12-16 | claude-code | T00 | fixed Linux build success message; setup complete | cloud PASS | DONE
 2026-12-16 | claude-code | T00 | repo + cloud project; tests 7/7; Linux job fails after good build | cloud FAIL | PARTIAL
