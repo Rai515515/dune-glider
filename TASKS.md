@@ -15,7 +15,7 @@ Status values: `TODO`, `DOING`, `DONE`, `PARTIAL`, `BLOCKED`. Update the status 
 | T05 | Slide math + tests | DONE | slide math |
 | T06 | Slide controller (sliding on legs) | DONE | sliding on legs |
 | T07 | Desert terrain builder (1.5 km) | DONE | terrain builder |
-| T08 | Slice scene builder | TODO | Rahul play-tests after |
+| T08 | Slice scene builder | DONE | Ember Basin scene, safe rocks, camp |
 | T09 | Day / night cycle | TODO | |
 | T10 | Health + survival meters | TODO | |
 | T11 | Simple on-screen meters (HUD) | TODO | Rahul play-tests after |

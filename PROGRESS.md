@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Building Slice 1. Latest committed task: T07 (DONE).
+Building Slice 1. Latest committed task: T08 (DONE).
 
 ## Last session
 - Date: 2026-12-16
 - Tool: claude-code
-- Task: T07
-- What was done: terrain builder
+- Task: T08
+- What was done: Ember Basin scene, safe rocks, camp
 - Cloud result: check with tools/ai.sh cloud-status
 
 ## Next step
-T08 — slice scene.
+T09 — day/night.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.

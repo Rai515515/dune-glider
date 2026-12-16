@@ -16,6 +16,7 @@ namespace DuneTools
 
             // 1) Scene builders, one line each.
             DesertTerrainBuilder.Build();
+            SliceSceneBuilder.Build();
             TestSceneBuilder.Build();
             // T08 adds here: SliceSceneBuilder.Build();
 
@@ -23,6 +24,7 @@ namespace DuneTools
             EditorBuildSettings.scenes = new[]
             {
                 // T08 adds Slice01 as the FIRST line here.
+                new EditorBuildSettingsScene(SliceSceneBuilder.ScenePath, true),
                 new EditorBuildSettingsScene(TestSceneBuilder.ScenePath, true),
             };
 
