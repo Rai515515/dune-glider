@@ -4,7 +4,7 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Project created in the cloud (6000.7.0f1). First full cloud check NOT run yet.
+Project created in the cloud (6000.7.0f1). First cloud check running.
 
 ## Last session
 - Date: 2026-12-16
@@ -17,7 +17,7 @@ Project created in the cloud (6000.7.0f1). First full cloud check NOT run yet.
 Rahul adds the UNITY_EMAIL and UNITY_PASSWORD secrets (two-step verification off, Hub signed out). Then PROMPT_00 step 8: tools/ai.sh bg cloud.
 
 ## Problems
-- Secrets not set yet, so the first cloud check is waiting.
+- None yet.
 
 ## What Rahul should play-test now
 - Nothing yet.
