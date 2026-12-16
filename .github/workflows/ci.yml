@@ -22,6 +22,9 @@ jobs:
   tests:
     name: EditMode tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write   # lets the test runner post its results on the commit
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
