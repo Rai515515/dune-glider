@@ -1,4 +1,6 @@
 // Builds the playable slice "The Ember Basin" from code. Needs DesertTerrainBuilder to run first.
+using DuneGlider.Animals;
+using DuneGlider.Survival;
 using DuneGlider.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -41,9 +43,26 @@ namespace DuneTools
             water.transform.position = OnGround(terrain, DesertTerrainBuilder.Oasis.x, DesertTerrainBuilder.Oasis.y, 0.15f);
             water.AddComponent<WaterSource>();
 
+            BuildSandbucks(terrain);
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             Debug.Log("[DuneTools] SLICE SCENE OK: " + ScenePath);
+        }
+
+        static void BuildSandbucks(Terrain terrain)
+        {
+            var hide = SceneCommon.Lit(Folder, "Sandbuck", new Color(0.45f, 0.28f, 0.15f));
+            var spots = new[] { new Vector2(850f, 700f), new Vector2(866f, 712f),
+                                new Vector2(838f, 684f), new Vector2(872f, 690f) };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var buck = SceneCommon.Shape(PrimitiveType.Capsule, "Sandbuck_" + (i + 1), hide, true);
+                buck.transform.localScale = new Vector3(0.6f, 0.5f, 1.2f);
+                buck.transform.position = OnGround(terrain, spots[i].x, spots[i].y, 0.6f);
+                buck.AddComponent<Health>().maxHealth = 30f;
+                buck.AddComponent<SandbuckAI>();
+            }
         }
 
         public static Vector3 OnGround(Terrain terrain, float x, float z, float above)
