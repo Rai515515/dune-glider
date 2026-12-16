@@ -53,6 +53,7 @@ jobs:
           GAME_CI_UNITY_LICENSING_METHOD: personal
         with:
           cliVersion: v0.1.72
+          containerRegistryImageVersion: '4'   # only -4 images exist for 6000.7.0f1
           targetPlatform: Android
           buildName: DuneGlider
           buildMethod: DuneTools.CiBuild.Build
