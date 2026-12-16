@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Building Slice 1. Latest committed task: T04 (DONE).
+Building Slice 1. Latest committed task: T04T (DONE).
 
 ## Last session
 - Date: 2026-12-16
 - Tool: claude-code
-- Task: T04
-- What was done: player + camera in test scene
+- Task: T04T
+- What was done: touch stick, buttons, look-drag
 - Cloud result: check with tools/ai.sh cloud-status
 
 ## Next step
-Touch controls for iPhone.
+T05 — slide math.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.

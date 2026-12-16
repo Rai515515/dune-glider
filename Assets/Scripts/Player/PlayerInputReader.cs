@@ -13,16 +13,24 @@ namespace DuneGlider.Player
 
         InputAction move, mouseLook, padLook, jump, sprint, slide, attack, aim, interact;
 
-        public Vector2 Move => move.ReadValue<Vector2>();
-        public Vector2 Look => mouseLook.ReadValue<Vector2>() * mouseLookScale
+        // Set every frame by TouchControls on phones.
+        public static bool TouchMode;
+        [System.NonSerialized] public Vector2 touchMove, touchLook;
+        [System.NonSerialized] public bool touchSprint, touchSlide, touchAim;
+        [System.NonSerialized] public int touchJumpFrame = -1, touchAttackFrame = -1,
+            touchInteractFrame = -1, touchAimReleaseFrame = -1;
+
+        public Vector2 Move => Vector2.ClampMagnitude(move.ReadValue<Vector2>() + touchMove, 1f);
+        // Phones also report fake mouse movement, so the mouse is ignored once a finger is used.
+        public Vector2 Look => (TouchMode ? touchLook : mouseLook.ReadValue<Vector2>() * mouseLookScale)
                              + padLook.ReadValue<Vector2>() * (gamepadLookSpeed * Time.deltaTime);
-        public bool SprintHeld => sprint.IsPressed();
-        public bool SlideHeld => slide.IsPressed();
-        public bool AimHeld => aim.IsPressed();
-        public bool JumpPressed => jump.WasPressedThisFrame();
-        public bool AttackPressed => attack.WasPressedThisFrame();
-        public bool InteractPressed => interact.WasPressedThisFrame();
-        public bool AimReleased => aim.WasReleasedThisFrame();
+        public bool SprintHeld => sprint.IsPressed() || touchSprint;
+        public bool SlideHeld => slide.IsPressed() || touchSlide;
+        public bool AimHeld => (!TouchMode && aim.IsPressed()) || touchAim;
+        public bool JumpPressed => jump.WasPressedThisFrame() || touchJumpFrame == Time.frameCount;
+        public bool AttackPressed => (!TouchMode && attack.WasPressedThisFrame()) || touchAttackFrame == Time.frameCount;
+        public bool InteractPressed => interact.WasPressedThisFrame() || touchInteractFrame == Time.frameCount;
+        public bool AimReleased => (!TouchMode && aim.WasReleasedThisFrame()) || touchAimReleaseFrame == Time.frameCount;
 
         void Awake()
         {
@@ -54,7 +62,11 @@ namespace DuneGlider.Player
         void OnDisable() { foreach (var a in All) a.Disable(); }
         void OnDestroy() { foreach (var a in All) a.Dispose(); }
 
-        void Start() { Cursor.lockState = CursorLockMode.Locked; }
+        void Start()
+        {
+            TouchMode = Application.isMobilePlatform;
+            if (!TouchMode) Cursor.lockState = CursorLockMode.Locked;
+        }
 
         void Update()
         {

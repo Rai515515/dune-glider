@@ -85,6 +85,7 @@ namespace DuneTools
             player.transform.position = new Vector3(0f, HeightAt(0f, 0f) + 1.3f, 0f);
             var reader = player.AddComponent<PlayerInputReader>();
             player.AddComponent<PlayerMotor>();
+            player.AddComponent<TouchControls>();
 
             // --- Camera ---
             var camGo = new GameObject("Main Camera");
