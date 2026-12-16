@@ -7,7 +7,7 @@ Status values: `TODO`, `DOING`, `DONE`, `PARTIAL`, `BLOCKED`. Update the status 
 ## Status table
 | # | Task | Status | Note |
 |---|---|---|---|
-| T00 | Project setup (PROMPT_00) | PARTIAL | tests pass; Linux build job still fails, see PROGRESS.md |
+| T00 | Project setup (PROMPT_00) | DONE | cloud PASS 2026-12-16 |
 | T01 | Input reader | TODO | |
 | T02 | Walk / run / jump | TODO | |
 | T03 | Third-person camera | TODO | |
