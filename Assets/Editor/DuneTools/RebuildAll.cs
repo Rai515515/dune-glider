@@ -15,6 +15,7 @@ namespace DuneTools
             ProjectSetup.Run();
 
             // 1) Scene builders, one line each.
+            DesertTerrainBuilder.Build();
             TestSceneBuilder.Build();
             // T08 adds here: SliceSceneBuilder.Build();
 
