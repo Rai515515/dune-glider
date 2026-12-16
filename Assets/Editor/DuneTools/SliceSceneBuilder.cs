@@ -18,7 +18,8 @@ namespace DuneTools
             TestSceneBuilder.EnsureFolder(Folder);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            SceneCommon.SunAndSky(Folder, 0.0022f);
+            var sun = SceneCommon.SunAndSky(Folder, 0.0022f);
+            new GameObject("World").AddComponent<DayNightCycle>().sun = sun;
 
             var data = AssetDatabase.LoadAssetAtPath<TerrainData>(DesertTerrainBuilder.DataPath);
             if (data == null) throw new System.Exception("[DuneTools] FAIL: terrain data not found");
