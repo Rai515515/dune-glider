@@ -11,9 +11,10 @@ Plan v3 (Courier, hero Sora). T35a done (territory math + tests). Next: T35b wor
 - Tool: opencode
 - Task: T35a
 - What was done: TerritoryMath + TerritoryMathTests (7 tests); cloud PASS
+- T35b note: added built-in com.unity.modules.audio to Packages/manifest.json (needed for AudioClip.Create in BurrowerAI)
 
 ## Next step
-Run tools/ai.sh cloud for T35b. If PASS: mark T35b DONE, start T36 (checkpoint respawn keeps cargo, 120 s time cost, notice).
+Run tools/ai.sh cloud for T35b (fix: added built-in com.unity.modules.audio to Packages/manifest.json for AudioClip). If PASS: mark T35b DONE, start T36.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
