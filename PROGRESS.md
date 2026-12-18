@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T23 done (DayClock + tests). Next: T24 wire clock into DayNightCycle + HUD.
+Plan v3 (Courier, hero Sora). T24 done (25+6 min clock wired to sun and HUD). Next: T25 ArtLookup.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T23
-- What was done: DayClock math + tests
+- Task: T24
+- What was done: DayNightCycle realSeconds clock + Hour + SkipRealSeconds; DebugHud top-right clock box
 - Cloud result: PASS
 
 ## Next step
-Run tools/ai.sh cloud for T24. If PASS: mark T24 DONE, start T25 (ArtLookup in Assets/Editor/DuneTools/ArtLookup.cs).
+T25: create Assets/Editor/DuneTools/ArtLookup.cs with Spawn() and path constants under Assets/Art/ArtV3/.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
