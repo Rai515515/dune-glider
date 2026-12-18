@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T24 done (25+6 min clock wired to sun and HUD). Next: T25 ArtLookup.
+Plan v3 (Courier, hero Sora). T25 done (ArtLookup with placeholder fallback). Next: T26 copy art_v3.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T24
-- What was done: DayNightCycle realSeconds clock + Hour + SkipRealSeconds; DebugHud top-right clock box
+- Task: T25
+- What was done: ArtLookup editor helper with guessed ArtV3 paths and placeholder fallback
 - Cloud result: PASS
 
 ## Next step
-Run tools/ai.sh cloud for T25. If PASS: mark T25 DONE, start T26 (find art_v3 in home folder, copy to Assets/Art/ArtV3, add importer, fix ArtLookup paths).
+T26: search home folder for art_v3 folder/zip, copy into Assets/Art/ArtV3, add ArtV3Import.cs, fix ArtLookup paths.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.

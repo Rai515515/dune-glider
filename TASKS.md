@@ -18,8 +18,8 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T22 | Park + remove spear and hunting | DONE | opencode: branch parked/old-slice1 at d9d1b6e; 6 files deleted, uses removed; cloud PASS |
 | T23 | DayClock math (25 + 6 min) + tests | DONE | opencode: DayClock + 9 tests; cloud PASS |
 | T24 | Wire DayClock into DayNightCycle + clock on HUD | DONE | opencode: realSeconds clock + top-right HUD clock; cloud PASS |
-| T25 | ArtLookup: load art or fall back to placeholder | DOING | |
-| T26 | Copy art_v3 into Assets/Art/ArtV3 + importer | TODO | AI searches the home folder for art_v3 |
+| T25 | ArtLookup: load art or fall back to placeholder | DONE | opencode: Editor/DuneTools/ArtLookup.cs + guessed paths; cloud PASS |
+| T26 | Copy art_v3 into Assets/Art/ArtV3 + importer | DOING | AI searches the home folder for art_v3 |
 | T27 | Board slide feel: lean, carve, crouch | TODO | |
 | T28 | Sora model + board on the player (local poses) | TODO | |
 | T29 | Interact system (USE key + prompt) | TODO | |
