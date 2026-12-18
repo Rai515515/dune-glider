@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora) installed. Old hunter slice parked at d9d1b6e. Next: T22.
+Plan v3 (Courier, hero Sora) installed. Next: T22 (park + remove spear and hunting).
 
 ## Last session
-- Date: 2026-12-16
-- Tool: claude-code
-- Task: T18
-- What was done: shadow distance per quality level
-- Cloud result: check with tools/ai.sh cloud-status
+- Date: 2026-12-18
+- Tool: opencode
+- Task: T21
+- What was done: installed courier plan v3 docs
+- Cloud result: PASS
 
 ## Next step
-Run docs/prompts/PROMPT_AUTOPILOT.md. First TODO task in TASKS.md (T22).
+Start T22: create local branch parked/old-slice1 at d9d1b6e, then remove hunting/combat code.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
