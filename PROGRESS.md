@@ -4,13 +4,13 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T30 done (dialogue box + NPC talk). Next: T31 WorldPlacesBuilder.
+Plan v3 (Courier, hero Sora). T31 done (world places: city, home, tents, camp, NPCs, safe zones). Next: T32 guild room + teleport.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T30
-- What was done: DialogueBox + NpcTalk, blocks movement and interact while open
+- Task: T31
+- What was done: WorldPlacesBuilder (city ring, home, tents, camp, NPCs, SafeZones), CheckpointTent, spawn at home
 - Cloud result: PASS
 
 ## Next step
