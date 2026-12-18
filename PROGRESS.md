@@ -14,7 +14,7 @@ Plan v3 (Courier, hero Sora) installed. Next: T22 (park + remove spear and hunti
 - Cloud result: PASS (T21)
 
 ## Next step
-T22: remove spear/animal/meat files and their uses (RespawnManager, SceneCommon, SliceSceneBuilder, TouchControls, PlayerInputReader).
+Run tools/ai.sh cloud for T22. If PASS: mark T22 DONE, then T23 (create Assets/Scripts/World/DayClock.cs + DayClockTests.cs).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
