@@ -14,7 +14,7 @@ Plan v3 (Courier, hero Sora). T22 done (no hunting/combat code). Next: T23 DayCl
 - Cloud result: PASS
 
 ## Next step
-T23: create Assets/Scripts/World/DayClock.cs and Assets/Tests/EditMode/DayClockTests.cs.
+Run tools/ai.sh cloud for T23. If PASS: mark T23 DONE, start T24 (wire DayClock into DayNightCycle + HUD clock in DebugHud).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
