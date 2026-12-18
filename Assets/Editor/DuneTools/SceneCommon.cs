@@ -59,11 +59,10 @@ namespace DuneTools
             return go;
         }
 
-        // Player capsule with walking and sliding, plus the camera that follows it.
+        // Player with Sora and the board (art when present), walking and sliding, plus the camera.
         public static GameObject PlayerAndCamera(string folder, Vector3 position)
         {
-            var player = Shape(PrimitiveType.Capsule, "Player",
-                Lit(folder, "Player", new Color(0.92f, 0.9f, 0.85f)), false);
+            var player = new GameObject("Player");
             player.tag = "Player";
             var body = player.AddComponent<CharacterController>();
             body.height = 2f;
@@ -72,12 +71,31 @@ namespace DuneTools
             body.slopeLimit = 50f;
             player.transform.position = position;
 
-            // A dark "face" so you can see which way the capsule is looking.
-            var face = Shape(PrimitiveType.Cube, "Face",
-                Lit(folder, "Face", new Color(0.2f, 0.15f, 0.12f)), false);
-            face.transform.SetParent(player.transform, false);
-            face.transform.localPosition = new Vector3(0f, 0.5f, 0.45f);
-            face.transform.localScale = new Vector3(0.45f, 0.18f, 0.15f);
+            // Sora: the art_v3 model if it is there, else the old capsule look (origin at its middle).
+            bool soraArt = AssetDatabase.LoadAssetAtPath<GameObject>(ArtLookup.Sora) != null;
+            var sora = ArtLookup.Spawn(ArtLookup.Sora, PrimitiveType.Capsule, Vector3.one,
+                new Color(0.92f, 0.9f, 0.85f), "SoraVisual");
+            sora.transform.SetParent(player.transform, false);
+            sora.transform.localPosition = soraArt ? new Vector3(0f, -1f, 0f) : Vector3.zero;
+            sora.transform.localRotation = Quaternion.identity;
+            if (!soraArt)
+            {
+                // A dark "face" so you can see which way the capsule is looking.
+                var face = Shape(PrimitiveType.Cube, "Face",
+                    Lit(folder, "Face", new Color(0.2f, 0.15f, 0.12f)), false);
+                face.transform.SetParent(sora.transform, false);
+                face.transform.localPosition = new Vector3(0f, 0.5f, 0.45f);
+                face.transform.localScale = new Vector3(0.45f, 0.18f, 0.15f);
+            }
+
+            // The sand board under the feet, shown only while sliding (art origin is on its base).
+            bool boardArt = AssetDatabase.LoadAssetAtPath<GameObject>(ArtLookup.Board) != null;
+            var board = ArtLookup.Spawn(ArtLookup.Board, PrimitiveType.Cube, new Vector3(0.35f, 0.05f, 1.4f),
+                new Color(0.45f, 0.28f, 0.15f), "Board");
+            board.transform.SetParent(player.transform, false);
+            board.transform.localPosition = boardArt ? new Vector3(0f, -1f, 0f) : new Vector3(0f, -0.975f, 0f);
+            board.transform.localRotation = Quaternion.identity;
+            board.SetActive(false);
 
             var reader = player.AddComponent<PlayerInputReader>();
             player.AddComponent<PlayerMotor>();
@@ -86,6 +104,11 @@ namespace DuneTools
             player.AddComponent<SurvivalMeters>();
             player.AddComponent<DebugHud>();
             player.AddComponent<TouchControls>();
+
+            var pose = player.AddComponent<BoardPose>();
+            pose.visual = sora.transform;
+            pose.board = board.transform;
+            player.AddComponent<SimpleWalkBob>().visual = sora.transform;
 
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";

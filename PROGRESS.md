@@ -14,7 +14,7 @@ Plan v3 (Courier, hero Sora). T27 done (lean/carve/crouch on the slide). Next: T
 - Cloud result: PASS
 
 ## Next step
-T28: create BoardPose.cs and SimpleWalkBob.cs; SceneCommon.PlayerAndCamera spawns Sora + board via ArtLookup.
+Run tools/ai.sh cloud for T28. If PASS: mark T28 DONE, start T29 (Interactable + PlayerInteractor + Interact input + oasis drink).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
