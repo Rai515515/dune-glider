@@ -20,5 +20,23 @@ namespace DuneGlider.Tests
             Assert.IsFalse(SlideMath.CanStartSlide(3f, 2f));
             Assert.IsTrue(SlideMath.ShouldStopSlide(1f));
         }
+
+        [Test]
+        public void LeanGrowsWithSpeedAndSteer()
+        {
+            Assert.AreEqual(0f, SlideMath.Lean(1f, 0f, 30f), 0.001f);
+            Assert.AreEqual(15f, SlideMath.Lean(1f, 10f, 30f), 0.001f);
+            Assert.AreEqual(30f, SlideMath.Lean(1f, 20f, 30f), 0.001f);
+            Assert.AreEqual(30f, SlideMath.Lean(1f, 28f, 30f), 0.001f);
+            Assert.AreEqual(-15f, SlideMath.Lean(-1f, 10f, 30f), 0.001f);
+        }
+
+        [Test]
+        public void CarveBleedsSpeedWithSteer()
+        {
+            Assert.AreEqual(20f, SlideMath.Carve(20f, 0f, 0.04f, 1f), 0.001f);
+            Assert.AreEqual(19.2f, SlideMath.Carve(20f, 1f, 0.04f, 1f), 0.001f);
+            Assert.AreEqual(19.2f, SlideMath.Carve(20f, -1f, 0.04f, 1f), 0.001f);
+        }
     }
 }

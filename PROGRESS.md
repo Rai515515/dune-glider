@@ -14,7 +14,7 @@ Plan v3 (Courier, hero Sora). T26 done (art_v3 fbx/textures in Assets/Art/ArtV3 
 - Cloud result: PASS
 
 ## Next step
-T27: add Lean + Carve to SlideMath (tests), add maxLeanDeg/carveDrag/crouch threshold, LeanDegrees + Crouch01 to SlideController.
+Run tools/ai.sh cloud for T27. If PASS: mark T27 DONE, start T28 (Sora + board visuals in SceneCommon, BoardPose, SimpleWalkBob).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.

@@ -21,5 +21,19 @@ namespace DuneGlider.Player
         {
             return speed < 1.5f;
         }
+
+        // Signed lean angle (degrees): 0 at rest, full maxLeanDeg at full steer and 20 m/s or more.
+        public static float Lean(float steerInput, float speed, float maxLeanDeg)
+        {
+            float speed01 = Mathf.Clamp01(speed / 20f);
+            return Mathf.Clamp(steerInput, -1f, 1f) * speed01 * maxLeanDeg;
+        }
+
+        // Steering at speed bleeds a little speed (carveDrag = fraction per second at full steer).
+        public static float Carve(float speed, float steerInput, float carveDrag, float dt)
+        {
+            float loss = Mathf.Abs(Mathf.Clamp(steerInput, -1f, 1f)) * carveDrag * speed * dt;
+            return Mathf.Max(0f, speed - loss);
+        }
     }
 }

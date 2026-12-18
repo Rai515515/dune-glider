@@ -11,6 +11,10 @@ namespace DuneGlider.Player
         public float steerDegreesPerSecond = 70f;
         public float crestLaunchBoost = 3f;          // m/s upward added when jumping off a slide
         public float groundCheckDistance = 1.5f;     // m below the capsule's middle
+        public float maxLeanDeg = 25f;               // degrees at full steer and 20 m/s or more
+        public float carveDrag = 0.04f;              // speed fraction bled per second at full steer
+        public float crouchSpeedThreshold = 15f;     // m/s: crouch above this speed
+        public float crouchLerpSpeed = 4f;           // 1/s
 
         CharacterController controller;
         PlayerMotor motor;
@@ -21,6 +25,8 @@ namespace DuneGlider.Player
 
         public bool IsSliding { get; private set; }
         public float SlideSpeed { get; private set; }
+        public float LeanDegrees { get; private set; }
+        public float Crouch01 { get; private set; }
 
         void Awake()
         {
@@ -54,7 +60,12 @@ namespace DuneGlider.Player
 
         void Update()
         {
-            if (!IsSliding) TryStart();
+            if (!IsSliding)
+            {
+                TryStart();
+                LeanDegrees = Mathf.MoveTowards(LeanDegrees, 0f, 180f * Time.deltaTime);
+                Crouch01 = Mathf.MoveTowards(Crouch01, 0f, crouchLerpSpeed * Time.deltaTime);
+            }
             else Slide(Time.deltaTime);
         }
 
@@ -85,15 +96,17 @@ namespace DuneGlider.Player
             bool onGround = GroundNormal(out Vector3 normal) && verticalSpeed <= 0f;
             Vector3 move;
 
+            float steer = input.Move.x;
             if (onGround)
             {
-                direction = Quaternion.Euler(0f, input.Move.x * steerDegreesPerSecond * dt, 0f) * direction;
+                direction = Quaternion.Euler(0f, steer * steerDegreesPerSecond * dt, 0f) * direction;
                 Vector3 downhill = Vector3.ProjectOnPlane(Vector3.down, normal);
                 downhill.y = 0f;
                 if (downhill.sqrMagnitude > 0.001f)
                     direction = Vector3.Slerp(direction, downhill.normalized, 0.5f * dt).normalized;
 
                 SlideSpeed = SlideMath.StepSpeed(SlideSpeed, SignedSlope(normal, direction), dt, friction, maxSpeed);
+                SlideSpeed = SlideMath.Carve(SlideSpeed, steer, carveDrag, dt);
                 move = Vector3.ProjectOnPlane(direction, normal).normalized * SlideSpeed;
                 verticalSpeed = -5f;
 
@@ -112,6 +125,11 @@ namespace DuneGlider.Player
 
             controller.Move(move * dt);
             if (controller.isGrounded && verticalSpeed < 0f) verticalSpeed = -5f;
+
+            LeanDegrees = SlideMath.Lean(steer, SlideSpeed, maxLeanDeg);
+            bool inAir = !onGround || verticalSpeed > 0f;
+            float crouchTarget = (SlideSpeed > crouchSpeedThreshold || inAir) ? 1f : 0f;
+            Crouch01 = Mathf.MoveTowards(Crouch01, crouchTarget, crouchLerpSpeed * dt);
             transform.rotation = Quaternion.RotateTowards(transform.rotation,
                 Quaternion.LookRotation(direction), motor.turnSpeed * dt);
 
@@ -126,6 +144,8 @@ namespace DuneGlider.Player
             motor.SetVelocity(direction * SlideSpeed + Vector3.up * Mathf.Min(verticalSpeed, 8f));
             motor.externalControl = false;
             SlideSpeed = 0f;
+            LeanDegrees = 0f;
+            Crouch01 = 0f;
         }
     }
 }
