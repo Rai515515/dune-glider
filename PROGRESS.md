@@ -4,13 +4,13 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T36 done (checkpoint respawn + time cost). Next: T37 touch controls polish.
+Plan v3 (Courier, hero Sora). T37 done (touch USE + dialogue tap). Next: T38 full slice polish pass + playtest doc.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T36
-- What was done: nearest CheckpointTent respawn, 120 s time skip, 4 s notice, cargo kept; cloud PASS
+- Task: T37
+- What was done: USE button sizing for 6-inch phone, controls paused while dialogue open; cloud PASS
 
 ## Next step
 Run tools/ai.sh cloud for T37. If PASS: mark T37 DONE, start T38 (polish pass + docs/PLAYTEST_SLICE1.md).

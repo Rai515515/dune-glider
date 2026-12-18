@@ -8,6 +8,7 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
+2026-12-18 | opencode | T37 | touch USE button + dialogue tap, no combat | cloud PASS | DONE
 2026-12-18 | opencode | T36 | checkpoint respawn + 120 s time cost + notice | cloud PASS | DONE
 2026-12-18 | opencode | T35b | worm territory + 4 warnings + final strike | cloud PASS | DONE
 2026-12-18 | opencode | T35a | worm territory math + tests | cloud PASS | DONE

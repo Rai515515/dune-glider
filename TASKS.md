@@ -31,8 +31,8 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T35a | Worm territory math + tests | DONE | opencode: TerritoryMath (Drift/Depth01/AlertStep/WarningLevel) + 7 tests; cloud PASS |
 | T35b | Worm territory in game + 4 warnings + death | DONE | opencode: territory drift/alert, sand+rumble+birds+spray, 3 s final strike+Kill, camera shake; audio module enabled; cloud PASS |
 | T36 | Checkpoint respawn keeps cargo, costs time | DONE | opencode: nearest CheckpointTent.point respawn, 120 s skip, 4 s notice, cargo kept, worm calmed; cloud PASS |
-| T37 | Touch controls: USE button, no combat | DOING | |
-| T38 | Slice 1 polish check + Rahul play-test notes | TODO | |
+| T37 | Touch controls: USE button, no combat | DONE | opencode: USE button 132 px, controls pause during dialogue, dialogue tap advances; cloud PASS |
+| T38 | Slice 1 polish check + Rahul play-test notes | DOING | |
 | T39 | First Android APK + Web build | WAIT | Rahul starts the cloud build |
 
 ---
