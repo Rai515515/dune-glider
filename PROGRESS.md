@@ -4,16 +4,16 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T38 polish done (dialogue stops slide, teleport stops slide, spawn/checkpoint heights, room stair prompt, playtest doc). Next: cloud PASS then T39 WAIT (Rahul builds APK/Web).
+Plan v3 (Courier, hero Sora). Slice 1 complete through T38; only T39 (Android APK + Web) is WAIT for Rahul.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
 - Task: T38
-- What was done: path polish fixes + docs/PLAYTEST_SLICE1.md; cloud: pending
+- What was done: path polish fixes + docs/PLAYTEST_SLICE1.md; cloud PASS
 
 ## Next step
-Run tools/ai.sh cloud for T38. If PASS: mark T38 DONE; T39 is WAIT for Rahul (Android + Web cloud build).
+T39 (WAIT, Rahul does this): run `gh workflow run android.yml` and the web workflow; AI only fixes build errors they show. Otherwise play-test Slice 1 with docs/PLAYTEST_SLICE1.md.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
