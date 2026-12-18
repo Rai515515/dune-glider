@@ -20,6 +20,7 @@ namespace DuneTools
             var tentB = BuildCheckpoint(terrain, "CheckpointTent_B", 1000f, 1000f);
             BuildRebelCamp(terrain);
             BuildNpcs(terrain);
+            BuildGuildRoom(terrain);
             BuildSafeZones(terrain, tentA, tentB);
             Debug.Log("[DuneTools] WORLD PLACES OK");
         }
@@ -232,10 +233,15 @@ namespace DuneTools
         static GameObject SpawnNpc(Terrain terrain, string path, Color colour, string name, float x, float z,
             float yaw, string speaker, string[] lines, bool talk)
         {
+            return SpawnNpcAt(path, colour, name, x, Ground(terrain, x, z), z, yaw, speaker, lines, talk);
+        }
+
+        static GameObject SpawnNpcAt(string path, Color colour, string name, float x, float groundY, float z,
+            float yaw, string speaker, string[] lines, bool talk)
+        {
             bool art = HasArt(path);
             var npc = ArtLookup.Spawn(path, PrimitiveType.Capsule, Vector3.one, colour, name);
-            float ground = Ground(terrain, x, z);
-            npc.transform.position = new Vector3(x, ground + (art ? 0f : 1f) + 0.03f, z);
+            npc.transform.position = new Vector3(x, groundY + (art ? 0f : 1f) + 0.03f, z);
             npc.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             var interact = npc.AddComponent<Interactable>();
             interact.prompt = "Talk to " + speaker;
@@ -247,6 +253,107 @@ namespace DuneTools
                 npcTalk.lines = lines;
             }
             return npc;
+        }
+
+        // T32: a 30 m room under the guild hall with the Guild Master and two stair teleporters.
+        static void BuildGuildRoom(Terrain terrain)
+        {
+            float gx = 290f, gz = 292f;
+            float ground = Ground(terrain, gx, gz);
+            float floorY = ground - 30f;         // top surface of the room floor
+            const float width = 30f;             // inner size
+            const float height = 6f;
+            const float thick = 0.5f;
+
+            string folder = DesertTerrainBuilder.Folder;
+            var floorMat = SceneCommon.Lit(folder, "GuildFloor", new Color(0.35f, 0.26f, 0.18f));
+            var wallMat = SceneCommon.Lit(folder, "GuildWall", new Color(0.42f, 0.3f, 0.2f));
+
+            var room = new GameObject("GuildRoom");
+            room.transform.position = new Vector3(gx, floorY, gz);
+
+            var floor = SceneCommon.Shape(PrimitiveType.Cube, "GuildFloor", floorMat, true);
+            floor.transform.SetParent(room.transform, false);
+            floor.transform.localScale = new Vector3(width + 2f * thick, thick, width + 2f * thick);
+            floor.transform.localPosition = new Vector3(0f, -thick * 0.5f, 0f);
+
+            var ceiling = SceneCommon.Shape(PrimitiveType.Cube, "GuildCeiling", wallMat, true);
+            ceiling.transform.SetParent(room.transform, false);
+            ceiling.transform.localScale = new Vector3(width + 2f * thick, thick, width + 2f * thick);
+            ceiling.transform.localPosition = new Vector3(0f, height + thick * 0.5f, 0f);
+
+            float wallSpan = width + 2f * thick;
+            float wallOffset = width * 0.5f + thick * 0.5f;
+            MakeRoomWall(room.transform, "GuildWall_N", wallMat, new Vector3(0f, height * 0.5f, wallOffset),
+                new Vector3(wallSpan, height, thick));
+            MakeRoomWall(room.transform, "GuildWall_S", wallMat, new Vector3(0f, height * 0.5f, -wallOffset),
+                new Vector3(wallSpan, height, thick));
+            MakeRoomWall(room.transform, "GuildWall_E", wallMat, new Vector3(wallOffset, height * 0.5f, 0f),
+                new Vector3(thick, height, wallSpan));
+            MakeRoomWall(room.transform, "GuildWall_W", wallMat, new Vector3(-wallOffset, height * 0.5f, 0f),
+                new Vector3(thick, height, wallSpan));
+
+            // Warm point lights along the ceiling.
+            Vector3[] lampSpots = { new Vector3(-8f, height - 1.2f, -6f), new Vector3(8f, height - 1.2f, -6f),
+                                    new Vector3(0f, height - 1.2f, 8f) };
+            for (int i = 0; i < lampSpots.Length; i++)
+            {
+                var lampGo = new GameObject("GuildLamp_" + (i + 1));
+                lampGo.transform.SetParent(room.transform, false);
+                lampGo.transform.localPosition = lampSpots[i];
+                var lamp = lampGo.AddComponent<Light>();
+                lamp.type = LightType.Point;
+                lamp.color = new Color(1f, 0.72f, 0.42f);
+                lamp.intensity = 3f;
+                lamp.range = 20f;
+            }
+
+            // Guild Master inside, facing the arrival point.
+            SpawnNpcAt(ArtLookup.GuildMaster, new Color(0.55f, 0.42f, 0.3f), "GuildMaster",
+                gx, floorY, gz + 8f, 0f, "Guild Master", new[]
+                {
+                    "Welcome to the guild, Courier.",
+                    "The desert hides its routes well. We pay for those who learn them.",
+                    "Check the board when you are ready for work."
+                }, true);
+
+            // Arrival point inside the room (player capsule middle is 1 m above the floor).
+            var roomArrival = new GameObject("GuildRoomArrival");
+            roomArrival.transform.SetParent(room.transform, false);
+            roomArrival.transform.localPosition = new Vector3(0f, 1.1f, 12f);
+
+            // Return-up marker at the guild hall steps.
+            var upMarker = new GameObject("GuildStairUpPoint");
+            upMarker.transform.position = new Vector3(gx, ground + 1.1f, gz + 10f);
+
+            // Stair down at the guild hall (in the city), stair up inside the room.
+            var stairMat = SceneCommon.Lit(folder, "GuildStair", new Color(0.4f, 0.3f, 0.2f));
+            var downGo = SceneCommon.Shape(PrimitiveType.Cube, "GuildStairDown", stairMat, false);
+            downGo.transform.position = new Vector3(gx + 2f, ground + 0.9f, gz + 11f);
+            downGo.transform.localScale = new Vector3(2.6f, 1.8f, 1.2f);
+            var downInteract = downGo.AddComponent<Interactable>();
+            downInteract.prompt = "Go down";
+            downInteract.range = 3.5f;
+            var downTele = downGo.AddComponent<Teleporter>();
+            downTele.target = roomArrival.transform;
+
+            var upGo = SceneCommon.Shape(PrimitiveType.Cube, "GuildStairUp", stairMat, false);
+            upGo.transform.SetParent(room.transform, false);
+            upGo.transform.localPosition = new Vector3(0f, 1.3f, 14f);
+            upGo.transform.localScale = new Vector3(2.6f, 2f, 1f);
+            var upInteract = upGo.AddComponent<Interactable>();
+            upInteract.prompt = "Go up";
+            upInteract.range = 3.5f;
+            var upTele = upGo.AddComponent<Teleporter>();
+            upTele.target = upMarker.transform;
+        }
+
+        static void MakeRoomWall(Transform parent, string name, Material material, Vector3 pos, Vector3 scale)
+        {
+            var wall = SceneCommon.Shape(PrimitiveType.Cube, name, material, true);
+            wall.transform.SetParent(parent, false);
+            wall.transform.localPosition = pos;
+            wall.transform.localScale = scale;
         }
 
         static void BuildSafeZones(Terrain terrain, GameObject tentA, GameObject tentB)
