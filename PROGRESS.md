@@ -9,12 +9,12 @@ Plan v3 (Courier, hero Sora) installed. Next: T22 (park + remove spear and hunti
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T21
-- What was done: installed courier plan v3 docs
-- Cloud result: PASS
+- Task: T22 (in progress)
+- What was done: T21 done (docs installed, cloud PASS); parked/old-slice1 branch created
+- Cloud result: PASS (T21)
 
 ## Next step
-Start T22: create local branch parked/old-slice1 at d9d1b6e, then remove hunting/combat code.
+T22: remove spear/animal/meat files and their uses (RespawnManager, SceneCommon, SliceSceneBuilder, TouchControls, PlayerInputReader).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
