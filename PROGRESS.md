@@ -13,7 +13,7 @@ Plan v3 (Courier, hero Sora). T34 done (job flow + Act 1 card). Next: T35a worm 
 - What was done: NpcTalk onDone, GuildJobGiver, RebelLeaderTalk, ActCard; cloud PASS
 
 ## Next step
-T35a: Creatures/TerritoryMath.cs (Drift, Depth01, AlertStep, WarningLevel) + TerritoryMathTests.
+Run tools/ai.sh cloud for T35a. If PASS: mark T35a DONE, start T35b (BurrowerAI territory, 4 warnings, death).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
