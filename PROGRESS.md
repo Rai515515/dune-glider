@@ -13,7 +13,7 @@ Plan v3 (Courier, hero Sora). T35b done (worm territory + 4 warnings + strike). 
 - What was done: BurrowerAI territory rework + warning visuals/audio + final strike; camera Shake; safe zone triggers; added built-in audio module; cloud PASS
 
 ## Next step
-T36: RespawnManager picks nearest CheckpointTent.point (fallback camp), skips 120 s on DayNightCycle, shows notice 4 s; calm worm; keep cargo.
+Run tools/ai.sh cloud for T36. If PASS: mark T36 DONE, start T37 (TouchControls USE button + dialogue tap; no combat).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
