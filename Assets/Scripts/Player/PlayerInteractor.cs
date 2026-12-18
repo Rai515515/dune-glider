@@ -35,6 +35,7 @@ namespace DuneGlider.Player
 
         void Update()
         {
+            if (DialogueBox.IsOpen) { nearest = null; return; }
             if (Time.time >= nextCheck)
             {
                 nextCheck = Time.time + checkInterval;

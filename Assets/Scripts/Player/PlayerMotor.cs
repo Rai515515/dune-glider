@@ -1,4 +1,5 @@
 // Walking, running and jumping with a CharacterController, relative to the camera.
+using DuneGlider.UI;
 using UnityEngine;
 
 namespace DuneGlider.Player
@@ -43,6 +44,7 @@ namespace DuneGlider.Player
         void Update()
         {
             if (externalControl || input == null) return;
+            if (DialogueBox.IsOpen) { Velocity = Vector3.zero; return; }
 
             float yaw = cameraTransform != null ? cameraTransform.eulerAngles.y : 0f;
             Vector3 direction = MovementMath.CameraRelative(input.Move, yaw);

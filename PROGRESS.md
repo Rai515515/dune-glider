@@ -14,7 +14,7 @@ Plan v3 (Courier, hero Sora). T29 done (interact system + oasis drink). Next: T3
 - Cloud result: PASS
 
 ## Next step
-T30: create UI/DialogueBox.cs + World/NpcTalk.cs, block PlayerMotor and PlayerInteractor while dialogue is open.
+Run tools/ai.sh cloud for T30. If PASS: mark T30 DONE, start T31 (WorldPlacesBuilder: city, home, tents, rebel camp, NPCs, SafeZones, move spawn).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
