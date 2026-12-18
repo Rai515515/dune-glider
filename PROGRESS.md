@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T27 done (lean/carve/crouch on the slide). Next: T28 Sora + board visuals.
+Plan v3 (Courier, hero Sora). T28 done (Sora + board visuals and local poses). Next: T29 interact system.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T27
-- What was done: SlideMath Lean/Carve + tests; SlideController LeanDegrees, Crouch01
+- Task: T28
+- What was done: Sora + board spawned via ArtLookup on player; BoardPose + SimpleWalkBob scripts
 - Cloud result: PASS
 
 ## Next step
-Run tools/ai.sh cloud for T28. If PASS: mark T28 DONE, start T29 (Interactable + PlayerInteractor + Interact input + oasis drink).
+T29: create Interactable.cs + PlayerInteractor.cs, wire WaterSource to Interactable.Used, add interactable to oasis in SliceSceneBuilder.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
