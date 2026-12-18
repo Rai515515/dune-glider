@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T26 done (art_v3 fbx/textures in Assets/Art/ArtV3 + importer). Next: T27 slide feel.
+Plan v3 (Courier, hero Sora). T27 done (lean/carve/crouch on the slide). Next: T28 Sora + board visuals.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T26
-- What was done: copied art_v3 fbx/textures/NOTES.md from Downloads zips, fixed paths, added ArtV3Import + material setup call
+- Task: T27
+- What was done: SlideMath Lean/Carve + tests; SlideController LeanDegrees, Crouch01
 - Cloud result: PASS
 
 ## Next step
-Run tools/ai.sh cloud for T27. If PASS: mark T27 DONE, start T28 (Sora + board visuals in SceneCommon, BoardPose, SimpleWalkBob).
+T28: create BoardPose.cs and SimpleWalkBob.cs; SceneCommon.PlayerAndCamera spawns Sora + board via ArtLookup.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.

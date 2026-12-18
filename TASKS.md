@@ -20,8 +20,8 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T24 | Wire DayClock into DayNightCycle + clock on HUD | DONE | opencode: realSeconds clock + top-right HUD clock; cloud PASS |
 | T25 | ArtLookup: load art or fall back to placeholder | DONE | opencode: Editor/DuneTools/ArtLookup.cs + guessed paths; cloud PASS |
 | T26 | Copy art_v3 into Assets/Art/ArtV3 + importer | DONE | opencode: source ~/Downloads/dune_art_v3_world.zip + dune_art_v3_characters.zip; copied fbx+textures+NOTES.md (skipped .blend/renders/.fbm due to 1.3 GB free disk); ArtV3Import + material setup + ArtLookup paths; cloud PASS |
-| T27 | Board slide feel: lean, carve, crouch | DOING | |
-| T28 | Sora model + board on the player (local poses) | TODO | |
+| T27 | Board slide feel: lean, carve, crouch | DONE | opencode: Lean + Carve math with tests; LeanDegrees + Crouch01; cloud PASS |
+| T28 | Sora model + board on the player (local poses) | DOING | |
 | T29 | Interact system (USE key + prompt) | TODO | |
 | T30 | Dialogue box + NPC talk | TODO | |
 | T31 | World builder: home, city, guild, tents, rebel camp | TODO | |
