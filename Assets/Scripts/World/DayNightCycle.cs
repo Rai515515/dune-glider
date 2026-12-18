@@ -1,4 +1,4 @@
-// Moves the sun and changes light and haze over a 20 minute day. Night is blue, never black.
+// Moves the sun and changes light and haze over a 25 min day + 6 min night. Night is blue, never black.
 using UnityEngine;
 
 namespace DuneGlider.World
@@ -6,8 +6,7 @@ namespace DuneGlider.World
     public class DayNightCycle : MonoBehaviour
     {
         public Light sun;
-        public float dayLengthSeconds = 1200f;
-        public float startTime01 = 0.3f;
+        public float realSeconds = 107.14f; // real s since 06:00; 107.14 = game opens at 07:00
 
         static readonly Color Moon = new Color(0.45f, 0.55f, 0.9f);
         static readonly Color Golden = new Color(1f, 0.62f, 0.32f);
@@ -16,13 +15,22 @@ namespace DuneGlider.World
         static readonly Color DayFog = new Color(0.86f, 0.74f, 0.58f);
 
         public float TimeOfDay01 { get; private set; }
+        public float Hour => DayClock.HourAt(realSeconds);
 
-        void Start() { TimeOfDay01 = startTime01; Apply(); }
+        void Start() { TimeOfDay01 = DayClock.HourAt(realSeconds) / 24f; Apply(); }
 
         void Update()
         {
-            TimeOfDay01 = Mathf.Repeat(TimeOfDay01 + Time.deltaTime / dayLengthSeconds, 1f);
+            realSeconds += Time.deltaTime;
+            TimeOfDay01 = DayClock.HourAt(realSeconds) / 24f;
             Apply();
+        }
+
+        // Jump the game clock forward (used by death time cost later). Clock never pauses.
+        public void SkipRealSeconds(float s)
+        {
+            realSeconds += s;
+            TimeOfDay01 = DayClock.HourAt(realSeconds) / 24f;
         }
 
         void Apply()

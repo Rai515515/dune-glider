@@ -14,7 +14,7 @@ Plan v3 (Courier, hero Sora). T23 done (DayClock + tests). Next: T24 wire clock 
 - Cloud result: PASS
 
 ## Next step
-T24: edit DayNightCycle.cs (realSeconds clock, Hour, SkipRealSeconds) and DebugHud.cs (top-right clock box).
+Run tools/ai.sh cloud for T24. If PASS: mark T24 DONE, start T25 (ArtLookup in Assets/Editor/DuneTools/ArtLookup.cs).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.

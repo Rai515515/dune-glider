@@ -1,6 +1,7 @@
 // Simple temporary on-screen meters, prompt text, FPS and slide speed.
 using DuneGlider.Player;
 using DuneGlider.Survival;
+using DuneGlider.World;
 using UnityEngine;
 
 namespace DuneGlider.UI
@@ -13,8 +14,9 @@ namespace DuneGlider.UI
         SurvivalMeters meters;
         Health health;
         SlideController slide;
+        DayNightCycle dayNight;
         float fps = 60f;
-        GUIStyle label, centre;
+        GUIStyle label, centre, right;
 
         // Call every frame while the prompt applies; it vanishes by itself afterwards.
         public static void ShowPrompt(string text)
@@ -28,6 +30,7 @@ namespace DuneGlider.UI
             meters = GetComponent<SurvivalMeters>();
             health = GetComponent<Health>();
             slide = GetComponent<SlideController>();
+            dayNight = FindAnyObjectByType<DayNightCycle>();
         }
 
         void Update()
@@ -45,6 +48,7 @@ namespace DuneGlider.UI
             {
                 label = new GUIStyle(GUI.skin.label) { fontSize = 18 };
                 centre = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, fontSize = 24 };
+                right = new GUIStyle(label) { alignment = TextAnchor.UpperRight };
             }
 
             string top = "FPS " + Mathf.RoundToInt(fps);
@@ -63,6 +67,26 @@ namespace DuneGlider.UI
 
             if (Time.frameCount - promptFrame <= 1)
                 GUI.Label(new Rect(width / 2f - 320f, 470f, 640f, 40f), prompt, centre);
+
+            if (dayNight != null)
+            {
+                float hour = dayNight.Hour;
+                bool night = DayClock.IsNight(hour);
+                string line2;
+                if (night) line2 = "NIGHT";
+                else
+                {
+                    int secs = Mathf.CeilToInt(DayClock.RealSecondsUntilHour(dayNight.realSeconds, 20f));
+                    line2 = "Day ends in " + (secs / 60).ToString("00") + ":" + (secs % 60).ToString("00");
+                }
+                GUI.color = new Color(0f, 0f, 0f, 0.45f);
+                GUI.DrawTexture(new Rect(width - 236f, 10f, 222f, 56f), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                GUI.Label(new Rect(width - 226f, 12f, 202f, 26f), DayClock.Format(hour), right);
+                if (night) GUI.color = new Color(1f, 0.3f, 0.25f);
+                GUI.Label(new Rect(width - 226f, 36f, 202f, 26f), line2, right);
+                GUI.color = Color.white;
+            }
         }
 
         void Bar(float y, string name, float value, Color colour)
