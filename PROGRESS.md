@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T22 done (no hunting/combat code). Next: T23 DayClock.
+Plan v3 (Courier, hero Sora). T23 done (DayClock + tests). Next: T24 wire clock into DayNightCycle + HUD.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T22
-- What was done: deleted spear/sandbuck/meat files and removed all uses; branch parked/old-slice1 created
+- Task: T23
+- What was done: DayClock math + tests
 - Cloud result: PASS
 
 ## Next step
-Run tools/ai.sh cloud for T23. If PASS: mark T23 DONE, start T24 (wire DayClock into DayNightCycle + HUD clock in DebugHud).
+T24: edit DayNightCycle.cs (realSeconds clock, Hour, SkipRealSeconds) and DebugHud.cs (top-right clock box).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.

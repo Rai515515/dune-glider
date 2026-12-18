@@ -16,8 +16,8 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 |---|---|---|---|
 | T21 | Install plan v3 (these docs) | DONE | opencode 2026-12-18: docs from dune_v3_docs(1).zip committed |
 | T22 | Park + remove spear and hunting | DONE | opencode: branch parked/old-slice1 at d9d1b6e; 6 files deleted, uses removed; cloud PASS |
-| T23 | DayClock math (25 + 6 min) + tests | DOING | |
-| T24 | Wire DayClock into DayNightCycle + clock on HUD | TODO | |
+| T23 | DayClock math (25 + 6 min) + tests | DONE | opencode: DayClock + 9 tests; cloud PASS |
+| T24 | Wire DayClock into DayNightCycle + clock on HUD | DOING | |
 | T25 | ArtLookup: load art or fall back to placeholder | TODO | |
 | T26 | Copy art_v3 into Assets/Art/ArtV3 + importer | TODO | AI searches the home folder for art_v3 |
 | T27 | Board slide feel: lean, carve, crouch | TODO | |
