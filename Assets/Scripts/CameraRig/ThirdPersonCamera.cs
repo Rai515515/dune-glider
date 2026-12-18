@@ -16,6 +16,9 @@ namespace DuneGlider.CameraRig
         public float collisionRadius = 0.3f; // m
         public LayerMask collisionMask = ~0;
 
+        // Set by scripts (e.g. the worm rumble) each frame; the camera shakes and then decays it.
+        public static float Shake;
+
         float yaw;
         float pitch = 15f;
         readonly RaycastHit[] hits = new RaycastHit[16];
@@ -56,6 +59,15 @@ namespace DuneGlider.CameraRig
             transform.position = Vector3.Lerp(transform.position, goal,
                 1f - Mathf.Exp(-followSmooth * Time.deltaTime));
             transform.LookAt(pivot);
+
+            if (Shake > 0.0001f)
+            {
+                float t = Time.time * 35f;
+                Vector3 offset = new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f,
+                    Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f) * (Shake * 0.35f);
+                transform.position += transform.rotation * offset;
+                Shake = Mathf.MoveTowards(Shake, 0f, Time.deltaTime * 2.5f);
+            }
         }
     }
 }
