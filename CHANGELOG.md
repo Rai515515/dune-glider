@@ -8,6 +8,7 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
+2026-12-18 | opencode | T35a | worm territory math + tests | cloud PASS | DONE
 2026-12-18 | opencode | T34 | guild job -> rebel hand-in -> Act 1 card | cloud PASS | DONE
 2026-12-18 | opencode | T33 | courier delivery job math/state + tests + HUD | cloud PASS | DONE
 2026-12-18 | opencode | T32 | underground guild room + teleporter stairs | cloud PASS | DONE

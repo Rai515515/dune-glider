@@ -4,16 +4,16 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T34 done (job flow + Act 1 card). Next: T35a worm territory math.
+Plan v3 (Courier, hero Sora). T35a done (territory math + tests). Next: T35b worm territory in game + warnings.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T34
-- What was done: NpcTalk onDone, GuildJobGiver, RebelLeaderTalk, ActCard; cloud PASS
+- Task: T35a
+- What was done: TerritoryMath + TerritoryMathTests (7 tests); cloud PASS
 
 ## Next step
-Run tools/ai.sh cloud for T35a. If PASS: mark T35a DONE, start T35b (BurrowerAI territory, 4 warnings, death).
+T35b: rework BurrowerAI (territory drift, alert, warnings, 3s final warning, burst+Kill); camera Shake; SafeZoneQuery triggers; builder visuals.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
