@@ -22,8 +22,8 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T26 | Copy art_v3 into Assets/Art/ArtV3 + importer | DONE | opencode: source ~/Downloads/dune_art_v3_world.zip + dune_art_v3_characters.zip; copied fbx+textures+NOTES.md (skipped .blend/renders/.fbm due to 1.3 GB free disk); ArtV3Import + material setup + ArtLookup paths; cloud PASS |
 | T27 | Board slide feel: lean, carve, crouch | DONE | opencode: Lean + Carve math with tests; LeanDegrees + Crouch01; cloud PASS |
 | T28 | Sora model + board on the player (local poses) | DONE | opencode: Sora visual + board via ArtLookup, BoardPose + SimpleWalkBob; cloud PASS |
-| T29 | Interact system (USE key + prompt) | DOING | |
-| T30 | Dialogue box + NPC talk | TODO | |
+| T29 | Interact system (USE key + prompt) | DONE | opencode: Interactable + PlayerInteractor + oasis drink via Used; cloud PASS |
+| T30 | Dialogue box + NPC talk | DOING | |
 | T31 | World builder: home, city, guild, tents, rebel camp | TODO | |
 | T32 | Underground guild room + stair teleport | TODO | |
 | T33 | Courier state + delivery job (math + tests) | TODO | |

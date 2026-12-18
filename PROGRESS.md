@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T28 done (Sora + board visuals and local poses). Next: T29 interact system.
+Plan v3 (Courier, hero Sora). T29 done (interact system + oasis drink). Next: T30 dialogue box + NpcTalk.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T28
-- What was done: Sora + board spawned via ArtLookup on player; BoardPose + SimpleWalkBob scripts
+- Task: T29
+- What was done: Interactable, PlayerInteractor, WaterSource listens to Used
 - Cloud result: PASS
 
 ## Next step
-Run tools/ai.sh cloud for T29. If PASS: mark T29 DONE, start T30 (DialogueBox + NpcTalk, block movement while open).
+T30: create UI/DialogueBox.cs + World/NpcTalk.cs, block PlayerMotor and PlayerInteractor while dialogue is open.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
