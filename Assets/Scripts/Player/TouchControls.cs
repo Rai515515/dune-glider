@@ -1,5 +1,6 @@
 // On-screen controls for phones: stick on the left, buttons and look-drag on the right.
 using System.Collections.Generic;
+using DuneGlider.UI;
 using UnityEngine;
 using UnityEngine.InputSystem.EnhancedTouch;
 using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
@@ -12,6 +13,7 @@ namespace DuneGlider.Player
     public class TouchControls : MonoBehaviour
     {
         public float stickRadius = 80f;      // screen units (screen is 720 high)
+        public float buttonSize = 132f;      // screen units: about half an inch on a 6-inch phone
         public float lookDegrees = 0.25f;    // camera degrees per screen unit dragged
 
         enum Role { Stick, Look, Jump, Slide, Use }
@@ -35,15 +37,16 @@ namespace DuneGlider.Player
             {
                 case Role.Jump: return new Vector2(w - 90f, 600f);
                 case Role.Slide: return new Vector2(w - 230f, 630f);
-                case Role.Use: return new Vector2(w - 90f, 460f);
+                case Role.Use: return new Vector2(w - 90f, 450f);
                 default: return new Vector2(w - 370f, 610f);
             }
         }
 
         Role Pick(Vector2 p)
         {
+            float radius = buttonSize * 0.6f;
             for (Role r = Role.Jump; r <= Role.Use; r++)
-                if (Vector2.Distance(p, Button(r)) < 68f) return r;
+                if (Vector2.Distance(p, Button(r)) < radius) return r;
             return p.x < Width * 0.4f ? Role.Stick : Role.Look;
         }
 
@@ -52,6 +55,13 @@ namespace DuneGlider.Player
             input.touchMove = Vector2.zero;
             input.touchLook = Vector2.zero;
             input.touchSprint = input.touchSlide = false;
+
+            // While talking, the DialogueBox itself takes taps to advance lines.
+            if (DialogueBox.IsOpen)
+            {
+                fingers.Clear();
+                return;
+            }
 
             foreach (var touch in Touch.activeTouches)
             {
@@ -98,7 +108,7 @@ namespace DuneGlider.Player
                 GUI.Box(new Rect(Width / 2f - 180f, 300f, 360f, 50f), "Turn your phone sideways", label);
 
             for (Role r = Role.Jump; r <= Role.Use; r++)
-                Box(Button(r), 116f, r.ToString().ToUpperInvariant());
+                Box(Button(r), buttonSize, r.ToString().ToUpperInvariant());
 
             bool held = fingers.ContainsValue(Role.Stick);
             Vector2 centre = held ? stickCentre : new Vector2(150f, 570f);

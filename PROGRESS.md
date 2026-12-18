@@ -4,16 +4,16 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T35b done (worm territory + 4 warnings + strike). Next: T36 checkpoint respawn + time cost.
+Plan v3 (Courier, hero Sora). T36 done (checkpoint respawn + time cost). Next: T37 touch controls polish.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T35b
-- What was done: BurrowerAI territory rework + warning visuals/audio + final strike; camera Shake; safe zone triggers; added built-in audio module; cloud PASS
+- Task: T36
+- What was done: nearest CheckpointTent respawn, 120 s time skip, 4 s notice, cargo kept; cloud PASS
 
 ## Next step
-Run tools/ai.sh cloud for T36. If PASS: mark T36 DONE, start T37 (TouchControls USE button + dialogue tap; no combat).
+Run tools/ai.sh cloud for T37. If PASS: mark T37 DONE, start T38 (polish pass + docs/PLAYTEST_SLICE1.md).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
