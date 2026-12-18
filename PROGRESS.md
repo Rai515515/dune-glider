@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora) installed. Next: T22 (park + remove spear and hunting).
+Plan v3 (Courier, hero Sora). T22 done (no hunting/combat code). Next: T23 DayClock.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T22 (in progress)
-- What was done: T21 done (docs installed, cloud PASS); parked/old-slice1 branch created
-- Cloud result: PASS (T21)
+- Task: T22
+- What was done: deleted spear/sandbuck/meat files and removed all uses; branch parked/old-slice1 created
+- Cloud result: PASS
 
 ## Next step
-Run tools/ai.sh cloud for T22. If PASS: mark T22 DONE, then T23 (create Assets/Scripts/World/DayClock.cs + DayClockTests.cs).
+T23: create Assets/Scripts/World/DayClock.cs and Assets/Tests/EditMode/DayClockTests.cs.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
