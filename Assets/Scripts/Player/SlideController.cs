@@ -1,4 +1,5 @@
 // Sliding on the legs: gains speed downhill, can be carved left/right, flies off dune crests.
+using DuneGlider.UI;
 using UnityEngine;
 
 namespace DuneGlider.Player
@@ -60,6 +61,13 @@ namespace DuneGlider.Player
 
         void Update()
         {
+            // Talking pauses sliding too, so the player never drifts away from an NPC.
+            if (DialogueBox.IsOpen)
+            {
+                if (IsSliding) Stop();
+                return;
+            }
+
             if (!IsSliding)
             {
                 TryStart();

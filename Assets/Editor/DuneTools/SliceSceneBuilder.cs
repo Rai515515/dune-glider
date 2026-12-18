@@ -35,8 +35,8 @@ namespace DuneTools
             BuildRocks(terrain);
             WorldPlacesBuilder.Build(terrain);
 
-            // T31: player starts at home (07:00).
-            var spawn = OnGround(terrain, 420f, 266f, 2f);
+            // T31: player starts at home (07:00); 1.05 puts the capsule's feet on the ground.
+            var spawn = OnGround(terrain, 420f, 266f, 1.05f);
             var player = SceneCommon.PlayerAndCamera(Folder, spawn);
             var camp = new GameObject("Camp");
             camp.transform.position = spawn;

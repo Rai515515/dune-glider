@@ -4,22 +4,22 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T37 done (touch USE + dialogue tap). Next: T38 full slice polish pass + playtest doc.
+Plan v3 (Courier, hero Sora). T38 polish done (dialogue stops slide, teleport stops slide, spawn/checkpoint heights, room stair prompt, playtest doc). Next: cloud PASS then T39 WAIT (Rahul builds APK/Web).
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T37
-- What was done: USE button sizing for 6-inch phone, controls paused while dialogue open; cloud PASS
+- Task: T38
+- What was done: path polish fixes + docs/PLAYTEST_SLICE1.md; cloud: pending
 
 ## Next step
-Run tools/ai.sh cloud for T37. If PASS: mark T37 DONE, start T38 (polish pass + docs/PLAYTEST_SLICE1.md).
+Run tools/ai.sh cloud for T38. If PASS: mark T38 DONE; T39 is WAIT for Rahul (Android + Web cloud build).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
 
 ## What Rahul should play-test now
-tools/ai.sh fetch-linux, then tools/ai.sh play: sunlit dunes, haze, a white capsule. Nothing moves yet.
+Run `tools/ai.sh fetch-linux` then `tools/ai.sh play`. Follow docs/PLAYTEST_SLICE1.md: home at 07:00, city, guild hall down to the Guild Master, job cargo, basin warnings and worm, checkpoint respawn with cargo kept, Rebel Leader Act 1 card.
 
 ## Facts about this setup (do not delete)
 - Laptop: Arch Linux + Hyprland, Ryzen 5 5500U, Vega 7 integrated GPU, only 2–3 GB RAM free. The Unity editor is NOT installed here.

@@ -23,6 +23,9 @@ namespace DuneGlider.World
             if (target == null || who == null || Time.time < nextUse) return;
             nextUse = Time.time + cooldown;
 
+            var slide = who.GetComponent<SlideController>();
+            if (slide != null) slide.Stop();
+
             var cc = who.GetComponent<CharacterController>();
             if (cc != null) cc.enabled = false;
             who.transform.position = target.position;

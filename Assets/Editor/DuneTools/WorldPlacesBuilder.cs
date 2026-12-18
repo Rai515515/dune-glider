@@ -142,7 +142,7 @@ namespace DuneTools
                 new Color(0.85f, 0.5f, 0.25f), name, x, z, YawTo(x, z, CityX, CityZ), 3f);
             var point = new GameObject("CheckpointPoint");
             point.transform.SetParent(tent.transform, false);
-            point.transform.localPosition = new Vector3(0f, 2f, 0f);
+            point.transform.localPosition = new Vector3(0f, 1f, 0f);   // capsule middle: feet on the ground
             var marker = tent.AddComponent<CheckpointTent>();
             marker.point = point.transform;
             return tent;
@@ -332,7 +332,7 @@ namespace DuneTools
             // Arrival point inside the room (player capsule middle is 1 m above the floor).
             var roomArrival = new GameObject("GuildRoomArrival");
             roomArrival.transform.SetParent(room.transform, false);
-            roomArrival.transform.localPosition = new Vector3(0f, 1.1f, 12f);
+            roomArrival.transform.localPosition = new Vector3(0f, 1.1f, 11.2f);
 
             // Return-up marker at the guild hall steps.
             var upMarker = new GameObject("GuildStairUpPoint");
@@ -355,7 +355,7 @@ namespace DuneTools
             upGo.transform.localScale = new Vector3(2.6f, 2f, 1f);
             var upInteract = upGo.AddComponent<Interactable>();
             upInteract.prompt = "Go up";
-            upInteract.range = 3.5f;
+            upInteract.range = 2.2f;
             var upTele = upGo.AddComponent<Teleporter>();
             upTele.target = upMarker.transform;
         }
