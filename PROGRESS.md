@@ -4,25 +4,23 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-T01-T18 done (plus touch controls). Cloud PASS at d9d1b6e; web version published. Nobody has play-tested it yet.
+Plan v3 (Courier, hero Sora) installed. Old hunter slice parked at d9d1b6e. Next: T22.
 
 ## Last session
 - Date: 2026-12-16
 - Tool: claude-code
-- Task: T01-T18 + touch controls
-- What was done: full Slice 1 with placeholder shapes. T09-T18 were checked in one cloud run. Linux build ran 25 s without a window and logged no errors.
-- Cloud result: PASS; web build run 49814335299 PASS
+- Task: T18
+- What was done: shadow distance per quality level
+- Cloud result: check with tools/ai.sh cloud-status
 
 ## Next step
-Rahul play-tests, then fix what he reports. T19 (Android) and T20 (art) are not done.
+Run docs/prompts/PROMPT_AUTOPILOT.md. First TODO task in TASKS.md (T22).
 
 ## Problems
-- Art pack art_pack_v1.zip was not in ~/Downloads, so no art is imported.
-- Frame rate (30 fps goal), controls feel and worm difficulty are untested.
-- TestSceneBuilder still builds its own player (TestDesert is only a second test scene).
+- None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
 
 ## What Rahul should play-test now
-Laptop: tools/ai.sh fetch-linux then tools/ai.sh play. Phone: https://rai515515.github.io/dune-glider/ sideways. Walk, run, slide, drink at the oasis, hunt a Sandbuck, escape the worm on rock. Web updates only with: gh workflow run web.yml
+tools/ai.sh fetch-linux, then tools/ai.sh play: sunlit dunes, haze, a white capsule. Nothing moves yet.
 
 ## Facts about this setup (do not delete)
 - Laptop: Arch Linux + Hyprland, Ryzen 5 5500U, Vega 7 integrated GPU, only 2–3 GB RAM free. The Unity editor is NOT installed here.

@@ -8,7 +8,8 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
-2026-12-16 | claude-code | T18 | shadow distance per quality level | cloud PASS | DONE
+2026-12-18 | claude (chat) | T21 | courier plan v3: GAME_PLAN, TASKS, PROMPT_AUTOPILOT | cloud not run (docs only) | DONE
+2026-12-16 | claude-code | T18 | shadow distance per quality level | cloud RUNNING | DONE
 2026-12-16 | claude-code | T17 | respawn | cloud PASS | DONE
 2026-12-16 | claude-code | T16 | worm chase + dust | cloud PASS | DONE
 2026-12-16 | claude-code | T15 | worm math | cloud PASS | DONE

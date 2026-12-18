@@ -1,99 +1,82 @@
-# GAME PLAN — Dune Glider (working name)
+# GAME PLAN v3 — Courier — Dune Glider (working name)
 
-> Working name only. The final name, creatures and places must be our own.
-> Never use names or ideas from the Dune books or films (no "spice", "Arrakis",
-> "Fremen", "Shai-Hulud", "stillsuit", "thumper"). Everything here is original.
+> v3 (2026-12-18) replaces the old "lone hunter" plan. The old Slice 1 code is parked
+> at commit `d9d1b6e` (local branch `parked/old-slice1`). Do not bring spear/hunting back.
+> Working name only. Never use names or ideas from the Dune books or films (no "spice", "Arrakis",
+> "Fremen", "Shai-Hulud", "stillsuit", "thumper", no look-alike worms). Everything here is original.
+> AIs: this file is Rahul's decisions. READ ONLY.
 
-## The one-line idea
-A lone desert traveller slides across giant sand dunes on his legs, hunts to eat,
-finds water, and escapes huge burrowing worms. **Beauty of the desert is the main point.**
+## One line
+Open-world 3D desert. You are **Sora**, a courier who secretly smuggles a banned healing powder
+across a desert full of sandworms, sliding over the dunes on a **sand board** like a snowboarder.
+**Beauty of the desert comes first.**
+
+## Story (only what the code needs)
+- Cargo: **Powder of Petals**. Heals major injuries. Banned by the royals. **Draws sandworms when carried inside their territory.**
+- Sora smuggles for money, to travel and explore.
+- Clients: city-outskirts folk, rebels (far dunes), tribals (oasis). Pay in money, trust, allies, rare items, side stories. (Only the rebel client is in Slice 1.)
+- **Act 1 ends** when Sora sells the Powder of Petals to the **Rebel Leader**. Then free roam.
+- One ending for now: rebel ending (war shown only in story scenes, later).
+
+## Core loop
+1. Start at Sora's **home**: a mud dome on a dune outside the city.
+2. Go into the **city**: gear, food, water, upgrades (shops come AFTER Slice 1).
+3. **Underground guild**: take a delivery job.
+4. Leave the city, deliver across the desert. Free exploring allowed.
+5. Go home, or camp in the desert (camping comes after Slice 1).
 
 ## Fixed decisions (do not change without Rahul)
 | Thing | Decision |
 |---|---|
-| Engine | Unity 6 LTS, Universal Render Pipeline (URP = Unity's lighter renderer that also runs on phones) |
-| Look | Realistic (detailed sand, real light, haze) |
-| Camera | Third person, behind the player |
-| Movement | Walk, run, and **slide on his legs** down dunes |
-| Weapons | Spear first. Bow and sword later |
-| Survival | Water + food meters. They can kill you only after a long time at empty. They must never spoil exploring |
-| Test on | Linux build made in the cloud (GitHub Actions), played on Rahul's Arch laptop. Unity itself does not run on the laptop (too little RAM). |
-| Release on | Android (later) |
-| Coding | Free terminal AIs (OpenCode, Freebuff), one small task at a time; every change checked in the cloud |
-| Repo | Public GitHub repo (free unlimited cloud builds) |
-| 3D art | Claude only. Coders never touch `Assets/Art/` |
+| Engine | Unity 6 (6000.7.0f1), URP. Targets: Android, PC (Linux), Web |
+| Look | Realistic, aesthetics first |
+| Camera | Third person, behind Sora |
+| Movement | Walk, run, and **board sliding** on sand (carve, lean, air off crests — snowboard feel) |
+| Fighting | **None.** A pocket knife only, later, for small animals. Never kill large animals or humans |
+| Clock | **Day = 25 real minutes, night = 6 real minutes.** Never pauses. Clock + timer at screen edge |
+| Night | Very dangerous without good gear (danger rules come after Slice 1; Slice 1 = darker + worms more alert) |
+| Deliveries | Due the **same day** (before night starts, 20:00) |
+| Death | Wake at the **nearest checkpoint tent**, **keep the cargo**. Lost time is the cost |
+| Hunger/thirst | Matter only when severe (keep the gentle meters already built) |
+| Worms | Territories are huge, **move**, are **not on the map**, **can't be outrun**. Rock = safe |
+| Worm warnings | Different sand, rumbling, birds flying off, sand spraying where a worm moves |
+| Items | Genshin-style item/equipment system (after Slice 1) |
+| Map | Terrain map with markers + regions, worm territories never shown (after Slice 1) |
+| Coding | Free terminal AIs (OpenCode first, then others), tiny steps, commit every step |
+| Accounts | AIs have NO account access. Everything they make is made **locally in code** (no Mixamo, no Asset Store, no downloads) |
+| 3D art | Claude only (art_v3). Coders never edit art files, only copy them in when TASKS.md says so |
+| Builds | Cloud (GitHub Actions + GameCI). Never change `cliVersion v0.1.72` or the `Build succeeded!` line in CiBuild.cs |
 
----
-
-## SLICE 1 — "The Ember Basin" (the only thing we build now)
-
-A small, finished-feeling piece of the game. If this feels good, the full game will.
-
-| Part | What it is | Numbers |
+## World layout (Slice 1, on the existing 1.5 km basin)
+| Place | Where (terrain x, z in metres) | Notes |
 |---|---|---|
-| Map | One desert basin with big dunes, 3 rock outcrops, 1 small oasis | about 1.5 km × 1.5 km |
-| Player | Placeholder capsule now, Claude's hero model later | walk 4 m/s, run 7 m/s |
-| Sliding | Hold Slide on a slope → gain speed downhill, carve left/right, fly off dune crests | top speed 28 m/s |
-| Camera | Orbits behind the player, never goes inside a dune | distance 5 m |
-| Day/night | Sun moves across the sky, golden evenings, blue (not black) nights | 1 full day = 20 real minutes |
-| Water | One oasis seep in the rocks. Press Interact to drink | +40 water per sip |
-| Food | One animal type, the **Sandbuck** (fast grazer). Hunt it, eat its meat | +35 food per meat |
-| Weapon | Spear: stab close, or throw and pick it up again | stab 25 dmg, throw 35 dmg |
-| Danger | One **Burrower** (giant worm). It hears you on soft sand and hunts you | see below |
-| Death | Wake up at camp. Nothing important is lost | meters refill to 60 |
+| City (walls, gate, houses, market, guild hall) | around (300, 300), ~120 m wide | gate faces the desert |
+| Underground guild room | below the guild hall | stair down = teleport into a room built under the terrain |
+| Sora's home dome + board rack | dune at (420, 260) | game starts here, morning 07:00 |
+| Checkpoint tent A | (650, 650) | tall orange flag |
+| Checkpoint tent B | (1000, 1000) | tall orange flag |
+| Rebel camp + Rebel Leader | (1250, 1250) | delivery target |
+| Worm territory #1 | starts centred (850, 850), radius 220 m, drifts | sits across the direct route |
+| Oasis (already built) | keep where it is | drink water |
 
-### The Burrower (worm) — how the chase works
-1. Sliding is loud, running is medium, walking is quiet, standing still is silent.
-2. On **soft sand**, noise builds the worm's alert. On **rock**, you are safe and silent.
-3. When alert is full, a dust trail appears far away and races toward you (14 m/s).
-4. You run (7 m/s) — too slow. You **slide** (up to 28 m/s) — you can escape. So the worm makes sliding exciting, not optional.
-5. If it reaches you on sand, it bursts up and swallows you → respawn at camp.
-6. Reach rock and wait 8 seconds → it gives up and sinks.
+## Worm territory rules (Slice 1)
+- A hidden circle that drifts slowly (about 0.5 m/s) and stays inside the basin, never over the city or the rebel camp.
+- Inside it, **alert** builds: from noise (slide loud, run medium, walk quiet, still silent) and **much faster while carrying cargo**.
+- Warnings get stronger as alert rises: 1) darker/rippled sand patches inside the territory, 2) rumble (camera shake + low sound), 3) birds lift off, 4) sand sprays along the worm's hidden path.
+- Alert full → short final warning (≈3 s) → the worm bursts up under Sora → death, unless Sora is on rock.
+- Leaving the territory lowers alert. On rock alert drops fast.
 
-### Gentle survival rule (Rahul's rule)
-| Meter | Empties in | Faster when |
-|---|---|---|
-| Water | 45 min of play | running or sliding (×1.5) |
-| Food | 75 min of play | — |
+## Slice 1 is DONE when
+- [ ] Start at the home dome in the morning, board sliding feels like snowboarding.
+- [ ] Walk into the city, go down to the guild, take the job from the Guild Master.
+- [ ] Clock runs 25 + 6 min, never pauses; the job shows "due 20:00".
+- [ ] Cross the desert; the worm territory warns, and can kill.
+- [ ] Death → nearest checkpoint tent, cargo kept, time lost.
+- [ ] Hand the cargo to the Rebel Leader → "Act 1 complete" → free roam.
+- [ ] Touch controls work on phone; Linux + Web builds run.
+- [ ] art_v3 characters and world pieces are in (with simple local poses until real animations exist).
 
-- Below 25%: a soft warning on screen. Nothing bad happens.
-- At 0%: a **2-minute grace period**. Nothing bad happens yet.
-- After the grace period: health drops slowly (0.5 per second). About 3 more minutes to find water.
-- Health heals by itself while both meters are above 25%.
-- Result: you only die if you ignore water/food for a very long time. Exploring stays fun.
-
-### How we keep "realistic" fast on a weak laptop and a phone
-Realistic is the heaviest look, so we cheat smartly:
-- **Sand detail is painted, not modelled**: ripples come from textures and normal maps (normal map = an image that fakes small bumps in lighting), not millions of triangles.
-- **Far dunes are simple** and hidden behind desert haze (fog). Haze also looks beautiful.
-- **Short shadows**: real shadows only near the player (about 60 m on laptop, 30 m on phone).
-- **Two quality levels**: "Laptop" and "Phone". Same game, fewer effects on the phone.
-- The sun must move (day/night), so we use live sunlight with short shadows instead of pre-baked light.
-- Target: 30 frames per second on Rahul's laptop at medium settings. Phone target set later.
-
-### Slice 1 is DONE when
-- [ ] Rahul can walk, run and slide across the basin with a smooth camera.
-- [ ] The sun moves, evening and night look good.
-- [ ] Water and food meters work with the gentle rule.
-- [ ] Drinking at the oasis works.
-- [ ] A Sandbuck can be hunted with the spear and eaten.
-- [ ] The Burrower hunts noisy players and can be escaped by sliding to rock.
-- [ ] Dying sends you back to camp.
-- [ ] Runs at 30 fps on the laptop.
-- [ ] Claude's art (hero, worm, Sandbuck, sand materials) is in and looks realistic.
-
----
-
-## LATER ROADMAP (do not start these yet)
-1. Android build + touch controls (on-screen stick, slide button).
-2. Bow (aim + arrow drop) and sword (combo fight).
-3. More animals: a predator that fights back, birds, small lizards.
-4. Monsters besides the worm (night creatures near ruins).
-5. Flora: desert plants you can collect (food, water, medicine).
-6. A bigger world: several biomes (salt flats, red canyons, glass dunes, ruins), streamed in pieces.
-7. Weather: sandstorms that hide you from worms but blind you.
-8. Inventory, crafting (spear tips, water skins), a simple map/compass.
-9. Story hooks: ruins, journal pages, a reason to travel.
-10. Sound: wind, sand hiss while sliding, worm rumble.
-11. Save/load.
-12. Play Store release.
+## After Slice 1 (do not start)
+Shops + money, Genshin-style items/equipment, camping, night danger + gear, map screen, more clients
+(outskirts, tribals), trust/allies, side stories, healer/scout/tribal art, animals + knife, real worm model,
+sound pass, save/load, Play Store.

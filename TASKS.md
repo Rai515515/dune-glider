@@ -1,287 +1,182 @@
-# TASKS.md — the work queue (do them in order)
+# TASKS.md — the work queue v3 (Courier). Do them in order.
 
-Rules: AGENTS.md. One task per session. Each task ends with a commit and `tools/ai.sh cloud` = PASS (the cloud compiles, runs tests, and rebuilds + builds the game).
-"Rahul play-tests" = he runs `tools/ai.sh fetch-linux` then `tools/ai.sh play`. Every builder you write must be called from `RebuildAll.cs`, or it never runs.
-Status values: `TODO`, `DOING`, `DONE`, `PARTIAL`, `BLOCKED`. Update the status table AND the note.
+Rules: AGENTS.md. Plan: GAME_PLAN.md (v3). Autopilot: docs/prompts/PROMPT_AUTOPILOT.md.
+Each task = a few tiny commits, then `tools/ai.sh bg cloud` → `tools/ai.sh status` = PASS.
+Every builder must be called from `RebuildAll.cs`, or it never runs.
+Status values: `TODO`, `DOING`, `DONE`, `PARTIAL`, `BLOCKED`, `WAIT`. Update the table AND the note.
+**Local only:** never download anything, never sign in anywhere. Make placeholders in code.
+**If a task is BLOCKED or WAIT, skip it and take the next TODO task** (as long as it doesn't depend on the blocked one).
+
+## Done before v3 (old idea, kept where useful)
+T00–T18 DONE: input, walk/run/jump, camera, slide, 1.5 km terrain, slice scene, day/night, meters, HUD,
+oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality levels. T19 Android APK → moved to T35. T20 → replaced by T24–T26.
 
 ## Status table
 | # | Task | Status | Note |
 |---|---|---|---|
-| T00 | Project setup (PROMPT_00) | DONE | cloud PASS 2026-12-16 |
-| T01 | Input reader | DONE | PlayerInputReader (new Input System) |
-| T02 | Walk / run / jump | DONE | walk, run, jump + tests |
-| T03 | Third-person camera | DONE | orbit camera |
-| T04 | Wire player + camera into the test scene | DONE | player + camera in test scene |
-| T05 | Slide math + tests | DONE | slide math |
-| T06 | Slide controller (sliding on legs) | DONE | sliding on legs |
-| T07 | Desert terrain builder (1.5 km) | DONE | terrain builder |
-| T08 | Slice scene builder | DONE | Ember Basin scene, safe rocks, camp |
-| T09 | Day / night cycle | DONE | sun, moonlit nights |
-| T10 | Health + survival meters | DONE | water/food/health |
-| T11 | Simple on-screen meters (HUD) | DONE | HUD |
-| T12 | Oasis water source | DONE | drinking |
-| T13 | Sandbuck animal (placeholder) | DONE | wander/flee |
-| T14 | Spear: stab, throw, meat | DONE | spear + meat |
-| T15 | Burrower worm: noise + alert math | DONE | worm math |
-| T16 | Burrower worm: chase behaviour | DONE | worm chase + dust |
-| T17 | Death + respawn at camp | DONE | respawn |
-| T18 | Quality levels (laptop / phone) | DONE | shadow distance per quality level |
-| T19 | First Android APK from the cloud | TODO | Rahul starts the cloud build |
-| T20 | Swap placeholders for Claude's art | WAIT | only when Assets/Art/IMPORT_GUIDE.md exists |
+| T21 | Install plan v3 (these docs) | DONE | opencode 2026-12-18: docs from dune_v3_docs(1).zip committed |
+| T22 | Park + remove spear and hunting | TODO | |
+| T23 | DayClock math (25 + 6 min) + tests | TODO | |
+| T24 | Wire DayClock into DayNightCycle + clock on HUD | TODO | |
+| T25 | ArtLookup: load art or fall back to placeholder | TODO | |
+| T26 | Copy art_v3 into Assets/Art/ArtV3 + importer | TODO | AI searches the home folder for art_v3 |
+| T27 | Board slide feel: lean, carve, crouch | TODO | |
+| T28 | Sora model + board on the player (local poses) | TODO | |
+| T29 | Interact system (USE key + prompt) | TODO | |
+| T30 | Dialogue box + NPC talk | TODO | |
+| T31 | World builder: home, city, guild, tents, rebel camp | TODO | |
+| T32 | Underground guild room + stair teleport | TODO | |
+| T33 | Courier state + delivery job (math + tests) | TODO | |
+| T34 | Guild Master gives job, Rebel Leader takes it, Act 1 complete | TODO | |
+| T35a | Worm territory math + tests | TODO | |
+| T35b | Worm territory in game + 4 warnings + death | TODO | |
+| T36 | Checkpoint respawn keeps cargo, costs time | TODO | |
+| T37 | Touch controls: USE button, no combat | TODO | |
+| T38 | Slice 1 polish check + Rahul play-test notes | TODO | |
+| T39 | First Android APK + Web build | WAIT | Rahul starts the cloud build |
 
 ---
 
-## T00 — Project setup
-Use `docs/prompts/PROMPT_00_setup.md`. Do not do it from this file.
+## T21 — Install plan v3
+**Goal:** the v3 docs are in the repo.
+- If `GAME_PLAN.md` already starts with `# GAME PLAN v3`: set T21 DONE, next task.
+- Else: find the zip anywhere in the home folder (newest first), then unzip it into the repo:
+  `find ~ -xdev \( -path '*/.cache' -o -path '*/.local/share/Trash' -o -path '*/node_modules' \) -prune -o -type f -iname 'dune_v3_docs*.zip' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -5`
+  → `unzip -o "<newest path>" -d ~/games/dune-glider`. (Reading this file outside the repo is allowed.)
+- `git add -A && git commit -m "T21 [<tool>]: install courier plan v3"`. Cloud check.
 
----
+## T22 — Park + remove spear and hunting
+**Goal:** no combat or hunting code on `main`; the game still builds.
+1. `git branch parked/old-slice1 d9d1b6e` (local branch only; never push it; if it exists, skip).
+2. `git rm` these: `Assets/Scripts/Combat/SpearWeapon.cs`, `Assets/Scripts/Combat/SpearProjectile.cs`,
+   `Assets/Scripts/Animals/SandbuckAI.cs`, `Assets/Scripts/Animals/AnimalSteering.cs`,
+   `Assets/Scripts/Survival/MeatPickup.cs`, `Assets/Tests/EditMode/AnimalSteeringTests.cs`
+   (deleting this test is allowed ONLY in this task). Also `git rm` their `.meta` files if they are tracked.
+3. Remove every use of them: `RespawnManager.cs` (spear return + `using DuneGlider.Combat`),
+   `SceneCommon.cs` (held spear block + `showCombat = true`), `SliceSceneBuilder.cs` (`BuildSandbucks` + `using DuneGlider.Animals`),
+   `TouchControls.cs` (remove STAB/THROW buttons and `showCombat`), `PlayerInputReader.cs` (remove Attack/Throw actions if present), `DebugHud.cs` (any spear text).
+4. `grep -rn "Spear\|Sandbuck\|Meat\|DuneGlider.Combat\|DuneGlider.Animals" Assets` must print nothing.
+5. Keep `BurrowerAI` and `WormMath` for now (T35 reworks them).
 
-## T01 — Input reader
-**Goal:** one script that reads keyboard, mouse and gamepad using the new Input System, defined fully in code.
-**Files:**
-- Create `Assets/Scripts/Player/PlayerInputReader.cs` (namespace `DuneGlider.Player`).
-- Edit `Assets/Scripts/DuneGlider.Runtime.asmdef`: add `"Unity.InputSystem"` to the `"references"` list.
-**What to write:**
-- `public class PlayerInputReader : MonoBehaviour`.
-- Create `InputAction` objects in `Awake()` with these bindings:
-  | Action | Type | Keyboard/mouse | Gamepad |
-  |---|---|---|---|
-  | Move | Value Vector2 | WASD (composite "2DVector") | `<Gamepad>/leftStick` |
-  | Look | Value Vector2 | `<Mouse>/delta` | `<Gamepad>/rightStick` |
-  | Jump | Button | `<Keyboard>/space` | `<Gamepad>/buttonSouth` |
-  | Sprint | Button | `<Keyboard>/leftShift` | `<Gamepad>/leftStickPress` |
-  | Slide | Button | `<Keyboard>/leftCtrl` and `<Keyboard>/c` | `<Gamepad>/buttonEast` |
-  | Attack | Button | `<Mouse>/leftButton` | `<Gamepad>/rightTrigger` |
-  | Aim | Button | `<Mouse>/rightButton` | `<Gamepad>/leftTrigger` |
-  | Interact | Button | `<Keyboard>/e` | `<Gamepad>/buttonWest` |
-- Enable all actions in `OnEnable()`, disable in `OnDisable()`, dispose in `OnDestroy()`.
-- Public read-only properties: `Vector2 Move`, `Vector2 Look`, `bool SprintHeld`, `bool SlideHeld`, `bool AimHeld`, `bool JumpPressed`, `bool AttackPressed`, `bool InteractPressed`, `bool AimReleased` (the `...Pressed`/`...Released` ones use `WasPressedThisFrame()` / `WasReleasedThisFrame()`).
-- Public field `float mouseLookScale = 0.1f;` multiply mouse delta by it. Gamepad look: multiply by `180f * Time.deltaTime`.
-- Lock and hide the cursor in `Start()` (`Cursor.lockState = CursorLockMode.Locked`). Escape key unlocks it.
-**Done when:** cloud PASS. Commit `T01 [tool]: PlayerInputReader with new Input System`.
+## T23 — DayClock math + tests
+**Goal:** one pure class that turns real seconds into the game clock.
+- Create `Assets/Scripts/World/DayClock.cs`, `public static class DayClock` (namespace `DuneGlider.World`).
+  - Day = 06:00→20:00 game time, lasts `DaySeconds = 1500f` real seconds. Night = 20:00→06:00, lasts `NightSeconds = 360f`.
+  - `public const float CycleSeconds = DaySeconds + NightSeconds;` (1860)
+  - `public static float HourAt(float realSecondsSinceMidnightStart)` → 0..24 game hours. Define real time 0 = 06:00.
+  - `public static float RealSecondsUntilHour(float nowReal, float targetHour)` → real seconds until that hour (next occurrence).
+  - `public static bool IsNight(float hour)` → hour ≥ 20 or < 6.
+  - `public static string Format(float hour)` → "07:05".
+- Create `Assets/Tests/EditMode/DayClockTests.cs`: 0 s → 6.0; 1500 s → 20.0; 1860 s → 6.0; 750 s → 13.0; 1680 s → 1.0 (night halfway); IsNight(21) true; Format(7.0833f) = "07:05"; RealSecondsUntilHour(0, 20) = 1500.
 
----
+## T24 — Wire DayClock into DayNightCycle + HUD clock
+- `DayNightCycle.cs`: add `public float realSeconds = 107.14f; // real s since 06:00; 107.14 = game opens at 07:00`.
+  Each frame `realSeconds += Time.deltaTime`. The clock never pauses: nothing in the game may set `Time.timeScale` to 0.
+  Set `TimeOfDay01 = DayClock.HourAt(realSeconds) / 24f` (sun code keeps using TimeOfDay01). Remove the old `dayLengthSeconds` use (keep the field, mark `[System.Obsolete]` comment or delete if unused).
+  Add `public float Hour => DayClock.HourAt(realSeconds);` and `public void SkipRealSeconds(float s)`.
+- `DebugHud.cs`: top-right box: game time "07:05", and "Day ends in 23:10" (real mm:ss until 20:00) or "NIGHT" in red.
+- Night must stay blue, not black (existing look).
 
-## T02 — Walk / run / jump
-**Files:**
-- Create `Assets/Scripts/Player/MovementMath.cs` (static class, no MonoBehaviour).
-- Create `Assets/Scripts/Player/PlayerMotor.cs`.
-- Create `Assets/Tests/EditMode/MovementMathTests.cs`.
-**MovementMath:**
-- `public static Vector3 CameraRelative(Vector2 input, float cameraYawDegrees)` → turns stick input into a flat world direction. Input (0,1) with yaw 0 = (0,0,1). Yaw 90 = (1,0,0). Length never above 1.
-- `public static float JumpVelocity(float jumpHeight, float gravity)` → `Mathf.Sqrt(2f * jumpHeight * Mathf.Abs(gravity))`.
-**PlayerMotor** (`[RequireComponent(typeof(CharacterController))]`):
-- Fields: `walkSpeed = 4f` (m/s), `runSpeed = 7f`, `gravity = -20f` (m/s²), `jumpHeight = 1.2f` (m), `turnSpeed = 720f` (deg/s), `Transform cameraTransform` (if null, use `Camera.main.transform` in Start).
-- Needs `PlayerInputReader` on the same object.
-- Every Update: direction from `CameraRelative(input.Move, cameraTransform.eulerAngles.y)`; speed = run if SprintHeld else walk; rotate the player toward the direction; apply gravity; jump if grounded and JumpPressed; `controller.Move(...)`.
-- Public property `Vector3 Velocity` and `bool IsGrounded`, and `public bool externalControl;` — when true, PlayerMotor does nothing (the slide controller will use this later).
-- Public property `float CurrentSpeed` (flat speed in m/s).
-**Tests:** at least 4 tests for CameraRelative (yaw 0, yaw 90, zero input, diagonal input length ≤ 1) and 1 for JumpVelocity (height 1.2, gravity -20 → about 6.93).
-**Done when:** cloud PASS.
+## T25 — ArtLookup
+**Goal:** builders use art if it exists, else a coloured placeholder. Art can arrive any time without breaking builds.
+- Create `Assets/Editor/DuneTools/ArtLookup.cs`, `public static class ArtLookup` (namespace `DuneTools`).
+  - `public static GameObject Spawn(string artPath, PrimitiveType fallback, Vector3 fallbackScale, Color colour, string name)`:
+    loads `AssetDatabase.LoadAssetAtPath<GameObject>(artPath)`; if found → `PrefabUtility.InstantiatePrefab`, else a primitive (via `SceneCommon.Shape` + `SceneCommon.Lit`) scaled by `fallbackScale`. Logs which one it used: `[ArtLookup] ART <path>` or `[ArtLookup] PLACEHOLDER <path>`.
+  - Constant paths, all under `Assets/Art/ArtV3/` (`Characters/Sora/Sora_full.fbx`, `Characters/Sora/Board.fbx`, `Characters/RebelLeader/...`, `World/City/...`, `World/Tent/...`, `World/Home/...`, `World/Oasis/...`, `World/Rocks/...`). Guess the file names now; T26 corrects them to the real names.
+- No game behaviour change.
 
----
+## T26 — Copy art_v3 into the project
+**Allowed exception:** in this task only, you may READ art files anywhere in the home folder and WRITE `Assets/Art/ArtV3/`.
+1. Find the art anywhere in the home folder (skip `.cache`, Trash, `node_modules`, and the repo itself), newest first:
+   - folder: `find ~ -xdev \( -path '*/.cache' -o -path '*/.local/share/Trash' -o -path '*/node_modules' -o -path ~/games/dune-glider \) -prune -o -type d -iname 'art_v3*' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -5`
+   - zip: same command with `-type f -iname 'art_v3*.zip'`. If only a zip exists: `mkdir -p ~/games/dune-art && unzip -o "<zip>" -d ~/games/dune-art`, then use the `art_v3` folder inside it.
+   - Pick the newest match that contains `.fbx` files (`find "<path>" -iname '*.fbx' | head -3`). Write the path you used in the task note.
+   - Nothing found → set T26 `WAIT` with note "Rahul: art_v3 not found anywhere in home folder", skip to T27.
+2. `find "<art path>" -size +90M` must print nothing (GitHub limit). If something prints → BLOCKED, list the files, skip on.
+3. Copy the folder into `Assets/Art/ArtV3/` (keep its inner structure, include every NOTES.md). Copy `<art path>/unity/ArtV3Import.cs` (or search for `ArtV3Import.cs` the same way) to `Assets/Editor/ArtV3Import.cs` (it was never tested: if the cloud shows errors in it, fix ONLY compile errors, max 2 tries, else RULE 7).
+4. If ArtV3Import has a menu method, call it from `RebuildAll.Run()` BEFORE the scene builders.
+5. Fix the paths in `ArtLookup.cs` to the real file names (`find Assets/Art/ArtV3 -name "*.fbx"`). Prefer the phone (lighter) versions for Android later; use full versions now.
+6. Commit art in its OWN commit (`T26 [tool]: add art_v3 files`), code in a second commit.
 
-## T03 — Third-person camera
-**Files:** create `Assets/Scripts/CameraRig/ThirdPersonCamera.cs` (namespace `DuneGlider.CameraRig`). Do NOT use Cinemachine.
-**What it does:** sits on the Main Camera, orbits around a target.
-- Fields: `Transform target`, `PlayerInputReader input`, `distance = 5f` (m), `height = 1.6f` (m, look-at point above target's feet), `minPitch = -20f`, `maxPitch = 70f` (degrees), `followSmooth = 12f`, `collisionRadius = 0.3f`, `LayerMask collisionMask = ~0`.
-- `LateUpdate()`: yaw += Look.x, pitch -= Look.y (clamped). Desired position = pivot − rotation·forward·distance. `Physics.SphereCast` from pivot toward desired position; if it hits something that is NOT the target, move the camera to the hit distance minus 0.2 m. Smoothly move toward the final position with `Vector3.Lerp(current, desired, 1 - Mathf.Exp(-followSmooth * Time.deltaTime))`. Look at the pivot.
-- Ignore the player's own collider: skip hits whose `transform.root == target.root`. Use `Physics.SphereCastAll` and pick the nearest valid hit.
-**Done when:** cloud PASS.
+## T27 — Board slide feel (snowboard)
+Edit `SlideMath.cs` (+ tests in `SlideMathTests.cs`) and `SlideController.cs`. Keep top speed 28 m/s.
+- Add `public static float Lean(float steerInput, float speed, float maxLeanDeg)` → lean angle grows with speed and steer (0 at 0 speed, max at ≥ 20 m/s). Test it.
+- Carving: steering at speed bleeds a little speed (`carveDrag` field, default 0.04 per second per unit steer). Test the math.
+- Crouch when speed > 15 m/s or in air (expose `public float Crouch01`).
+- Expose `public float LeanDegrees` on SlideController for the visual (T28).
+- Board ON while sliding: rename nothing; just keep "Slide" input = board mode.
 
----
+## T28 — Sora + board on the player (local poses only)
+- In `SceneCommon.PlayerAndCamera`, spawn Sora via `ArtLookup` as a child of the player (fallback = current capsule look), and the board under his feet (fallback = flat cube 1.4×0.05×0.35 m, shown only while sliding).
+- Create `Assets/Scripts/Player/BoardPose.cs`: in `LateUpdate`, tilt the visual child by `SlideController.LeanDegrees` (roll) and lower it by `Crouch01 * 0.25 m`. If the model has an `Animator` with a humanoid avatar, also bend knees/hips via `Animator.GetBoneTransform` (crouch) — else skip safely (null checks).
+- Create `Assets/Scripts/Player/SimpleWalkBob.cs`: when walking/running (not sliding), small up-down bob + arm/leg swing via bone transforms if humanoid, else bob only.
+- No animation clips, no downloads. Real clips come later from Claude.
 
-## T04 — Wire player + camera into the test scene
-**Files:** edit `Assets/Editor/DuneTools/TestSceneBuilder.cs` only.
-- After the Player is created: `AddComponent<PlayerInputReader>()`, `AddComponent<PlayerMotor>()`.
-- After the camera is created: `AddComponent<ThirdPersonCamera>()` and set its `target` = player transform and `input` = the PlayerInputReader. (Fields must be public or have public setters for this.)
-- `TestSceneBuilder` is already called from `RebuildAll.cs`, so the cloud rebuilds the scene by itself. Commit → `tools/ai.sh bg cloud` → PASS.
-**Tell Rahul:** "Run `tools/ai.sh fetch-linux` then `tools/ai.sh play`. WASD walk, Shift run, Space jump, mouse look, Esc frees the mouse. Tell me how it feels."
+## T29 — Interact system
+- `Assets/Scripts/World/Interactable.cs` (MonoBehaviour): `public string prompt = "Talk";`, `public float range = 3f;`, `public event System.Action<GameObject> Used;`, `public void Use(GameObject who)`.
+- `Assets/Scripts/Player/PlayerInteractor.cs`: finds the nearest Interactable in range each 0.2 s (cache a list with `FindObjectsByType` once in Start + on scene change), shows `DebugHud.ShowPrompt("[E] " + prompt)`, calls `Use` on the Interact input.
+- Add an `Interact` action to `PlayerInputReader` if missing (keyboard E, gamepad buttonWest). Move the oasis drink onto Interactable (WaterSource listens to `Used`).
 
----
+## T30 — Dialogue box
+- `Assets/Scripts/UI/DialogueBox.cs`: static `Show(string speaker, string[] lines, System.Action onDone)`. OnGUI panel at bottom, Interact/tap = next line. While open, block movement (`PlayerMotor` checks `DialogueBox.IsOpen`).
+- `Assets/Scripts/World/NpcTalk.cs`: needs Interactable; `public string speaker; public string[] lines;` shows dialogue on Used.
+- Lines are written in code by the builders (no .asset files).
 
-## T05 — Slide math + tests
-**Files:** create `Assets/Scripts/Player/SlideMath.cs` (static) and `Assets/Tests/EditMode/SlideMathTests.cs`.
-**SlideMath:**
-- `public static float StepSpeed(float speed, float slopeDegrees, float dt, float friction, float maxSpeed)`
-  - `slopeDegrees` > 0 means going DOWNhill, < 0 means uphill.
-  - `accel = 9.81f * Mathf.Sin(slopeDegrees * Mathf.Deg2Rad) - friction * 9.81f * Mathf.Cos(slopeDegrees * Mathf.Deg2Rad)`
-  - `return Mathf.Clamp(speed + accel * dt, 0f, maxSpeed);`
-- `public static bool CanStartSlide(float slopeDegrees, float currentSpeed)` → true if `slopeDegrees >= 8f` OR `currentSpeed >= 5f`.
-- `public static bool ShouldStopSlide(float speed)` → true if `speed < 1.5f`.
-**Tests (at least 5):** downhill 20° increases speed; flat (0°) decreases speed; uphill decreases faster than flat; speed never goes above maxSpeed; speed never below 0; CanStartSlide true at 10°, false at 3° with speed 2.
-**Done when:** cloud PASS.
+## T31 — World builder
+- Create `Assets/Editor/DuneTools/WorldPlacesBuilder.cs` with `public static void Build(Terrain terrain)`; call it from `SliceSceneBuilder.Build()` after `BuildRocks`.
+- Place everything with `ArtLookup` at the GAME_PLAN.md layout coordinates, on the ground (`SliceSceneBuilder.OnGround`):
+  - City: wall ring (≈ 24 wall pieces) with one gate facing the desert, 6 small houses, 3 two-storey houses, 4 market stalls, guild hall. Flatten nothing; just sit pieces on the ground (lift to highest corner).
+  - Home dome + board rack at (420, 260). **Move the player spawn here** (07:00 start).
+  - Checkpoint tents A (650,650) and B (1000,1000), each with a child named `CheckpointPoint`. Tag-free: add a `CheckpointTent` component (create `Assets/Scripts/World/CheckpointTent.cs`, empty marker with `public Transform point;`).
+  - Rebel camp at (1250, 1250).
+  - NPCs (ArtLookup, fallback capsules in distinct colours): gear seller + food/water seller at stalls, 2 city guards at the gate, 2 villagers outside the walls, all with `NpcTalk` and 2–3 short original lines. Rebel Leader at the camp (NpcTalk added in T34).
+  - Add `SafeZone` (existing component) to city, home, tents, camp ground areas so worms ignore them.
 
----
+## T32 — Underground guild room
+- In `WorldPlacesBuilder`, build a room 30 m below the guild hall (floor, 4 walls, ceiling, warm point lights), the Guild Master NPC inside, and a way back up.
+- `Assets/Scripts/World/Teleporter.cs`: Interactable with `public Transform target;` — moves the player (disable CharacterController, set position, enable). One at the guild hall stair ("Go down"), one in the room ("Go up").
 
-## T06 — Slide controller (sliding on legs)
-**Files:** create `Assets/Scripts/Player/SlideController.cs`; edit `TestSceneBuilder.cs` to add it to the Player (the cloud rebuilds the scene).
-**Behaviour:**
-- Fields: `friction = 0.12f`, `maxSpeed = 28f` (m/s), `steerDegreesPerSecond = 70f`, `crestLaunchBoost = 3f` (m/s upward when jumping during a slide), `groundCheckDistance = 1.5f`.
-- Needs PlayerInputReader, PlayerMotor, CharacterController.
-- Not sliding + SlideHeld + grounded + `CanStartSlide(slope, motor.CurrentSpeed)` → start sliding: `motor.externalControl = true`, speed = max(motor.CurrentSpeed, 3).
-- While sliding: raycast down to get ground normal. Slope angle = `Vector3.Angle(normal, Vector3.up)`. Downhill direction = `Vector3.ProjectOnPlane(Vector3.down, normal).normalized`. Sign the slope: positive if the slide direction points downhill (dot > 0), else negative.
-- Steer: rotate the slide direction around world up by `Move.x * steerDegreesPerSecond * dt`. Also pull the direction a little toward downhill (lerp 0.5 * dt) so the player naturally follows the dune.
-- Speed = `SlideMath.StepSpeed(...)`. Move with CharacterController along the ground plane + gravity. Off the ground (flying off a crest): keep horizontal speed, apply gravity only.
-- Jump during slide: vertical velocity = JumpVelocity + crestLaunchBoost.
-- Stop sliding when SlideHeld is released OR `ShouldStopSlide(speed)`: give control back (`externalControl = false`).
-- Public `bool IsSliding`, `float SlideSpeed` (the worm and the HUD will read these).
-**Tell Rahul:** "Run `tools/ai.sh fetch-linux` then `tools/ai.sh play`. Run up a dune, hold Ctrl (or C) on the way down. A/D to carve. Space to jump off crests. Tell me: too fast? too slow? too slippery?"
-**Done when:** cloud PASS.
+## T33 — Courier state + delivery job (pure logic + tests)
+- `Assets/Scripts/Courier/DeliveryJob.cs` (plain C# class, `[System.Serializable]`): `id, client, cargoName, targetName, payout, dueHour`.
+- `Assets/Scripts/Courier/CourierMath.cs` static: `IsLate(float hourNow, float dueHour)` (late if hour ≥ due or it's night past due on same cycle — keep simple: late when hourNow ≥ dueHour or IsNight), `Payout(int baseMoney, bool late)` (late = half).
+- `Assets/Scripts/Courier/CourierState.cs` MonoBehaviour on the player: `HasCargo`, `CurrentJob`, `Money`, `Act1Done`; `TakeJob(job)`, `CompleteJob(hourNow)` → returns money earned; event `Changed`.
+- Tests `Assets/Tests/EditMode/CourierMathTests.cs`. HUD: show "Cargo: Powder of Petals → Rebel Leader, due 20:00" and money.
 
----
+## T34 — Job from the Guild Master → Rebel Leader → Act 1 complete
+- Guild Master `NpcTalk` lines (original) + on done: `CourierState.TakeJob(new DeliveryJob{ cargoName="Powder of Petals", targetName="Rebel Leader", payout=120, dueHour=20 })`. Only once.
+- Rebel Leader: if HasCargo → lines + `CompleteJob` → `Act1Done = true` → big centred card "ACT 1 COMPLETE — the desert is yours" for 6 s, then normal play (free roam). If no cargo → "Come back when you have something for me."
+- No ending scenes now.
 
-## T07 — Desert terrain builder (1.5 km)
-**Files:** create `Assets/Editor/DuneTools/DesertTerrainBuilder.cs` and `Assets/Scripts/World/DuneNoise.cs` (static, pure math) and `Assets/Tests/EditMode/DuneNoiseTests.cs`.
-**DuneNoise** (pure math, used by the editor builder):
-- `public static float Height01(float x, float z, int seed)` returns 0..1.
-  - Wind direction is along X. Dunes are long ridges across the wind.
-  - `float warp = Mathf.PerlinNoise(x * 0.002f + seed, z * 0.002f) * 40f;`
-  - `float ridge = 1f - Mathf.Abs(Mathf.Sin((x + warp) * 0.012f + Mathf.PerlinNoise(z * 0.004f, seed) * 3f));`
-  - `ridge = ridge * ridge;` (sharp dune crests)
-  - `float big = Mathf.PerlinNoise(x * 0.0015f + 100 + seed, z * 0.0015f + 100);`
-  - `return Mathf.Clamp01(0.55f * ridge * (0.5f + big) + 0.35f * big);`
-- Tests: result always between 0 and 1 for 1000 sample points; same input = same output; different seeds give different output.
-**DesertTerrainBuilder** (menu `DuneTools/Build Desert Terrain`, method `public static void Build()`):
-- Make `TerrainData`: `heightmapResolution = 513`, `size = new Vector3(1536, 140, 1536)`.
-- Fill heights with `DuneNoise.Height01(worldX, worldZ, 7)`.
-- Flatten 3 round rock plateaus (radius 40 m) at world (400, 400), (1100, 600), (700, 1150): set height to their local max + 6 m (raised flat tops). These are the worm-safe zones.
-- Make a gentle dip (oasis, radius 30 m) at (760, 760): lower it by 8 m with a smooth edge.
-- Make a `TerrainLayer` whose diffuse texture is a generated 256×256 sand-coloured PNG with light noise, saved to `Assets/Generated/Slice/SandPlaceholder.png` (use `File.WriteAllBytes` + `AssetDatabase.ImportAsset`). Tile size 8 m.
-- Save `TerrainData` to `Assets/Generated/Slice/DesertTerrain.asset` and the layer to `Assets/Generated/Slice/SandPlaceholder.terrainlayer`. If they exist, delete with `AssetDatabase.DeleteAsset` first.
-- Log `[DuneTools] DESERT TERRAIN OK`.
-- In `RebuildAll.cs`, add `DesertTerrainBuilder.Build();` as the FIRST builder line (the slice scene needs the terrain).
-**Done when:** cloud PASS (the Linux build job runs RebuildAll, so a crash in your builder turns it red).
+## T35a — Worm territory math + tests
+- `Assets/Scripts/Creatures/TerritoryMath.cs` static:
+  - `Vector2 Drift(Vector2 centre, Vector2 dir, float speed, float dt, Rect bounds, float radius)` (bounces inside bounds shrunk by radius).
+  - `float Depth01(Vector2 player, Vector2 centre, float radius)` → 0 outside, 1 at centre.
+  - `float AlertStep(float alert, float noise, bool carrying, float depth01, bool onRock, float dt)`: inside → `+ (noise*0.06 + (carrying?0.12:0)) * (0.5+depth01) * dt`; outside → `-0.08*dt`; onRock → `-0.3*dt`. Clamp 0..1.
+  - `int WarningLevel(float alert)` → 0 (<0.15), 1 sand (≥0.15), 2 rumble (≥0.4), 3 birds (≥0.6), 4 spray (≥0.8).
+- Tests in `Assets/Tests/EditMode/TerritoryMathTests.cs` (carrying fills faster than not; rock drains; outside drains; drift stays in bounds after 10 000 steps).
 
----
+## T35b — Worm territory in game
+- Rework `BurrowerAI.cs` into territory behaviour (keep file name): territory centre (850,850), radius 220, drifts 0.5 m/s inside the basin, never into a SafeZone area (bounce off). Uses TerritoryMath + `WormMath.PlayerNoise`. Reads `CourierState.HasCargo`.
+- Warnings, all made locally:
+  1. Sand: ~40 flat dark-sand quads (procedural material, slightly darker + rippled normal via a generated texture) scattered inside the territory, moving with it. Visible always (it's a clue).
+  2. Rumble: camera shake on `ThirdPersonCamera` (add `public static float Shake`) + a low rumble `AudioClip` generated in code (`AudioClip.Create`, 40 Hz noise).
+  3. Birds: a ParticleSystem of small dark quads lifting off 30–60 m ahead of the player.
+  4. Spray: dust bursts along a hidden path circling toward the player.
+- Alert = 1 → 3 s final warning (strong shake + spray at the player) → if not on rock: worm burst (tall sand column placeholder rising from the ground) → `Health.Kill()` (or damage = max). Night: alert gain × 1.5.
+- Worm is never shown on any map.
 
-## T08 — Slice scene builder
-**Files:** create `Assets/Editor/DuneTools/SliceSceneBuilder.cs` (menu `DuneTools/Build Slice Scene`, method `Build()`).
-- New empty scene. Copy the sun/sky/fog/ambient setup from `TestSceneBuilder.cs` (you may move shared code into a new static `Assets/Editor/DuneTools/SceneCommon.cs` and make TestSceneBuilder use it too).
-- Add a Terrain using `Assets/Generated/Slice/DesertTerrain.asset` (`Terrain.CreateTerrainGameObject(data)`). Material: `Shader.Find("Universal Render Pipeline/Terrain/Lit")`; if null, log an error and stop.
-- Add a cube (scaled 70×10×70, grey) on each of the 3 rock plateaus, tagged/named `SafeRock_1..3`. Make a new tag `SafeRock`? NO — do not edit tags (that is ProjectSettings). Instead add an empty component `SafeZone` (create `Assets/Scripts/World/SafeZone.cs`, an empty MonoBehaviour) to each rock.
-- Player + camera exactly like the test scene (with input, motor, slide, camera), placed at the oasis edge: x 790, z 760, y = terrain height + 2.
-- Empty GameObject `Camp` at the same spot (respawn point later).
-- Fog: Exponential, density 0.0022, colour (0.86, 0.74, 0.58). Camera far clip 2000.
-- Save to `Assets/Scenes/Generated/Slice01.unity` (`public const string ScenePath`).
-- In `RebuildAll.cs`: add `SliceSceneBuilder.Build();` after `DesertTerrainBuilder.Build();`, and make the scene list Slice01 FIRST, TestDesert second.
-**Tell Rahul:** "Run `tools/ai.sh fetch-linux` then `tools/ai.sh play`. Explore and slide. Is it smooth or choppy?"
+## T36 — Checkpoint respawn keeps cargo, costs time
+- `RespawnManager.cs`: respawn at the nearest `CheckpointTent.point` (fallback: home). **Do not touch CourierState** (cargo kept).
+  Add `public float timePenaltySeconds = 120f; // real s skipped on death` → call `DayNightCycle.SkipRealSeconds`.
+  Show "You wake at the checkpoint. 2 hours lost." for 4 s. Calm the worm (alert 0).
 
----
+## T37 — Touch controls
+- `TouchControls.cs`: add a USE button (sends Interact), tapping the dialogue box advances it, keep stick + look + SLIDE + JUMP. Buttons sized for a 6-inch phone. No combat buttons.
 
-## T09 — Day / night cycle
-**Files:** `Assets/Scripts/World/SunMath.cs` (static), `Assets/Scripts/World/DayNightCycle.cs`, `Assets/Tests/EditMode/SunMathTests.cs`; edit SliceSceneBuilder to add DayNightCycle to an object called `World` and set its `sun` field.
-- `SunMath.SunPitch(float time01)` → time 0 = midnight (-90°), 0.25 = sunrise (0°), 0.5 = noon (+90° is too harsh, use max 70°), 0.75 = sunset (0°). Use `Mathf.Sin((time01 - 0.25f) * 2π) * 70f` with the night part going below 0.
-- `SunMath.DayFactor(float time01)` → 0 at night, 1 at day, smooth around sunrise/sunset (use `Mathf.SmoothStep` on the sun pitch between -6° and +10°).
-- `DayNightCycle` fields: `Light sun`, `dayLengthSeconds = 1200f`, `startTime01 = 0.3f`, `Gradient sunColor`, `AnimationCurve`-free: intensity = `Mathf.Lerp(0.08f, 1.6f, DayFactor)`. Night sun becomes blue moonlight (colour (0.45, 0.55, 0.9)) at low intensity — night must not be pitch black. Fog colour lerps from night blue-grey to day sand colour. `RenderSettings.ambientIntensity` lerps 0.35 → 1.
-- Public `float TimeOfDay01` (others will read it).
-- Tests: SunPitch(0.5) > 60; SunPitch(0) < -60; DayFactor(0) == 0; DayFactor(0.5) == 1.
+## T38 — Slice polish check
+- Walk the whole path in your head through the code: spawn at home 07:00 → city → guild → job → tent A → territory → tent B → rebel camp → Act 1. Fix any missing link (null checks, wrong coordinates).
+- Write `docs/PLAYTEST_SLICE1.md`: 10-line checklist for Rahul (what to try, what should happen).
+- Set PROGRESS.md "What Rahul should play-test now".
 
----
-
-## T10 — Health + survival meters
-**Files:** `Assets/Scripts/Survival/Health.cs`, `Assets/Scripts/Survival/SurvivalMeters.cs`, tests for any new pure math in `SurvivalMath.cs` (that file already exists — add to it, do not break existing tests).
-- `Health`: `maxHealth = 100`, `Current`, `TakeDamage(float)`, `Heal(float)`, `Kill()`, `IsDead`, `public event System.Action Died;` Used by player AND animals.
-- `SurvivalMeters` (on the Player): water and food 0..100. Rules from GAME_PLAN.md:
-  - Water drains 100 → 0 in 45 min (rate = 100/45 per minute); ×1.5 while `SlideController.IsSliding` or sprinting.
-  - Food drains 100 → 0 in 75 min.
-  - At 0: count seconds at zero. After 120 s grace: health loses 0.5 per second (`SurvivalMath.StarvationDamagePerSecond`).
-  - Both meters > 25: heal 1 health per second.
-  - Public `Water`, `Food`, `IsWaterLow`, `IsFoodLow`, `Drink(float)`, `Eat(float)`, `SetMeters(float water, float food)`.
-- Add SurvivalMeters + Health to the Player in both scene builders (the cloud rebuilds them).
-
----
-
-## T11 — Simple on-screen meters (HUD)
-**Files:** `Assets/Scripts/UI/DebugHud.cs`; add it to the Player in both builders.
-- Use `OnGUI()` (simple, temporary). Bottom-left: 3 bars (water blue, food orange, health red) 200×14 px, with numbers. Show "Thirsty" / "Hungry" when low.
-- Centre prompt message: add `public static void ShowPrompt(string text)` which stores the text and `Time.frameCount`. In `OnGUI`, draw the text only if `Time.frameCount - storedFrame <= 1`. Other scripts call `DebugHud.ShowPrompt("Press E to drink")` every frame while it applies, so the prompt vanishes by itself when they stop.
-- Top-left small text: FPS (smoothed), slide speed in km/h when sliding.
-**Tell Rahul:** "Run `tools/ai.sh fetch-linux` then `tools/ai.sh play`. Watch the bars and the FPS number. Sliding should drain water a bit faster."
-
----
-
-## T12 — Oasis water source
-**Files:** `Assets/Scripts/World/WaterSource.cs`; edit SliceSceneBuilder.
-- Field `radius = 4f` (m). While the Player (has SurvivalMeters) is inside: call `DebugHud.ShowPrompt("Press E to drink")` every frame; on InteractPressed: `Drink(40)`, 1 s cooldown.
-- Builder: at the oasis (760, 760) place a flat blue cylinder (radius 3, height 0.05) as placeholder water, with the WaterSource.
-- No trigger colliders. **Use a distance check** in Update (simpler, no physics setup): `Vector3.Distance(player, transform) < radius`.
-
----
-
-## T13 — Sandbuck animal (placeholder)
-**Files:** `Assets/Scripts/Animals/SandbuckAI.cs`, `Assets/Scripts/Animals/AnimalSteering.cs` (static pure math) + tests; edit SliceSceneBuilder.
-- No NavMesh. Move on the terrain: each frame set y = `Terrain.activeTerrain.SampleHeight(pos) + terrainY`.
-- States: Wander (walk 2 m/s to random points within 60 m of home, pause 2–5 s), Flee (run 9 m/s directly away from the player for 6 s).
-- Flee when player is within 15 m and sprinting/sliding, or within 8 m otherwise.
-- Has `Health` (maxHealth 30). On death: stop moving, lie on its side (rotate 90° on Z), spawn a Meat pickup (T14 makes Meat; for now just log).
-- `AnimalSteering.FleeDirection(Vector3 self, Vector3 threat)` → flat normalized direction away. Tests for it.
-- Builder: spawn 4 Sandbucks (brown capsules scaled 0.6,0.5,1.2) around (850, 700).
-
----
-
-## T14 — Spear: stab, throw, meat
-**Files:** `Assets/Scripts/Combat/SpearWeapon.cs`, `Assets/Scripts/Combat/SpearProjectile.cs`, `Assets/Scripts/Survival/MeatPickup.cs`; edit builders + SandbuckAI (spawn meat on death).
-- Stab: AttackPressed → `Physics.SphereCast` 0.5 radius, 2.5 m forward from chest; first `Health` found (not the player's own) takes 25 damage; 0.6 s cooldown.
-- Throw: hold Aim, release (`AimReleased`) → spawn a thin cylinder (length 2 m) with Rigidbody, velocity = camera forward × 30 m/s + up 2; on collision with a `Health` → 35 damage, then it sticks (isKinematic = true). Player has no spear until picked up again: walk within 2 m + Interact → spear back. HUD prompt "Press E to pick up spear".
-- MeatPickup: placeholder red cube 0.3 m; within 2 m + Interact → `Eat(35)` and destroy. Prompt "Press E to eat".
-**Tell Rahul:** "Run `tools/ai.sh fetch-linux` then `tools/ai.sh play`. Hunt a Sandbuck: sneak close (walk, don't run), left-click to stab, or hold right-click and release to throw."
-
----
-
-## T15 — Burrower worm: noise + alert math
-**Files:** `Assets/Scripts/Creatures/WormMath.cs` (static) + `Assets/Tests/EditMode/WormMathTests.cs`.
-- `PlayerNoise(bool sliding, bool sprinting, float speed)` → sliding 1.0, sprinting 0.6, walking (speed > 0.5) 0.2, still 0.
-- `AlertStep(float alert, float noise, bool onRock, float distance, float dt)`:
-  - if onRock: alert decreases 0.25 per second.
-  - else if distance > 250: alert decreases 0.1 per second.
-  - else alert += noise × 0.12 × dt × (1 − distance/250 × 0.5); without noise it decreases 0.05 per second.
-  - clamp 0..1.
-- `IsCaught(float distance, bool onRock)` → distance < 4 && !onRock.
-- Tests: sliding raises alert faster than walking; rock lowers alert; alert stays in 0..1; far away lowers alert.
-
----
-
-## T16 — Burrower worm: chase behaviour
-**Files:** `Assets/Scripts/Creatures/BurrowerAI.cs`; `Assets/Scripts/World/SafeZoneQuery.cs` (static: is a position on/over a SafeZone? use `Physics.Raycast` down 20 m and check `GetComponent<SafeZone>()` on the hit); edit SliceSceneBuilder.
-- States: Dormant → Hunting (alert ≥ 1) → Lunge (distance < 6) → Cooldown (30 s) → Dormant.
-- Hunting: move underground (y = terrain height − 3) toward the player at 14 m/s. Placeholder visible part: a long dark-brown flattened capsule half-buried + a dust `ParticleSystem` (simple, brownish, emitting while moving).
-- Lunge: rise 6 m over 0.8 s at the player's last position; if `WormMath.IsCaught(...)` → player's `Health.Kill()`.
-- If player is on a SafeZone for 8 s while Hunting → give up → Cooldown, sink.
-- Public `State` and `Alert` (HUD shows "Something stirs beneath the sand…" when alert > 0.5).
-- Builder: one Burrower starting at (300, 1200) underground.
-**Tell Rahul:** "Run `tools/ai.sh fetch-linux` then `tools/ai.sh play`. Slide around a lot on open sand. When the dust trail comes, slide fast to a rock. Tell me if it's scary, too easy or unfair."
-
----
-
-## T17 — Death + respawn at camp
-**Files:** `Assets/Scripts/Player/RespawnManager.cs`; edit builders.
-- Listens to the player's `Health.Died`. Shows a black screen fade (OnGUI full-screen texture with alpha) for 2 s, then: move player to `Camp` (disable CharacterController while moving, then enable), health full, `SetMeters(60, 60)`, stop sliding, worm goes to Cooldown.
-- Nothing else is lost.
-
----
-
-## T18 — Quality levels (laptop / phone)
-**Files:** edit `Assets/Editor/DuneTools/ProjectSetup.cs` only.
-- The Universal 3D template has quality levels (names usually contain "PC" and "Mobile"). URP keeps shadow distance inside each level's URP asset.
-- In `ProjectSetup.Run()`, loop `for (int i = 0; i < QualitySettings.names.Length; i++)`, get `QualitySettings.GetRenderPipelineAssetAt(i) as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset`; if not null: names containing "Mobile" → `shadowDistance = 30f`, all others → `60f`. Then `EditorUtility.SetDirty(asset)`.
-- Add `using UnityEngine.Rendering.Universal;` at the top. Editor scripts in `Assets/Editor` can already see URP.
-- Log each change: `[DuneTools] quality <name> shadowDistance=<n>`.
-- The cloud Linux build already exists (`CiBuild.cs`); do not add another build script.
-**Done when:** cloud PASS. Search the cloud log for your `[DuneTools] quality` lines only if PASS but you want proof: `gh run view <id> --log | grep "DuneTools] quality"`.
-
----
-
-## T19 — First Android APK from the cloud
-No code change unless the Android build fails. The workflow `.github/workflows/android.yml` already exists.
-- Ask Rahul to run `gh workflow run android.yml` (RULE 8: you don't start it yourself).
-- When Rahul says it finished, check it: `gh run list --workflow android.yml -L 1`.
-- If it failed: `gh run view <id> --log-failed > Logs/ai-android-failed.log` and search it with grep. Fix C# problems only (for example Android-only code errors). Never edit the workflow file.
-- If PROGRESS.md says Android lines were removed from `ProjectSetup.cs` in T00, put them back first (IL2CPP backend, ARM64, min SDK 26, app id).
-- Touch controls are NOT part of this task (later roadmap).
-**Done when:** the Android run is green and Rahul has the APK (RAHUL_SETUP.md "Get the Android APK").
-
----
-
-## T20 — Swap placeholders for Claude's art
-Only start when `Assets/Art/IMPORT_GUIDE.md` exists. Follow it exactly. Change only the builder scripts so they use the art (models, materials) instead of capsules/cubes. Never edit files inside `Assets/Art/`.
+## T39 — Android + Web (Rahul)
+Rahul runs `gh workflow run android.yml` and the web workflow. AI only fixes build errors they show.
