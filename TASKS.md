@@ -26,8 +26,8 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T30 | Dialogue box + NPC talk | DONE | opencode: DialogueBox + NpcTalk, movement blocked while open; cloud PASS |
 | T31 | World builder: home, city, guild, tents, rebel camp | DONE | opencode: WorldPlacesBuilder + CheckpointTent, NPCs, safe zones; spawn at home; cloud PASS |
 | T32 | Underground guild room + stair teleport | DONE | opencode: guild room 30 m under hall, warm lamps, Guild Master, Teleporter stairs; cloud PASS |
-| T33 | Courier state + delivery job (math + tests) | TODO | |
-| T34 | Guild Master gives job, Rebel Leader takes it, Act 1 complete | TODO | |
+| T33 | Courier state + delivery job (math + tests) | DONE | opencode: DeliveryJob, CourierMath, CourierState + 6 tests, HUD money/cargo; cloud PASS |
+| T34 | Guild Master gives job, Rebel Leader takes it, Act 1 complete | DOING | |
 | T35a | Worm territory math + tests | TODO | |
 | T35b | Worm territory in game + 4 warnings + death | TODO | |
 | T36 | Checkpoint respawn keeps cargo, costs time | TODO | |

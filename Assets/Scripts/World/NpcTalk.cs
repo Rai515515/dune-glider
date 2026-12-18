@@ -10,6 +10,9 @@ namespace DuneGlider.World
         public string speaker = "Villager";
         public string[] lines;
 
+        // Optional runtime hook (set in Start by a neighbour script), called when the last line closes.
+        [System.NonSerialized] public System.Action onDone;
+
         void Start()
         {
             var interact = GetComponent<Interactable>();
@@ -19,7 +22,7 @@ namespace DuneGlider.World
         void OnUsed(GameObject who)
         {
             if (DialogueBox.IsOpen) return;
-            DialogueBox.Show(speaker, lines, null);
+            DialogueBox.Show(speaker, lines, () => { if (onDone != null) onDone(); });
         }
     }
 }

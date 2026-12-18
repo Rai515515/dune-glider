@@ -225,9 +225,20 @@ namespace DuneTools
                     "Find rock if the ground starts to shake."
                 }, true);
 
-            // Rebel Leader: dialogue and job hand-in are added in T34.
-            SpawnNpc(terrain, ArtLookup.RebelLeader, new Color(0.7f, 0.3f, 0.3f), "RebelLeader", 1252f, 1250f,
+            // Rebel Leader: takes the cargo if the Courier carries it, pays out and ends Act 1.
+            var leader = SpawnNpc(terrain, ArtLookup.RebelLeader, new Color(0.7f, 0.3f, 0.3f), "RebelLeader", 1252f, 1250f,
                 YawTo(1252f, 1250f, 1150f, 1150f), "Rebel Leader", null, false);
+            var leaderTalk = leader.AddComponent<RebelLeaderTalk>();
+            leaderTalk.cargoLines = new[]
+            {
+                "So the guild sent the Powder of Petals.",
+                "Good timing, Courier. The camp can breathe again.",
+                "Take your pay. The desert is yours now."
+            };
+            leaderTalk.emptyLines = new[]
+            {
+                "Come back when you have something for me."
+            };
         }
 
         static GameObject SpawnNpc(Terrain terrain, string path, Color colour, string name, float x, float z,
@@ -308,14 +319,15 @@ namespace DuneTools
                 lamp.range = 20f;
             }
 
-            // Guild Master inside, facing the arrival point.
-            SpawnNpcAt(ArtLookup.GuildMaster, new Color(0.55f, 0.42f, 0.3f), "GuildMaster",
+            // Guild Master inside, facing the arrival point; gives the Act 1 job after talking.
+            var master = SpawnNpcAt(ArtLookup.GuildMaster, new Color(0.55f, 0.42f, 0.3f), "GuildMaster",
                 gx, floorY, gz + 8f, 0f, "Guild Master", new[]
                 {
                     "Welcome to the guild, Courier.",
-                    "The desert hides its routes well. We pay for those who learn them.",
-                    "Check the board when you are ready for work."
+                    "An urgent parcel: Powder of Petals for the Rebel Leader at the eastern camp.",
+                    "Have it in his hands by 20:00. Late work pays half."
                 }, true);
+            master.AddComponent<GuildJobGiver>();
 
             // Arrival point inside the room (player capsule middle is 1 m above the floor).
             var roomArrival = new GameObject("GuildRoomArrival");

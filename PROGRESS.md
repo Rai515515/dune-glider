@@ -14,7 +14,7 @@ Plan v3 (Courier, hero Sora). T33 done (courier state/job + HUD). Next: T34 job 
 - Cloud result: PASS
 
 ## Next step
-T34: NpcTalk onDone; GuildJobGiver on Guild Master; RebelLeaderTalk hand-in; ActCard; wire in WorldPlacesBuilder.
+Run tools/ai.sh cloud for T34. If PASS: mark T34 DONE, start T35a (Worm territory math + tests).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
