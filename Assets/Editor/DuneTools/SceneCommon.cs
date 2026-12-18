@@ -104,6 +104,7 @@ namespace DuneTools
             player.AddComponent<SurvivalMeters>();
             player.AddComponent<DebugHud>();
             player.AddComponent<TouchControls>();
+            player.AddComponent<PlayerInteractor>();
 
             var pose = player.AddComponent<BoardPose>();
             pose.visual = sora.transform;

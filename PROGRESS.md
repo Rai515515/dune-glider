@@ -14,7 +14,7 @@ Plan v3 (Courier, hero Sora). T28 done (Sora + board visuals and local poses). N
 - Cloud result: PASS
 
 ## Next step
-T29: create Interactable.cs + PlayerInteractor.cs, wire WaterSource to Interactable.Used, add interactable to oasis in SliceSceneBuilder.
+Run tools/ai.sh cloud for T29. If PASS: mark T29 DONE, start T30 (DialogueBox + NpcTalk, block movement while open).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
