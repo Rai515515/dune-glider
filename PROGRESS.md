@@ -4,13 +4,13 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T31 done (world places: city, home, tents, camp, NPCs, safe zones). Next: T32 guild room + teleport.
+Plan v3 (Courier, hero Sora). T32 done (guild room + teleports). Next: T33 courier state + delivery job.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T31
-- What was done: WorldPlacesBuilder (city ring, home, tents, camp, NPCs, SafeZones), CheckpointTent, spawn at home
+- Task: T32
+- What was done: Guild room under hall (floor/walls/ceiling, 3 warm lamps, Guild Master), Teleporter stairs down/up
 - Cloud result: PASS
 
 ## Next step

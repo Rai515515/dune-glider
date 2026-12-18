@@ -25,7 +25,7 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T29 | Interact system (USE key + prompt) | DONE | opencode: Interactable + PlayerInteractor + oasis drink via Used; cloud PASS |
 | T30 | Dialogue box + NPC talk | DONE | opencode: DialogueBox + NpcTalk, movement blocked while open; cloud PASS |
 | T31 | World builder: home, city, guild, tents, rebel camp | DONE | opencode: WorldPlacesBuilder + CheckpointTent, NPCs, safe zones; spawn at home; cloud PASS |
-| T32 | Underground guild room + stair teleport | DOING | |
+| T32 | Underground guild room + stair teleport | DONE | opencode: guild room 30 m under hall, warm lamps, Guild Master, Teleporter stairs; cloud PASS |
 | T33 | Courier state + delivery job (math + tests) | TODO | |
 | T34 | Guild Master gives job, Rebel Leader takes it, Act 1 complete | TODO | |
 | T35a | Worm territory math + tests | TODO | |
