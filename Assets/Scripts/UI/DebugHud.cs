@@ -1,4 +1,5 @@
 // Simple temporary on-screen meters, prompt text, FPS and slide speed.
+using DuneGlider.Courier;
 using DuneGlider.Player;
 using DuneGlider.Survival;
 using DuneGlider.World;
@@ -15,6 +16,7 @@ namespace DuneGlider.UI
         Health health;
         SlideController slide;
         DayNightCycle dayNight;
+        CourierState courier;
         float fps = 60f;
         GUIStyle label, centre, right;
 
@@ -31,6 +33,7 @@ namespace DuneGlider.UI
             health = GetComponent<Health>();
             slide = GetComponent<SlideController>();
             dayNight = FindAnyObjectByType<DayNightCycle>();
+            courier = GetComponent<CourierState>();
         }
 
         void Update()
@@ -63,6 +66,18 @@ namespace DuneGlider.UI
                 Bar(84f, "Health", health.Current, new Color(0.85f, 0.2f, 0.2f));
                 string warning = meters.IsWaterLow ? "Thirsty" : meters.IsFoodLow ? "Hungry" : null;
                 if (warning != null) GUI.Label(new Rect(16f, 108f, 200f, 30f), warning, label);
+            }
+
+            if (courier != null)
+            {
+                GUI.Label(new Rect(16f, 128f, 260f, 28f), "Money: " + courier.Money, label);
+                if (courier.CurrentJob != null)
+                {
+                    var job = courier.CurrentJob;
+                    string cargo = "Cargo: " + job.cargoName + " \u2192 " + job.targetName +
+                        ", due " + DayClock.Format(job.dueHour);
+                    GUI.Label(new Rect(16f, 152f, 640f, 28f), cargo, label);
+                }
             }
 
             if (Time.frameCount - promptFrame <= 1)

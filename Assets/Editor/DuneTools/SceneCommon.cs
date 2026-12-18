@@ -1,5 +1,6 @@
 // Scene pieces shared by the builders: sun, sky, haze, player and camera.
 using DuneGlider.CameraRig;
+using DuneGlider.Courier;
 using DuneGlider.Player;
 using DuneGlider.Survival;
 using DuneGlider.UI;
@@ -105,6 +106,7 @@ namespace DuneTools
             player.AddComponent<DebugHud>();
             player.AddComponent<TouchControls>();
             player.AddComponent<PlayerInteractor>();
+            player.AddComponent<CourierState>();
 
             var pose = player.AddComponent<BoardPose>();
             pose.visual = sora.transform;

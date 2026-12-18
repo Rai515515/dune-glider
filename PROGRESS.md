@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T32 done (guild room + teleports). Next: T33 courier state + delivery job.
+Plan v3 (Courier, hero Sora). T33 done (courier math/state + tests + HUD cargo/money). Next: T34 job flow Act 1 complete.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T32
-- What was done: Guild room under hall (floor/walls/ceiling, 3 warm lamps, Guild Master), Teleporter stairs down/up
-- Cloud result: PASS
+- Task: T33
+- What was done: DeliveryJob, CourierMath, CourierState + tests; HUD money + cargo; player gets CourierState
+- Cloud result: (pending)
 
 ## Next step
-Run tools/ai.sh cloud for T30. If PASS: mark T30 DONE, start T31 (WorldPlacesBuilder: city, home, tents, rebel camp, NPCs, SafeZones, move spawn).
+Run tools/ai.sh cloud for T33. If PASS: mark T33 DONE, start T34 (Guild Master job -> Rebel Leader hand-in -> Act 1 card).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
