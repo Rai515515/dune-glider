@@ -8,6 +8,7 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
+2026-12-18 | opencode | T30 | dialogue box + NpcTalk | cloud PASS | DONE
 2026-12-18 | opencode | T29 | interact system + oasis drink | cloud PASS | DONE
 2026-12-18 | opencode | T28 | Sora + board visuals with BoardPose and SimpleWalkBob | cloud PASS | DONE
 2026-12-18 | opencode | T27 | slide lean, carve drag, crouch | cloud PASS | DONE

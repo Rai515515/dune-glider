@@ -4,13 +4,13 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T29 done (interact system + oasis drink). Next: T30 dialogue box + NpcTalk.
+Plan v3 (Courier, hero Sora). T30 done (dialogue box + NPC talk). Next: T31 WorldPlacesBuilder.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T29
-- What was done: Interactable, PlayerInteractor, WaterSource listens to Used
+- Task: T30
+- What was done: DialogueBox + NpcTalk, blocks movement and interact while open
 - Cloud result: PASS
 
 ## Next step
