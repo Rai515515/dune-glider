@@ -14,7 +14,7 @@ Plan v3 (Courier, hero Sora). T24 done (25+6 min clock wired to sun and HUD). Ne
 - Cloud result: PASS
 
 ## Next step
-T25: create Assets/Editor/DuneTools/ArtLookup.cs with Spawn() and path constants under Assets/Art/ArtV3/.
+Run tools/ai.sh cloud for T25. If PASS: mark T25 DONE, start T26 (find art_v3 in home folder, copy to Assets/Art/ArtV3, add importer, fix ArtLookup paths).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
