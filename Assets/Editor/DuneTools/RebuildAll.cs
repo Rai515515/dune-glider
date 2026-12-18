@@ -14,6 +14,17 @@ namespace DuneTools
         {
             ProjectSetup.Run();
 
+            // 0) Art v3: build materials from the textures (only if the art folder exists).
+            var artRoot = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/Art/ArtV3");
+            if (artRoot != null)
+            {
+                var previous = Selection.activeObject;
+                Selection.activeObject = artRoot;
+                bool ok = EditorApplication.ExecuteMenuItem("Dune/Art v3/Setup Materials In Selected Folder");
+                Selection.activeObject = previous;
+                Debug.Log("[DuneTools] ArtV3 materials setup: " + ok);
+            }
+
             // 1) Scene builders, one line each.
             DesertTerrainBuilder.Build();
             SliceSceneBuilder.Build();

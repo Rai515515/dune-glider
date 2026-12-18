@@ -14,7 +14,7 @@ Plan v3 (Courier, hero Sora). T25 done (ArtLookup with placeholder fallback). Ne
 - Cloud result: PASS
 
 ## Next step
-T26: search home folder for art_v3 folder/zip, copy into Assets/Art/ArtV3, add ArtV3Import.cs, fix ArtLookup paths.
+Run tools/ai.sh cloud for T26. If PASS: mark T26 DONE, start T27 (SlideMath lean/carve + SlideController crouch/lean).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
