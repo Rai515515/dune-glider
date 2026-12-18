@@ -4,17 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T25 done (ArtLookup with placeholder fallback). Next: T26 copy art_v3.
+Plan v3 (Courier, hero Sora). T26 done (art_v3 fbx/textures in Assets/Art/ArtV3 + importer). Next: T27 slide feel.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T25
-- What was done: ArtLookup editor helper with guessed ArtV3 paths and placeholder fallback
+- Task: T26
+- What was done: copied art_v3 fbx/textures/NOTES.md from Downloads zips, fixed paths, added ArtV3Import + material setup call
 - Cloud result: PASS
 
 ## Next step
-Run tools/ai.sh cloud for T26. If PASS: mark T26 DONE, start T27 (SlideMath lean/carve + SlideController crouch/lean).
+T27: add Lean + Carve to SlideMath (tests), add maxLeanDeg/carveDrag/crouch threshold, LeanDegrees + Crouch01 to SlideController.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.

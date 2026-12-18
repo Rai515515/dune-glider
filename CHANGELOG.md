@@ -8,6 +8,7 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
+2026-12-18 | opencode | T26 | copy art_v3 fbx/textures + importer + ArtLookup paths | cloud PASS | DONE
 2026-12-18 | opencode | T25 | ArtLookup editor helper + placeholders | cloud PASS | DONE
 2026-12-18 | opencode | T24 | wire 25+6 min clock into sun + HUD | cloud PASS | DONE
 2026-12-18 | opencode | T23 | DayClock math + tests | cloud PASS | DONE
