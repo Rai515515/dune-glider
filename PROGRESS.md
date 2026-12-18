@@ -4,17 +4,16 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T33 done (courier state/job + HUD). Next: T34 job flow Act 1 complete.
+Plan v3 (Courier, hero Sora). T34 done (job flow + Act 1 card). Next: T35a worm territory math.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T33
-- What was done: DeliveryJob, CourierMath, CourierState + tests; HUD money + cargo; player gets CourierState
-- Cloud result: PASS
+- Task: T34
+- What was done: NpcTalk onDone, GuildJobGiver, RebelLeaderTalk, ActCard; cloud PASS
 
 ## Next step
-Run tools/ai.sh cloud for T34. If PASS: mark T34 DONE, start T35a (Worm territory math + tests).
+T35a: Creatures/TerritoryMath.cs (Drift, Depth01, AlertStep, WarningLevel) + TerritoryMathTests.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
