@@ -29,8 +29,8 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T33 | Courier state + delivery job (math + tests) | DONE | opencode: DeliveryJob, CourierMath, CourierState + 6 tests, HUD money/cargo; cloud PASS |
 | T34 | Guild Master gives job, Rebel Leader takes it, Act 1 complete | DONE | opencode: GuildJobGiver + RebelLeaderTalk + ActCard; cloud PASS |
 | T35a | Worm territory math + tests | DONE | opencode: TerritoryMath (Drift/Depth01/AlertStep/WarningLevel) + 7 tests; cloud PASS |
-| T35b | Worm territory in game + 4 warnings + death | DOING | |
-| T36 | Checkpoint respawn keeps cargo, costs time | TODO | |
+| T35b | Worm territory in game + 4 warnings + death | DONE | opencode: territory drift/alert, sand+rumble+birds+spray, 3 s final strike+Kill, camera shake; audio module enabled; cloud PASS |
+| T36 | Checkpoint respawn keeps cargo, costs time | DOING | |
 | T37 | Touch controls: USE button, no combat | TODO | |
 | T38 | Slice 1 polish check + Rahul play-test notes | TODO | |
 | T39 | First Android APK + Web build | WAIT | Rahul starts the cloud build |

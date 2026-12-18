@@ -4,17 +4,16 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T35a done (territory math + tests). Next: T35b worm territory in game + warnings.
+Plan v3 (Courier, hero Sora). T35b done (worm territory + 4 warnings + strike). Next: T36 checkpoint respawn + time cost.
 
 ## Last session
 - Date: 2026-12-18
 - Tool: opencode
-- Task: T35a
-- What was done: TerritoryMath + TerritoryMathTests (7 tests); cloud PASS
-- T35b note: added built-in com.unity.modules.audio to Packages/manifest.json (needed for AudioClip.Create in BurrowerAI)
+- Task: T35b
+- What was done: BurrowerAI territory rework + warning visuals/audio + final strike; camera Shake; safe zone triggers; added built-in audio module; cloud PASS
 
 ## Next step
-Run tools/ai.sh cloud for T35b (fix: added built-in com.unity.modules.audio to Packages/manifest.json for AudioClip). If PASS: mark T35b DONE, start T36.
+T36: RespawnManager picks nearest CheckpointTent.point (fallback camp), skips 120 s on DayNightCycle, shows notice 4 s; calm worm; keep cargo.
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
