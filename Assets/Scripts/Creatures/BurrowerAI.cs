@@ -1,7 +1,11 @@
-// The Burrower: hears noise on soft sand, races underground toward you, bursts up.
+// The Burrower: a hidden territory under the basin. Alert rises on sand (faster with noise and
+// cargo, faster at night) and falls outside or on safe ground. Four warnings build up;
+// at full alert there are 3 seconds to reach rock, then the worm bursts up and kills.
+using System.Collections.Generic;
+using DuneGlider.CameraRig;
+using DuneGlider.Courier;
 using DuneGlider.Player;
 using DuneGlider.Survival;
-using DuneGlider.UI;
 using DuneGlider.World;
 using UnityEngine;
 
@@ -9,25 +13,45 @@ namespace DuneGlider.Creatures
 {
     public class BurrowerAI : MonoBehaviour
     {
-        public enum Mood { Dormant, Hunting, Lunge, Cooldown }
+        public Vector2 territoryCenter = new Vector2(850f, 850f);
+        public float territoryRadius = 220f;      // m
+        public float driftSpeed = 0.5f;           // m/s
+        public float finalWarningSeconds = 3f;    // s to reach rock at alert 1
 
-        public float huntSpeed = 14f;       // m/s
-        public float giveUpOnRock = 8f;     // s
-        public float cooldownTime = 30f;    // s
-        public float startDistance = 90f;   // m, the dust trail appears this far from you
-        public Transform body;              // the part you can see
-        public ParticleSystem dust;
+        // All built locally in SliceSceneBuilder; every one is optional (null-safe).
+        public Transform sandPatches;             // ~40 flat dark-sand quads moving with the territory
+        public ParticleSystem birds;              // small dark quads lifting off ahead of the player
+        public ParticleSystem spray;              // dust bursts circling toward the player
+        public Transform burstColumn;             // tall sand column placeholder for the worm strike
 
-        Health health;
         PlayerInputReader input;
         PlayerMotor motor;
         SlideController slide;
-        float timer, rockTime;
-        Vector3 strikePoint;
-        bool struck;
+        Health health;
+        CourierState courier;
+        DayNightCycle dayNight;
 
-        public Mood State { get; private set; }
-        public float Alert { get; private set; }
+        Vector2 driftDir = new Vector2(1f, 0.35f);
+        readonly List<Rect> safeZones = new List<Rect>();
+        Rect driftBounds;
+
+        float alert;
+        float finalTimer;
+        float birdsTimer;
+        float sprayTimer;
+        float finalSprayTimer;
+        float sprayAngle;
+        float sprayRadius = 24f;
+        float sandRefresh;
+        float rumbleTarget;
+
+        float burstTimer;
+        Vector3 burstPoint;
+
+        AudioSource rumble;
+
+        public float Alert => alert;
+        public Vector2 TerritoryCenter => territoryCenter;
 
         void Start()
         {
@@ -38,7 +62,27 @@ namespace DuneGlider.Creatures
                 slide = input.GetComponent<SlideController>();
                 health = input.GetComponent<Health>();
             }
-            Show(false);
+            courier = FindAnyObjectByType<CourierState>();
+            dayNight = FindAnyObjectByType<DayNightCycle>();
+
+            // The centre roams inside the basin around (850, 850).
+            driftBounds = new Rect(territoryCenter.x - 190f, territoryCenter.y - 190f, 380f, 380f);
+
+            foreach (var zone in FindObjectsByType<SafeZone>(FindObjectsSortMode.None))
+            {
+                var box = zone.GetComponent<BoxCollider>();
+                if (box == null || !box.isTrigger) continue;
+                Vector3 c = zone.transform.position + box.center;
+                Vector3 s = box.size;
+                safeZones.Add(new Rect(c.x - s.x * 0.5f, c.z - s.z * 0.5f, s.x, s.z));
+            }
+
+            if (sandPatches != null)
+                sandPatches.position = new Vector3(territoryCenter.x, 0f, territoryCenter.y);
+            if (birds != null) birds.Play();
+            if (spray != null) spray.Play();
+            if (burstColumn != null) burstColumn.gameObject.SetActive(false);
+            SetupRumble();
         }
 
         static float Ground(Vector3 p)
@@ -47,105 +91,265 @@ namespace DuneGlider.Creatures
             return t == null ? 0f : t.SampleHeight(p) + t.transform.position.y;
         }
 
-        static float FlatDistance(Vector3 a, Vector3 b)
-        {
-            return Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
-        }
-
-        void Show(bool visible)
-        {
-            if (body != null) body.gameObject.SetActive(visible);
-            if (dust == null) return;
-            if (visible) dust.Play();
-            else dust.Stop();
-        }
-
+        // Wakes at a checkpoint: alert drops to zero and the final warning is cancelled.
         public void Calm()
         {
-            State = Mood.Cooldown;
-            timer = cooldownTime;
-            Alert = 0f;
-            Show(false);
+            alert = 0f;
+            finalTimer = 0f;
+            rumbleTarget = 0f;
+            if (rumble != null) rumble.volume = 0f;
         }
 
         void Update()
         {
-            if (input == null || health == null || health.IsDead) return;
             float dt = Time.deltaTime;
-            Vector3 player = input.transform.position;
-            bool onRock = SafeZoneQuery.OnSafeRock(player);
-            bool sliding = slide != null && slide.IsSliding;
-            float speed = sliding ? slide.SlideSpeed : motor.CurrentSpeed;
+            if (dt <= 0f) return;
 
-            if (State == Mood.Dormant)
+            UpdateBurst(dt);
+            if (input == null || health == null || health.IsDead)
             {
-                // It wanders under the basin, so it is always within earshot on sand.
-                float noise = WormMath.PlayerNoise(sliding, input.SprintHeld, speed);
-                Alert = WormMath.AlertStep(Alert, noise, onRock, 100f, dt);
-                if (Alert > 0.5f) DebugHud.ShowPrompt("Something stirs beneath the sand…");
-                if (Alert >= 1f) BeginHunt(player);
+                FadeRumble(dt, 0f);
+                return;
             }
-            else if (State == Mood.Hunting) Hunt(player, onRock, dt);
-            else if (State == Mood.Lunge) Lunge(player, onRock, dt);
+
+            UpdateTerritoryDrift(dt);
+            UpdateSandHeights(dt);
+
+            Vector3 player = input.transform.position;
+            Vector2 flat = new Vector2(player.x, player.z);
+            bool onSafe = SafeZoneQuery.OnSafeRock(player);
+            bool carrying = courier != null && courier.HasCargo;
+            bool sliding = slide != null && slide.IsSliding;
+            float speed = sliding ? slide.SlideSpeed : (motor != null ? motor.CurrentSpeed : 0f);
+            float noise = WormMath.PlayerNoise(sliding, input.SprintHeld, speed);
+            float depth = TerritoryMath.Depth01(flat, territoryCenter, territoryRadius);
+
+            // Night makes the alert rise 1.5x faster.
+            float hour = dayNight != null ? dayNight.Hour : 12f;
+            float gain = DayClock.IsNight(hour) ? 1.5f : 1f;
+
+            if (finalTimer <= 0f)
+            {
+                float before = alert;
+                alert = TerritoryMath.AlertStep(alert, noise, carrying, depth, onSafe, dt);
+                if (gain > 1f && alert > before)
+                    alert = Mathf.Clamp01(before + (alert - before) * gain);
+            }
             else
             {
-                timer -= dt;
-                if (timer <= 0f) State = Mood.Dormant;
+                alert = 1f;
+            }
+
+            int level = TerritoryMath.WarningLevel(alert);
+            UpdateWarnings(level, player, onSafe, dt);
+
+            if (alert >= 1f && finalTimer <= 0f)
+            {
+                finalTimer = finalWarningSeconds;
+                finalSprayTimer = 0f;
+            }
+
+            if (finalTimer > 0f)
+            {
+                finalTimer -= dt;
+                ThirdPersonCamera.Shake = Mathf.Max(ThirdPersonCamera.Shake, 1.1f);
+                rumbleTarget = 1f;
+                finalSprayTimer -= dt;
+                if (finalSprayTimer <= 0f)
+                {
+                    finalSprayTimer = 0.2f;
+                    SprayAt(player.x, player.z, 12);
+                }
+                if (finalTimer <= 0f)
+                {
+                    finalTimer = 0f;
+                    if (!onSafe)
+                    {
+                        Burst(player);
+                        health.Kill();
+                    }
+                    Calm();
+                }
             }
         }
 
-        void BeginHunt(Vector3 player)
+        void UpdateTerritoryDrift(float dt)
         {
-            Vector2 side = Random.insideUnitCircle.normalized * startDistance;
-            Vector3 at = player + new Vector3(side.x, 0f, side.y);
-            at.y = Ground(at) - 0.5f;
-            transform.position = at;
-            State = Mood.Hunting;
-            rockTime = 0f;
-            Show(true);
+            Vector2 next = TerritoryMath.Drift(territoryCenter, ref driftDir, driftSpeed, dt, driftBounds, 0f);
+
+            // Never enter a SafeZone area: turn around before the edge.
+            for (int i = 0; i < safeZones.Count; i++)
+            {
+                Rect r = safeZones[i];
+                const float margin = 10f;
+                if (next.x > r.xMin - margin && next.x < r.xMax + margin &&
+                    next.y > r.yMin - margin && next.y < r.yMax + margin)
+                {
+                    if (territoryCenter.x <= r.xMin || territoryCenter.x >= r.xMax)
+                        driftDir.x = -driftDir.x;
+                    if (territoryCenter.y <= r.yMin || territoryCenter.y >= r.yMax)
+                        driftDir.y = -driftDir.y;
+                    if (Mathf.Abs(driftDir.x) < 0.01f && Mathf.Abs(driftDir.y) < 0.01f)
+                        driftDir = new Vector2(1f, 1f);
+                    next = territoryCenter;
+                    break;
+                }
+            }
+
+            territoryCenter = next;
+            if (sandPatches != null)
+                sandPatches.position = new Vector3(territoryCenter.x, 0f, territoryCenter.y);
         }
 
-        void Hunt(Vector3 player, bool onRock, float dt)
+        void UpdateSandHeights(float dt)
         {
-            DebugHud.ShowPrompt(onRock ? "Stay on the rock…" : "RUN! Slide to the rock!");
-            rockTime = onRock ? rockTime + dt : 0f;
-            if (rockTime >= giveUpOnRock) { Calm(); return; }
-
-            Vector3 to = player - transform.position;
-            to.y = 0f;
-            // It cannot pass under rock: it circles and waits.
-            float keep = onRock ? 40f : 0f;
-            Vector3 next = transform.position;
-            if (to.magnitude > keep) next += to.normalized * (huntSpeed * dt);
-            next.y = Ground(next) - 0.5f;
-            transform.position = next;
-            if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to.normalized);
-
-            if (!onRock && FlatDistance(next, player) < 6f)
+            if (sandPatches == null) return;
+            sandRefresh -= dt;
+            if (sandRefresh > 0f) return;
+            sandRefresh = 0.4f;
+            for (int i = 0; i < sandPatches.childCount; i++)
             {
-                State = Mood.Lunge;
-                strikePoint = new Vector3(player.x, Ground(player), player.z);
-                timer = 0f;
-                struck = false;
+                var child = sandPatches.GetChild(i);
+                Vector3 p = child.position;
+                p.y = Ground(p) + 0.07f;
+                child.position = p;
             }
         }
 
-        void Lunge(Vector3 player, bool onRock, float dt)
+        void UpdateWarnings(int level, Vector3 player, bool onSafe, float dt)
         {
-            timer += dt;
-            float t = Mathf.Clamp01(timer / 0.8f);
-            transform.position = strikePoint + Vector3.up * Mathf.Lerp(-3f, 6f, t);
-            transform.rotation = Quaternion.Euler(-80f, transform.eulerAngles.y, 0f);
-            if (!struck && t >= 0.6f)
+            // 1. Sand patches are always visible (a clue).
+
+            // 2. Rumble: low audio + camera shake.
+            if (level >= 2)
             {
-                struck = true;
-                if (WormMath.IsCaught(FlatDistance(player, strikePoint), onRock)) health.Kill();
+                float strength = level == 2 ? 0.3f : level == 3 ? 0.55f : 0.85f;
+                ThirdPersonCamera.Shake = Mathf.Max(ThirdPersonCamera.Shake, strength * alert);
+                rumbleTarget = Mathf.Clamp01((alert - 0.35f) / 0.65f) * 0.6f;
             }
-            if (timer >= 1.6f)
+            else
             {
-                transform.rotation = Quaternion.identity;
-                Calm();
+                rumbleTarget = 0f;
             }
+            FadeRumble(dt, onSafe ? 0f : rumbleTarget);
+
+            // 3. Birds lift off 30-60 m ahead of the player.
+            if (level >= 3 && birds != null)
+            {
+                birdsTimer -= dt;
+                if (birdsTimer <= 0f)
+                {
+                    birdsTimer = 0.8f;
+                    Vector3 forward = input.transform.forward;
+                    forward.y = 0f;
+                    if (forward.sqrMagnitude < 0.01f)
+                    {
+                        forward = new Vector3(territoryCenter.x - player.x, 0f, territoryCenter.y - player.z);
+                        if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
+                    }
+                    forward.Normalize();
+                    Vector3 ahead = player + forward * Random.Range(30f, 60f) +
+                        Vector3.Cross(Vector3.up, forward) * Random.Range(-14f, 14f);
+                    ahead.y = Ground(ahead) + 0.4f;
+                    birds.transform.position = ahead;
+                    birds.Emit(Random.Range(14, 24));
+                }
+            }
+
+            // 4. Spray: dust bursts along a hidden path circling toward the player.
+            if (level >= 4)
+            {
+                sprayTimer -= dt;
+                if (sprayTimer <= 0f)
+                {
+                    sprayTimer = 0.28f;
+                    sprayAngle += 0.55f;
+                    sprayRadius = Mathf.Max(4f, sprayRadius - 6f);
+                    if (sprayRadius <= 4.5f) sprayRadius = 24f;
+                    float x = player.x + Mathf.Cos(sprayAngle) * sprayRadius;
+                    float z = player.z + Mathf.Sin(sprayAngle) * sprayRadius;
+                    SprayAt(x, z, 14);
+                }
+            }
+            else
+            {
+                sprayTimer = 0f;
+            }
+        }
+
+        void SprayAt(float x, float z, int count)
+        {
+            if (spray == null) return;
+            float y = Ground(new Vector3(x, 0f, z)) + 0.2f;
+            spray.transform.position = new Vector3(x, y, z);
+            spray.Emit(count);
+        }
+
+        void Burst(Vector3 player)
+        {
+            if (burstColumn == null) return;
+            float ground = Ground(player);
+            burstPoint = new Vector3(player.x, ground, player.z);
+            burstTimer = 0.0001f;
+            burstColumn.position = burstPoint + Vector3.up * 0.05f;
+            burstColumn.localScale = new Vector3(2.6f, 0.1f, 2.6f);
+            burstColumn.gameObject.SetActive(true);
+            SprayAt(player.x, player.z, 30);
+            ThirdPersonCamera.Shake = Mathf.Max(ThirdPersonCamera.Shake, 1.6f);
+        }
+
+        void UpdateBurst(float dt)
+        {
+            if (burstTimer <= 0f) return;
+            burstTimer += dt;
+            float t = Mathf.Clamp01(burstTimer / 0.6f);
+            if (burstColumn != null)
+            {
+                float h = Mathf.Lerp(0.1f, 11f, t);
+                float w = Mathf.Lerp(2.6f, 1.8f, t);
+                burstColumn.localScale = new Vector3(w, h, w);
+                burstColumn.position = burstPoint + Vector3.up * (h * 0.5f);
+            }
+            if (burstTimer >= 1.2f)
+            {
+                burstTimer = 0f;
+                if (burstColumn != null) burstColumn.gameObject.SetActive(false);
+            }
+        }
+
+        void SetupRumble()
+        {
+            rumble = gameObject.AddComponent<AudioSource>();
+            rumble.loop = true;
+            rumble.playOnAwake = false;
+            rumble.spatialBlend = 0f;
+            rumble.volume = 0f;
+
+            const int rate = 22050;
+            const int samples = rate * 2;
+            var clip = AudioClip.Create("WormRumble", samples, 1, rate, false);
+            var data = new float[samples];
+            var rng = new System.Random(777);
+            float phase = 0f;
+            float low = 0f;
+            for (int i = 0; i < samples; i++)
+            {
+                phase += 2f * Mathf.PI * 40f / rate;
+                if (phase > Mathf.PI * 2f) phase -= Mathf.PI * 2f;
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                low += (noise - low) * 0.02f;
+                data[i] = Mathf.Sin(phase) * 0.45f + low * 1.1f;
+            }
+            clip.SetData(data, 0);
+            rumble.clip = clip;
+            rumble.Play();
+        }
+
+        void FadeRumble(float dt, float target)
+        {
+            if (rumble == null) return;
+            if (!rumble.isPlaying && target > 0f) rumble.Play();
+            rumble.volume = Mathf.MoveTowards(rumble.volume, target, dt * 0.9f);
         }
     }
 }

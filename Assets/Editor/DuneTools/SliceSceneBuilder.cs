@@ -61,39 +61,135 @@ namespace DuneTools
         static void BuildBurrower(Terrain terrain)
         {
             var worm = new GameObject("Burrower");
-            worm.transform.position = OnGround(terrain, 300f, 1200f, -3f);
-
-            var skin = SceneCommon.Lit(Folder, "Worm", new Color(0.22f, 0.12f, 0.08f));
-            var shape = SceneCommon.Shape(PrimitiveType.Capsule, "WormBody", skin, false);
-            shape.transform.SetParent(worm.transform, false);
-            shape.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            shape.transform.localScale = new Vector3(3.5f, 5f, 2.5f);
-
-            var dustGo = new GameObject("Dust");
-            dustGo.transform.SetParent(worm.transform, false);
-            dustGo.transform.localPosition = new Vector3(0f, 1f, 0f);
-            var dust = dustGo.AddComponent<ParticleSystem>();
-            var main = dust.main;
-            main.startLifetime = 2.5f;
-            main.startSpeed = 6f;
-            main.startSize = new ParticleSystem.MinMaxCurve(1.5f, 4f);
-            main.startColor = new Color(0.62f, 0.48f, 0.3f, 1f);
-            main.gravityModifier = 0.3f;
-            main.maxParticles = 300;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            var emission = dust.emission;
-            emission.rateOverTime = 60f;
-            var cone = dust.shape;
-            cone.shapeType = ParticleSystemShapeType.Hemisphere;
-            cone.radius = 2f;
-            var dustMaterial = new Material(TestSceneBuilder.FindShaderOrFail("Universal Render Pipeline/Particles/Unlit"));
-            dustMaterial.SetColor("_BaseColor", new Color(0.62f, 0.48f, 0.3f));
-            TestSceneBuilder.SaveAsset(dustMaterial, Folder + "/Dust.mat");
-            dustGo.GetComponent<ParticleSystemRenderer>().sharedMaterial = dustMaterial;
-
+            worm.transform.position = OnGround(terrain, 300f, 1200f, 0f);
             var ai = worm.AddComponent<BurrowerAI>();
-            ai.body = shape.transform;
-            ai.dust = dust;
+
+            // 1. Sand: ~40 flat dark-sand quads scattered in the territory (strong ripple normal map).
+            var ripple = MakeRippleNormal(128, 5f);
+            TestSceneBuilder.SaveAsset(ripple, Folder + "/SandRippleNormal.asset");
+            var sandMat = new Material(TestSceneBuilder.FindShaderOrFail("Universal Render Pipeline/Lit"));
+            sandMat.SetColor("_BaseColor", new Color(0.42f, 0.33f, 0.2f, 1f));
+            sandMat.SetFloat("_Smoothness", 0.05f);
+            sandMat.EnableKeyword("_NORMALMAP");
+            sandMat.SetTexture("_BumpMap", ripple);
+            sandMat.SetFloat("_BumpScale", 1.4f);
+            TestSceneBuilder.SaveAsset(sandMat, Folder + "/SandPatch.mat");
+
+            var patches = new GameObject("SandPatches");
+            patches.transform.position = new Vector3(850f, 0f, 850f);
+            var rng = new System.Random(12345);
+            for (int i = 0; i < 40; i++)
+            {
+                double ang = rng.NextDouble() * Mathf.PI * 2.0;
+                double dist = Mathf.Sqrt((float)rng.NextDouble()) * 205.0;
+                float x = (float)(System.Math.Cos(ang) * dist);
+                float z = (float)(System.Math.Sin(ang) * dist);
+                var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
+                quad.name = "SandPatch_" + (i + 1);
+                quad.transform.SetParent(patches.transform, false);
+                float y = OnGround(terrain, 850f + x, 850f + z, 0.07f).y;
+                quad.transform.localPosition = new Vector3(x, y, z);
+                float yaw = (float)(rng.NextDouble() * 360.0);
+                quad.transform.localRotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(90f, 0f, 0f);
+                float scale = 4f + (float)rng.NextDouble() * 6f;
+                quad.transform.localScale = new Vector3(scale, scale, 1f);
+                quad.GetComponent<MeshRenderer>().sharedMaterial = sandMat;
+            }
+            ai.sandPatches = patches.transform;
+
+            // 3. Birds: small dark quads that lift off ahead of the player.
+            var birdsGo = new GameObject("WormBirds");
+            birdsGo.transform.SetParent(worm.transform, false);
+            var birds = birdsGo.AddComponent<ParticleSystem>();
+            var bmain = birds.main;
+            bmain.loop = true;
+            bmain.playOnAwake = false;
+            bmain.startLifetime = 3f;
+            bmain.startSpeed = new ParticleSystem.MinMaxCurve(4f, 9f);
+            bmain.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.45f);
+            bmain.startColor = new Color(0.07f, 0.06f, 0.06f, 1f);
+            bmain.gravityModifier = 0.2f;
+            bmain.maxParticles = 150;
+            bmain.simulationSpace = ParticleSystemSimulationSpace.World;
+            var bemission = birds.emission;
+            bemission.enabled = false;
+            var bshape = birds.shape;
+            bshape.enabled = true;
+            bshape.shapeType = ParticleSystemShapeType.Cone;
+            bshape.angle = 30f;
+            bshape.radius = 2.5f;
+            bshape.rotation = new Vector3(-75f, 0f, 0f);
+            var birdMat = new Material(TestSceneBuilder.FindShaderOrFail("Universal Render Pipeline/Particles/Unlit"));
+            birdMat.SetColor("_BaseColor", new Color(0.07f, 0.06f, 0.06f, 1f));
+            TestSceneBuilder.SaveAsset(birdMat, Folder + "/WormBirds.mat");
+            birdsGo.GetComponent<ParticleSystemRenderer>().sharedMaterial = birdMat;
+            ai.birds = birds;
+
+            // 4. Spray: sand bursts circling toward the player / at the player.
+            var sprayGo = new GameObject("WormSpray");
+            sprayGo.transform.SetParent(worm.transform, false);
+            var spray = sprayGo.AddComponent<ParticleSystem>();
+            var smain = spray.main;
+            smain.loop = true;
+            smain.playOnAwake = false;
+            smain.startLifetime = 1.6f;
+            smain.startSpeed = new ParticleSystem.MinMaxCurve(2f, 5f);
+            smain.startSize = new ParticleSystem.MinMaxCurve(1.2f, 3.2f);
+            smain.startColor = new Color(0.62f, 0.48f, 0.3f, 1f);
+            smain.gravityModifier = 0.35f;
+            smain.maxParticles = 300;
+            smain.simulationSpace = ParticleSystemSimulationSpace.World;
+            var semission = spray.emission;
+            semission.enabled = false;
+            var sshape = spray.shape;
+            sshape.enabled = true;
+            sshape.shapeType = ParticleSystemShapeType.Cone;
+            sshape.angle = 25f;
+            sshape.radius = 1.6f;
+            sshape.rotation = new Vector3(-80f, 0f, 0f);
+            var sprayMat = new Material(TestSceneBuilder.FindShaderOrFail("Universal Render Pipeline/Particles/Unlit"));
+            sprayMat.SetColor("_BaseColor", new Color(0.62f, 0.48f, 0.3f, 1f));
+            TestSceneBuilder.SaveAsset(sprayMat, Folder + "/WormSpray.mat");
+            sprayGo.GetComponent<ParticleSystemRenderer>().sharedMaterial = sprayMat;
+            ai.spray = spray;
+
+            // Final strike: a tall sand column placeholder that rises out of the ground.
+            var burstMat = SceneCommon.Lit(Folder, "WormBurst", new Color(0.58f, 0.44f, 0.27f));
+            var column = SceneCommon.Shape(PrimitiveType.Cube, "WormBurstColumn", burstMat, false);
+            column.transform.localScale = new Vector3(2.6f, 0.1f, 2.6f);
+            column.SetActive(false);
+            ai.burstColumn = column.transform;
+        }
+
+        // Simple sine-ripple normal map generated in code and saved as an asset.
+        static Texture2D MakeRippleNormal(int size, float cycles)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true);
+            tex.wrapMode = TextureWrapMode.Repeat;
+            float Height(int x, int y)
+            {
+                float u = (x % size) / (float)size;
+                float v = (y % size) / (float)size;
+                return Mathf.Sin(u * cycles * Mathf.PI * 2f) * 0.5f +
+                       Mathf.Sin(v * cycles * 2f * Mathf.PI * 2f) * 0.3f;
+            }
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float hL = Height(x - 1, y);
+                    float hR = Height(x + 1, y);
+                    float hD = Height(x, y - 1);
+                    float hU = Height(x, y + 1);
+                    var n = new Vector3((hL - hR) * 2f, (hD - hU) * 2f, 1f).normalized;
+                    pixels[y * size + x] = new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f);
+                }
+            }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return tex;
         }
 
         public static Vector3 OnGround(Terrain terrain, float x, float z, float above)

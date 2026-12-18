@@ -13,7 +13,7 @@ Plan v3 (Courier, hero Sora). T35a done (territory math + tests). Next: T35b wor
 - What was done: TerritoryMath + TerritoryMathTests (7 tests); cloud PASS
 
 ## Next step
-T35b: rework BurrowerAI (territory drift, alert, warnings, 3s final warning, burst+Kill); next step builder visuals.
+Run tools/ai.sh cloud for T35b. If PASS: mark T35b DONE, start T36 (checkpoint respawn keeps cargo, 120 s time cost, notice).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
