@@ -11,11 +11,10 @@ namespace DuneGlider.Player
     [RequireComponent(typeof(PlayerInputReader))]
     public class TouchControls : MonoBehaviour
     {
-        public bool showCombat;              // STAB and THROW buttons
         public float stickRadius = 80f;      // screen units (screen is 720 high)
         public float lookDegrees = 0.25f;    // camera degrees per screen unit dragged
 
-        enum Role { Stick, Look, Jump, Slide, Use, Stab, Throw }
+        enum Role { Stick, Look, Jump, Slide, Use }
 
         readonly Dictionary<int, Role> fingers = new Dictionary<int, Role>();
         PlayerInputReader input;
@@ -37,17 +36,14 @@ namespace DuneGlider.Player
                 case Role.Jump: return new Vector2(w - 90f, 600f);
                 case Role.Slide: return new Vector2(w - 230f, 630f);
                 case Role.Use: return new Vector2(w - 90f, 460f);
-                case Role.Stab: return new Vector2(w - 230f, 490f);
                 default: return new Vector2(w - 370f, 610f);
             }
         }
 
-        bool Shown(Role role) { return showCombat || (role != Role.Stab && role != Role.Throw); }
-
         Role Pick(Vector2 p)
         {
-            for (Role r = Role.Jump; r <= Role.Throw; r++)
-                if (Shown(r) && Vector2.Distance(p, Button(r)) < 68f) return r;
+            for (Role r = Role.Jump; r <= Role.Use; r++)
+                if (Vector2.Distance(p, Button(r)) < 68f) return r;
             return p.x < Width * 0.4f ? Role.Stick : Role.Look;
         }
 
@@ -55,7 +51,7 @@ namespace DuneGlider.Player
         {
             input.touchMove = Vector2.zero;
             input.touchLook = Vector2.zero;
-            input.touchSprint = input.touchSlide = input.touchAim = false;
+            input.touchSprint = input.touchSlide = false;
 
             foreach (var touch in Touch.activeTouches)
             {
@@ -71,7 +67,6 @@ namespace DuneGlider.Player
                     if (role == Role.Stick) stickCentre = stickKnob = p;
                     if (role == Role.Jump) input.touchJumpFrame = Time.frameCount;
                     if (role == Role.Use) input.touchInteractFrame = Time.frameCount;
-                    if (role == Role.Stab) input.touchAttackFrame = Time.frameCount;
                 }
 
                 if (role == Role.Stick)
@@ -87,11 +82,6 @@ namespace DuneGlider.Player
                     input.touchLook += d * lookDegrees;
                 }
                 else if (role == Role.Slide) input.touchSlide = !ended;
-                else if (role == Role.Throw)
-                {
-                    if (ended) input.touchAimReleaseFrame = Time.frameCount;
-                    input.touchAim = !ended;
-                }
 
                 if (ended) fingers.Remove(id);
             }
@@ -107,8 +97,8 @@ namespace DuneGlider.Player
             if (Screen.height > Screen.width)
                 GUI.Box(new Rect(Width / 2f - 180f, 300f, 360f, 50f), "Turn your phone sideways", label);
 
-            for (Role r = Role.Jump; r <= Role.Throw; r++)
-                if (Shown(r)) Box(Button(r), 116f, r.ToString().ToUpperInvariant());
+            for (Role r = Role.Jump; r <= Role.Use; r++)
+                Box(Button(r), 116f, r.ToString().ToUpperInvariant());
 
             bool held = fingers.ContainsValue(Role.Stick);
             Vector2 centre = held ? stickCentre : new Vector2(150f, 570f);

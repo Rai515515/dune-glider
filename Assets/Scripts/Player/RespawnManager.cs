@@ -1,5 +1,4 @@
 // Dying fades to black and wakes you at camp. Nothing important is lost.
-using DuneGlider.Combat;
 using DuneGlider.Creatures;
 using DuneGlider.Survival;
 using UnityEngine;
@@ -49,8 +48,6 @@ namespace DuneGlider.Player
             health.Revive();
             var meters = GetComponent<SurvivalMeters>();
             if (meters != null) meters.SetMeters(60f, 60f);
-            var spear = GetComponent<SpearWeapon>();
-            if (spear != null) spear.Return();
             var worm = FindAnyObjectByType<BurrowerAI>();
             if (worm != null) worm.Calm();
         }

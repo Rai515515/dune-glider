@@ -1,6 +1,5 @@
 // Scene pieces shared by the builders: sun, sky, haze, player and camera.
 using DuneGlider.CameraRig;
-using DuneGlider.Combat;
 using DuneGlider.Player;
 using DuneGlider.Survival;
 using DuneGlider.UI;
@@ -87,16 +86,6 @@ namespace DuneTools
             player.AddComponent<SurvivalMeters>();
             player.AddComponent<DebugHud>();
             player.AddComponent<TouchControls>();
-
-            var wood = Lit(folder, "Spear", new Color(0.35f, 0.22f, 0.12f));
-            var held = Shape(PrimitiveType.Cylinder, "HeldSpear", wood, false);
-            held.transform.SetParent(player.transform, false);
-            held.transform.localPosition = new Vector3(0.55f, 0.1f, 0.1f);
-            held.transform.localScale = new Vector3(0.06f, 1f, 0.06f);
-            var spear = player.AddComponent<SpearWeapon>();
-            spear.heldSpear = held;
-            spear.spearMaterial = wood;
-            player.GetComponent<TouchControls>().showCombat = true;
 
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";

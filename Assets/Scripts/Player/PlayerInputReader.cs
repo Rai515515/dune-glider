@@ -11,14 +11,13 @@ namespace DuneGlider.Player
         public float mouseLookScale = 0.1f;      // degrees per mouse pixel
         public float gamepadLookSpeed = 180f;    // degrees per second at full stick
 
-        InputAction move, mouseLook, padLook, jump, sprint, slide, attack, aim, interact;
+        InputAction move, mouseLook, padLook, jump, sprint, slide, interact;
 
         // Set every frame by TouchControls on phones.
         public static bool TouchMode;
         [System.NonSerialized] public Vector2 touchMove, touchLook;
-        [System.NonSerialized] public bool touchSprint, touchSlide, touchAim;
-        [System.NonSerialized] public int touchJumpFrame = -1, touchAttackFrame = -1,
-            touchInteractFrame = -1, touchAimReleaseFrame = -1;
+        [System.NonSerialized] public bool touchSprint, touchSlide;
+        [System.NonSerialized] public int touchJumpFrame = -1, touchInteractFrame = -1;
 
         public Vector2 Move => Vector2.ClampMagnitude(move.ReadValue<Vector2>() + touchMove, 1f);
         // Phones also report fake mouse movement, so the mouse is ignored once a finger is used.
@@ -26,11 +25,8 @@ namespace DuneGlider.Player
                              + padLook.ReadValue<Vector2>() * (gamepadLookSpeed * Time.deltaTime);
         public bool SprintHeld => sprint.IsPressed() || touchSprint;
         public bool SlideHeld => slide.IsPressed() || touchSlide;
-        public bool AimHeld => (!TouchMode && aim.IsPressed()) || touchAim;
         public bool JumpPressed => jump.WasPressedThisFrame() || touchJumpFrame == Time.frameCount;
-        public bool AttackPressed => (!TouchMode && attack.WasPressedThisFrame()) || touchAttackFrame == Time.frameCount;
         public bool InteractPressed => interact.WasPressedThisFrame() || touchInteractFrame == Time.frameCount;
-        public bool AimReleased => (!TouchMode && aim.WasReleasedThisFrame()) || touchAimReleaseFrame == Time.frameCount;
 
         void Awake()
         {
@@ -44,8 +40,6 @@ namespace DuneGlider.Player
             jump = Button("Jump", "<Keyboard>/space", "<Gamepad>/buttonSouth");
             sprint = Button("Sprint", "<Keyboard>/leftShift", "<Gamepad>/leftStickPress");
             slide = Button("Slide", "<Keyboard>/leftCtrl", "<Keyboard>/c", "<Gamepad>/buttonEast");
-            attack = Button("Attack", "<Mouse>/leftButton", "<Gamepad>/rightTrigger");
-            aim = Button("Aim", "<Mouse>/rightButton", "<Gamepad>/leftTrigger");
             interact = Button("Interact", "<Keyboard>/e", "<Gamepad>/buttonWest");
         }
 
@@ -56,7 +50,7 @@ namespace DuneGlider.Player
             return action;
         }
 
-        InputAction[] All => new[] { move, mouseLook, padLook, jump, sprint, slide, attack, aim, interact };
+        InputAction[] All => new[] { move, mouseLook, padLook, jump, sprint, slide, interact };
 
         void OnEnable() { foreach (var a in All) a.Enable(); }
         void OnDisable() { foreach (var a in All) a.Disable(); }
