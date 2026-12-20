@@ -1,8 +1,8 @@
 // Dune Glider - art_v3 importer (Unity 6, URP). Put in Assets/Editor/. Menu: Dune > Art v3 > Setup Materials
-// For every texture set named <Prefix>_Albedo/_Normal/_MetallicSmoothness/_Occlusion under the selected folder
+// For every texture set named <Prefix>_Albedo/_Normal/_MetallicSmoothness/_Occlusion under the folder
 // it creates a URP Lit material M_<Prefix> next to the textures and wires the maps.
 // Names containing "Hair" get alpha clipping; "Cloth" and "Hair" render both faces.
-// FBX files named Sora*.fbx / NPC_*.fbx are set to Humanoid rig. NOT TESTED INSIDE UNITY (written without an editor).
+// Character FBX files under sora/ and npc_*/ are set to Humanoid rig (Create From This Model).
 #if UNITY_EDITOR
 using UnityEditor;
 using UnityEngine;
@@ -11,7 +11,15 @@ using System.Linq;
 
 public class ArtV3Import : AssetPostprocessor
 {
+    public const string ArtRoot = "Assets/Art/ArtV3";
+
     static bool IsArtV3(string path) { return path.Contains("art_v3") || path.Contains("ArtV3"); }
+
+    static bool IsCharacterModel(string path)
+    {
+        string p = path.Replace('\\', '/');
+        return p.Contains("/sora/") || p.Contains("/npc_");
+    }
 
     void OnPreprocessModel()
     {
@@ -19,7 +27,7 @@ public class ArtV3Import : AssetPostprocessor
         if (!IsArtV3(assetPath)) return;
         var mi = (ModelImporter)assetImporter;
         mi.materialImportMode = ModelImporterMaterialImportMode.None;
-        if (name.StartsWith("Sora") || name.StartsWith("NPC_"))
+        if (IsCharacterModel(assetPath) || name.StartsWith("Sora") || name.StartsWith("NPC_"))
         {
             mi.animationType = ModelImporterAnimationType.Human;
             mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
@@ -38,12 +46,78 @@ public class ArtV3Import : AssetPostprocessor
         ti.maxTextureSize = 2048;
     }
 
+    // Applies and reimports all character models so a cached Library cannot keep an old Generic rig.
+    // Returns the number of character models that have an Avatar after import.
+    public static int EnsureModelsImported()
+    {
+        int withAvatar = 0;
+        foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { ArtRoot }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid).Replace('\\', '/');
+            var mi = AssetImporter.GetAtPath(path) as ModelImporter;
+            if (mi == null) continue;
+            bool changed = false;
+            if (mi.materialImportMode != ModelImporterMaterialImportMode.None)
+            {
+                mi.materialImportMode = ModelImporterMaterialImportMode.None;
+                changed = true;
+            }
+            bool character = IsCharacterModel(path);
+            if (character)
+            {
+                if (mi.animationType != ModelImporterAnimationType.Human)
+                {
+                    mi.animationType = ModelImporterAnimationType.Human;
+                    changed = true;
+                }
+                if (mi.avatarSetup != ModelImporterAvatarSetup.CreateFromThisModel)
+                {
+                    mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                    changed = true;
+                }
+                if (!mi.importBlendShapes)
+                {
+                    mi.importBlendShapes = true;
+                    changed = true;
+                }
+                if (changed)
+                {
+                    AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                    mi = AssetImporter.GetAtPath(path) as ModelImporter;
+                    Debug.Log("art_v3 import: Humanoid reimport " + path);
+                }
+                bool hasAvatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().Any();
+                if (hasAvatar) withAvatar++;
+                Debug.Log("art_v3 import: " + path + " animationType=" +
+                          (mi != null ? mi.animationType.ToString() : "?") + " avatar=" + hasAvatar);
+            }
+            else if (changed)
+            {
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            }
+        }
+        return withAvatar;
+    }
+
     [MenuItem("Dune/Art v3/Setup Materials In Selected Folder")]
     static void Setup()
     {
         string folder = AssetDatabase.GetAssetPath(Selection.activeObject);
         if (string.IsNullOrEmpty(folder) || !AssetDatabase.IsValidFolder(folder)) { Debug.LogError("Select a folder"); return; }
+        SetupFolder(folder);
+    }
+
+    // Creates/updates all M_<Prefix>.mat materials under folder (recursive). No Selection needed.
+    public static int SetupFolder(string folder)
+    {
+        if (string.IsNullOrEmpty(folder) || !AssetDatabase.IsValidFolder(folder))
+        {
+            Debug.LogError("[ArtV3Import] folder not found: " + folder);
+            return 0;
+        }
+        int count = 0;
         var lit = Shader.Find("Universal Render Pipeline/Lit");
+        if (lit == null) { Debug.LogError("[ArtV3Import] URP Lit shader not found"); return 0; }
         var albedos = AssetDatabase.FindAssets("t:Texture2D", new[] { folder })
             .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith("_Albedo.png")).ToList();
         foreach (var a in albedos)
@@ -60,9 +134,11 @@ public class ArtV3Import : AssetPostprocessor
             if (prefix.Contains("Hair")) { m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.4f); m.EnableKeyword("_ALPHATEST_ON"); }
             if (prefix.Contains("Hair") || prefix.Contains("Cloth")) m.SetFloat("_Cull", 0);
             EditorUtility.SetDirty(m);
+            count++;
             Debug.Log("art_v3 material: " + mpath);
         }
         AssetDatabase.SaveAssets();
+        return count;
     }
 
     static bool T(Material m, string prop, string path)

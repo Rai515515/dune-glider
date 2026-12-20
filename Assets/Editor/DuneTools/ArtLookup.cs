@@ -1,4 +1,7 @@
 // Finds art model files (from art_v3) and places them, or a coloured placeholder when art is missing.
+// T41: assigns the generated M_<Prefix> materials to every renderer of a spawned art model.
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 
@@ -65,6 +68,7 @@ namespace DuneTools
             {
                 var art = (GameObject)PrefabUtility.InstantiatePrefab(asset);
                 art.name = name;
+                ApplyArtMaterials(art, artPath);
                 Debug.Log("[ArtLookup] ART " + artPath);
                 return art;
             }
@@ -79,6 +83,81 @@ namespace DuneTools
             go.transform.localScale = fallbackScale;
             Debug.Log("[ArtLookup] PLACEHOLDER " + artPath);
             return go;
+        }
+
+        // Walks every renderer (LODs and body parts) and sets the matching M_ material from the
+        // texture folder next to the model's fbx folder. Model: <set>/fbx/<Name>.fbx -> <set>/textures/.
+        static void ApplyArtMaterials(GameObject root, string artPath)
+        {
+            string norm = artPath.Replace('\\', '/');
+            int fbxSlash = norm.LastIndexOf('/');
+            if (fbxSlash <= 0) return;
+            string fbxDir = norm.Substring(0, fbxSlash);
+            string setDir = fbxDir.EndsWith("/fbx") ? fbxDir.Substring(0, fbxDir.Length - 4) : fbxDir;
+            string texDir = setDir + "/textures";
+            string fbxBase = System.IO.Path.GetFileNameWithoutExtension(norm);
+
+            var mats = new Dictionary<string, Material>();
+            foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { texDir }))
+            {
+                string mp = AssetDatabase.GUIDToAssetPath(guid).Replace('\\', '/');
+                if (System.IO.Path.GetDirectoryName(mp).Replace('\\', '/') != texDir) continue;
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(mp);
+                if (mat != null) mats[System.IO.Path.GetFileNameWithoutExtension(mp)] = mat;
+            }
+
+            int renderers = 0, assigned = 0;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
+                renderers++;
+                Mesh mesh = null;
+                if (r is SkinnedMeshRenderer smr) mesh = smr.sharedMesh;
+                else
+                {
+                    var mf = r.GetComponent<MeshFilter>();
+                    if (mf != null) mesh = mf.sharedMesh;
+                }
+                string meshBase = mesh != null
+                    ? Regex.Replace(mesh.name, @"_LOD\d+$", "")
+                    : r.name;
+                Material mat = PickMaterial(mats, fbxBase, meshBase);
+                if (mat == null)
+                {
+                    Debug.LogWarning("[ArtLookup] NO MATERIAL " + artPath + " renderer=" + r.name +
+                                     " mesh=" + meshBase + " have=" + mats.Count + " in " + texDir);
+                    continue;
+                }
+                int slots = mesh != null ? Mathf.Max(1, mesh.subMeshCount) : 1;
+                var arr = new Material[slots];
+                for (int i = 0; i < slots; i++) arr[i] = mat;
+                r.sharedMaterials = arr;
+                assigned++;
+            }
+            Debug.Log("[ArtLookup] materials " + assigned + "/" + renderers + " " + artPath);
+        }
+
+        static Material PickMaterial(Dictionary<string, Material> mats, string fbxBase, string meshBase)
+        {
+            string fbxKey = "M_" + fbxBase;
+            if (mats.TryGetValue(fbxKey, out var byFbx)) return byFbx;
+            string meshKey = "M_" + meshBase;
+            if (mats.TryGetValue(meshKey, out var byMesh)) return byMesh;
+            string stripped = meshBase;
+            if (stripped.EndsWith("_L") || stripped.EndsWith("_R")) stripped = stripped.Substring(0, stripped.Length - 2);
+            if (mats.TryGetValue("M_" + stripped, out var byStrip)) return byStrip;
+            Material best = null;
+            string bestPrefix = "";
+            foreach (var kv in mats)
+            {
+                string prefix = kv.Key.StartsWith("M_") ? kv.Key.Substring(2) : kv.Key;
+                if (prefix.Length > bestPrefix.Length && meshBase.StartsWith(prefix))
+                {
+                    best = kv.Value;
+                    bestPrefix = prefix;
+                }
+            }
+            return best;
         }
     }
 }

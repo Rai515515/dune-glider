@@ -14,15 +14,14 @@ namespace DuneTools
         {
             ProjectSetup.Run();
 
-            // 0) Art v3: build materials from the textures (only if the art folder exists).
-            var artRoot = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/Art/ArtV3");
+            // 0) Art v3: create URP materials from the textures and set Humanoid character rigs.
+            // Called directly (no Selection or menu item) so it works the same in cloud batch builds.
+            var artRoot = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(ArtV3Import.ArtRoot);
             if (artRoot != null)
             {
-                var previous = Selection.activeObject;
-                Selection.activeObject = artRoot;
-                bool ok = EditorApplication.ExecuteMenuItem("Dune/Art v3/Setup Materials In Selected Folder");
-                Selection.activeObject = previous;
-                Debug.Log("[DuneTools] ArtV3 materials setup: " + ok);
+                int chars = ArtV3Import.EnsureModelsImported();
+                int mats = ArtV3Import.SetupFolder(ArtV3Import.ArtRoot);
+                Debug.Log("[DuneTools] ArtV3 materials setup: " + mats + " materials, " + chars + " character avatars");
             }
 
             // 1) Scene builders, one line each.
