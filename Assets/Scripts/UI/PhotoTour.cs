@@ -2,12 +2,12 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using DuneGlider.Animation;
 using DuneGlider.CameraRig;
 using DuneGlider.Creatures;
 using DuneGlider.Player;
 using DuneGlider.World;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace DuneGlider.UI
 {
@@ -25,6 +25,7 @@ namespace DuneGlider.UI
         int index;
         readonly List<string> shots = new List<string>();
         readonly List<string> heights = new List<string>();
+        readonly List<string> seqFiles = new List<string>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
@@ -49,7 +50,7 @@ namespace DuneGlider.UI
             foreach (var c in FindObjectsByType<TouchControls>(FindObjectsSortMode.None)) c.enabled = false;
             foreach (var c in FindObjectsByType<PlayerInteractor>(FindObjectsSortMode.None)) c.enabled = false;
             foreach (var c in FindObjectsByType<BoardPose>(FindObjectsSortMode.None)) c.enabled = false;
-            foreach (var c in FindObjectsByType<SimpleWalkBob>(FindObjectsSortMode.None)) c.enabled = false;
+            foreach (var c in FindObjectsByType<PlayerAnimation>(FindObjectsSortMode.None)) c.enabled = false;
             foreach (var c in FindObjectsByType<RespawnManager>(FindObjectsSortMode.None)) c.enabled = false;
             foreach (var c in FindObjectsByType<BurrowerAI>(FindObjectsSortMode.None))
             {
@@ -92,7 +93,7 @@ namespace DuneGlider.UI
                 yield break;
             }
             Directory.CreateDirectory(outDir);
-            MeasureCharacters();
+            PhotoTourReport.MeasureCharacters(heights);
 
             var player = FindAnyObjectByType<PlayerMotor>();
 
@@ -162,6 +163,11 @@ namespace DuneGlider.UI
             Vector3 duneLook = new Vector3(900f, Ground(900f, 520f) + 8f, 520f);
             yield return Shot("wide_dune_noon", duneCam, duneLook, 55f, NoonHour);
 
+            // T42: 6-frame motion sequences (Sora idle/walk/run/jump/slide + Guild Master talking).
+            var seq = new PhotoTourSequences { cam = cam, ground = Ground, dayNight = dayNight, outDir = outDir };
+            yield return seq.Run();
+            seqFiles.AddRange(seq.files);
+
             WriteReport();
             Debug.Log("[PhotoTour] DONE " + outDir + " shots=" + shots.Count);
             yield return null;
@@ -205,90 +211,12 @@ namespace DuneGlider.UI
         static string F(Vector3 v) =>
             v.x.ToString("0.00") + ", " + v.y.ToString("0.00") + ", " + v.z.ToString("0.00");
 
-        void MeasureCharacters()
-        {
-            var player = FindAnyObjectByType<PlayerMotor>();
-            Transform sora = null;
-            if (player != null)
-            {
-                sora = player.transform.Find("SoraVisual");
-                if (sora == null)
-                {
-                    var anim = player.GetComponentInChildren<Animator>(true);
-                    if (anim != null) sora = anim.transform;
-                }
-            }
-            AddHeight("Sora", sora);
-
-            string[] npcNames = { "GearSeller", "FoodSeller", "CityGuard_1", "CityGuard_2",
-                "Villager_1", "Villager_2", "RebelLeader", "GuildMaster" };
-            foreach (var n in npcNames) AddHeight(n, FindInScene(n));
-        }
-
-        void AddHeight(string name, Transform root)
-        {
-            if (root == null)
-            {
-                heights.Add(name + ": MISSING");
-                Debug.Log("[PhotoTour] height " + name + ": MISSING");
-                return;
-            }
-            Bounds b = MeasureBounds(root);
-            var anim = root.GetComponentInChildren<Animator>(true);
-            string human = anim == null ? "no-animator" : "humanoid=" + anim.isHuman + " avatar=" + (anim.avatar != null);
-            string line = name + " pos=(" + F(root.position) + ") height=" + b.size.y.ToString("0.000") +
-                "m size=(" + b.size.x.ToString("0.000") + ", " + b.size.y.ToString("0.000") + ", " +
-                b.size.z.ToString("0.000") + ") " + human;
-            heights.Add(line);
-            Debug.Log("[PhotoTour] height " + line);
-        }
-
-        static Bounds MeasureBounds(Transform root)
-        {
-            Bounds total = new Bounds(root.position, Vector3.zero);
-            bool any = false;
-            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
-            {
-                if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
-                Bounds lb = r.localBounds;
-                if (lb.size.sqrMagnitude < 1e-9f)
-                {
-                    var mf = r.GetComponent<MeshFilter>();
-                    if (mf != null && mf.sharedMesh != null) lb = mf.sharedMesh.bounds;
-                    else if (r is SkinnedMeshRenderer smr && smr.sharedMesh != null) lb = smr.sharedMesh.bounds;
-                }
-                Vector3 min = Vector3.one * float.MaxValue, max = Vector3.one * float.MinValue;
-                for (int i = 0; i < 8; i++)
-                {
-                    Vector3 sign = new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f);
-                    Vector3 c = lb.center + Vector3.Scale(lb.extents, sign);
-                    Vector3 w = r.transform.TransformPoint(c);
-                    min = Vector3.Min(min, w);
-                    max = Vector3.Max(max, w);
-                }
-                Bounds b = new Bounds((min + max) * 0.5f, max - min);
-                if (b.size.sqrMagnitude < 1e-9f) continue;
-                if (!any) { total = b; any = true; } else total.Encapsulate(b);
-            }
-            return total;
-        }
-
-        static Transform FindInScene(string name)
-        {
-            foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())
-            {
-                if (root.name == name) return root.transform;
-                foreach (var t in root.GetComponentsInChildren<Transform>(true))
-                    if (t.name == name) return t;
-            }
-            return null;
-        }
-
         void WriteReport()
         {
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine("Dune Glider photo tour (T40)");
+            sb.AppendLine("Dune Glider photo tour (T40 + T42 animation sequences)");
             sb.AppendLine("shots: " + shots.Count + " at " + Width + "x" + Height + " in " + outDir);
+            sb.AppendLine("sequences: " + seqFiles.Count + " frames (" + string.Join(", ", seqFiles) + ")");
             sb.AppendLine();
             sb.AppendLine("Character heights (renderer-bounds, metres):");
             foreach (var h in heights) sb.AppendLine(h);
