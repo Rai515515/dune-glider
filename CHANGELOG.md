@@ -8,6 +8,7 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
+2026-12-20 | opencode | T42 | real body animation from Quaternius UAL for Sora + NPCs, code-built controllers, motion sequences | cloud PASS | DONE
 2026-12-20 | claude | T40+T41 | photo tour + art_v3 materials + Humanoid character rigs | cloud PASS | DONE
 2026-12-20 | claude | T39 | Android APK + Web cloud builds, web page published | cloud PASS | DONE
 2026-12-18 | opencode | T38 | slice polish fixes + playtest checklist | cloud PASS | DONE
