@@ -34,6 +34,8 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T37 | Touch controls: USE button, no combat | DONE | opencode: USE button 132 px, controls pause during dialogue, dialogue tap advances; cloud PASS |
 | T38 | Slice 1 polish check + Rahul play-test notes | DONE | opencode: dialogue/teleport stop slide, spawn/checkpoint/room coordinates fixed, docs/PLAYTEST_SLICE1.md; cloud PASS |
 | T39 | First Android APK + Web build | DONE | claude 2026-12-20: both cloud builds PASS. APK: https://github.com/Rai515515/dune-glider/actions/runs/50580564998 ; Web: https://github.com/Rai515515/dune-glider/actions/runs/50582635130 |
+| T40 | Photo tour: fixed runtime camera shots + heights log | DOING | claude 2026-12-20: add PhotoTour.cs (-phototour only) + tools/phototour.sh |
+| T41 | Art pipeline fix: materials + Humanoid rigs | TODO | claude 2026-12-20: assign M_ materials at spawn, Humanoid import for all 7 characters, batch material setup |
 
 ---
 
@@ -180,3 +182,13 @@ Edit `SlideMath.cs` (+ tests in `SlideMathTests.cs`) and `SlideController.cs`. K
 
 ## T39 — Android + Web (Rahul)
 Rahul runs `gh workflow run android.yml` and the web workflow. AI only fixes build errors they show.
+
+## T40 — Photo tour (slice proof)
+- Runtime script, active only with `-phototour`: ~12 fixed shots (Sora front/side/back, Sora 6 m, home dome, city from gate, city 120 m above, market stalls + sellers, guild room + Guild Master, checkpoint tent A, rebel camp + leader, oasis, wide dune at noon).
+- Save 1600x900 PNGs to `Builds/phototour/NN_name.png`. Write a short text file with each shot position plus measured renderer-bounds height of Sora and every NPC; then quit.
+- Add `tools/phototour.sh` (do not edit `tools/ai.sh`).
+
+## T41 — Art pipeline fix (materials + Humanoid)
+- Assign `M_` materials to every art_v3 model reliably in cloud batch mode (no `Selection`/menu dependency).
+- Mark every character FBX (`sora` + all `npc_*`) Humanoid with avatar created from model.
+- Fix root cause if log shows menu setup failed; rebuild, fetch, rerun photo tour, compare before/after.
