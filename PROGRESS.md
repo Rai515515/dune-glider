@@ -4,22 +4,24 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). Slice 1 complete through T38; only T39 (Android APK + Web) is WAIT for Rahul.
+Plan v3 (Courier, hero Sora). Slice 1 complete; T39 done: Android APK and Web build PASS. No TODO task left in TASKS.md.
 
 ## Last session
-- Date: 2026-12-18
-- Tool: opencode
-- Task: T38
-- What was done: path polish fixes + docs/PLAYTEST_SLICE1.md; cloud PASS
+- Date: 2026-12-20
+- Tool: claude
+- Task: T39
+- What was done: ran the Android and Web cloud builds; both PASS. No code changes. Neither build is play-tested yet.
 
 ## Next step
-T39 (WAIT, Rahul does this): run `gh workflow run android.yml` and the web workflow; AI only fixes build errors they show. Otherwise play-test Slice 1 with docs/PLAYTEST_SLICE1.md.
+Rahul play-tests with docs/PLAYTEST_SLICE1.md (phone APK or web page). Fix what he reports.
+- APK: artifact `Build-Android` of run 50580564998 (kept 14 days from 2026-12-20).
+- Web: https://rai515515.github.io/dune-glider/
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
 
 ## What Rahul should play-test now
-Run `tools/ai.sh fetch-linux` then `tools/ai.sh play`. Follow docs/PLAYTEST_SLICE1.md: home at 07:00, city, guild hall down to the Guild Master, job cargo, basin warnings and worm, checkpoint respawn with cargo kept, Rebel Leader Act 1 card.
+Open https://rai515515.github.io/dune-glider/ or install the APK on the phone. Follow docs/PLAYTEST_SLICE1.md.
 
 ## Facts about this setup (do not delete)
 - Laptop: Arch Linux + Hyprland, Ryzen 5 5500U, Vega 7 integrated GPU, only 2–3 GB RAM free. The Unity editor is NOT installed here.

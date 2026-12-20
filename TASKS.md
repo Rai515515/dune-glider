@@ -33,7 +33,7 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T36 | Checkpoint respawn keeps cargo, costs time | DONE | opencode: nearest CheckpointTent.point respawn, 120 s skip, 4 s notice, cargo kept, worm calmed; cloud PASS |
 | T37 | Touch controls: USE button, no combat | DONE | opencode: USE button 132 px, controls pause during dialogue, dialogue tap advances; cloud PASS |
 | T38 | Slice 1 polish check + Rahul play-test notes | DONE | opencode: dialogue/teleport stop slide, spawn/checkpoint/room coordinates fixed, docs/PLAYTEST_SLICE1.md; cloud PASS |
-| T39 | First Android APK + Web build | WAIT | Rahul starts the cloud build |
+| T39 | First Android APK + Web build | DONE | claude 2026-12-20: both cloud builds PASS. APK: https://github.com/Rai515515/dune-glider/actions/runs/50580564998 ; Web: https://github.com/Rai515515/dune-glider/actions/runs/50582635130 |
 
 ---
 

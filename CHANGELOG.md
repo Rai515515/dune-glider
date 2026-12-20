@@ -8,6 +8,7 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
+2026-12-20 | claude | T39 | Android APK + Web cloud builds, web page published | cloud PASS | DONE
 2026-12-18 | opencode | T38 | slice polish fixes + playtest checklist | cloud PASS | DONE
 2026-12-18 | opencode | T37 | touch USE button + dialogue tap, no combat | cloud PASS | DONE
 2026-12-18 | opencode | T36 | checkpoint respawn + 120 s time cost + notice | cloud PASS | DONE
