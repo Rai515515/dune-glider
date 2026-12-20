@@ -17,6 +17,7 @@ namespace DuneGlider.UI
         public System.Func<float, float, float> ground;
         public DayNightCycle dayNight;
         public string outDir;
+        public PlayerMotor player;
         public readonly List<string> files = new List<string>();
 
         const float DayHour = 10f;
@@ -30,7 +31,6 @@ namespace DuneGlider.UI
 
         public IEnumerator Run()
         {
-            var player = Object.FindAnyObjectByType<PlayerMotor>();
             if (player != null) yield return Sora(player);
             yield return GuildMaster();
         }

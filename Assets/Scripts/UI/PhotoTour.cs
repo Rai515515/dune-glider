@@ -164,7 +164,7 @@ namespace DuneGlider.UI
             yield return Shot("wide_dune_noon", duneCam, duneLook, 55f, NoonHour);
 
             // T42: 6-frame motion sequences (Sora idle/walk/run/jump/slide + Guild Master talking).
-            var seq = new PhotoTourSequences { cam = cam, ground = Ground, dayNight = dayNight, outDir = outDir };
+            var seq = new PhotoTourSequences { cam = cam, ground = Ground, dayNight = dayNight, outDir = outDir, player = player };
             yield return seq.Run();
             seqFiles.AddRange(seq.files);
 
