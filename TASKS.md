@@ -34,8 +34,8 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T37 | Touch controls: USE button, no combat | DONE | opencode: USE button 132 px, controls pause during dialogue, dialogue tap advances; cloud PASS |
 | T38 | Slice 1 polish check + Rahul play-test notes | DONE | opencode: dialogue/teleport stop slide, spawn/checkpoint/room coordinates fixed, docs/PLAYTEST_SLICE1.md; cloud PASS |
 | T39 | First Android APK + Web build | DONE | claude 2026-12-20: both cloud builds PASS. APK: https://github.com/Rai515515/dune-glider/actions/runs/50580564998 ; Web: https://github.com/Rai515515/dune-glider/actions/runs/50582635130 |
-| T40 | Photo tour: fixed runtime camera shots + heights log | DOING | claude 2026-12-20: add PhotoTour.cs (-phototour only) + tools/phototour.sh |
-| T41 | Art pipeline fix: materials + Humanoid rigs | TODO | claude 2026-12-20: assign M_ materials at spawn, Humanoid import for all 7 characters, batch material setup |
+| T40 | Photo tour: fixed runtime camera shots + heights log | DONE | claude 2026-12-20: PhotoTour.cs (-phototour only) + tools/phototour.sh; 13 PNGs 1600x900 + report.txt; photos in Builds/phototour (before copy Builds/phototour_before); cloud PASS 50586340913 + 50587240513 |
+| T41 | Art pipeline fix: materials + Humanoid rigs | DONE | claude 2026-12-20: 64 materials created, 59/59 art spawns got M_ materials, 7/7 character FBX Humanoid with avatar, 0 placeholders, 9/9 character instances humanoid=True; cloud PASS 50587240513 |
 
 ---
 

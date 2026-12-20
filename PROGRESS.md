@@ -4,18 +4,19 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). Slice 1 complete; T39 done: Android APK and Web build PASS. No TODO task left in TASKS.md.
+Plan v3 (Courier, hero Sora). Slice 1 complete; T39 Android/Web builds PASS; T40 photo tour + T41 art pipeline fix DONE.
 
 ## Last session
 - Date: 2026-12-20
 - Tool: claude
-- Task: T39
-- What was done: ran the Android and Web cloud builds; both PASS. No code changes. Neither build is play-tested yet.
+- Task: T40 + T41
+- What was done: added PhotoTour.cs (`-phototour` only; 13 fixed 1600x900 shots + report.txt) and tools/phototour.sh. Fixed art pipeline: direct batch material setup (no Selection/menu), M_ materials assigned to every renderer at spawn, all 7 character FBX reimported Humanoid with avatar. Before photos in `Builds/phototour_before`, after photos in `Builds/phototour`; cloud PASS (runs 50586340913, 50587240513).
 
 ## Next step
-Rahul play-tests with docs/PLAYTEST_SLICE1.md (phone APK or web page). Fix what he reports.
+Rahul sends `Builds/phototour` and `Builds/phototour_before` photos to Claude to review. Also play-test with docs/PLAYTEST_SLICE1.md (phone APK or web page). Fix what they report.
 - APK: artifact `Build-Android` of run 50580564998 (kept 14 days from 2026-12-20).
 - Web: https://rai515515.github.io/dune-glider/
+- Photo tour rerun: `tools/phototour.sh` (needs a fetched Linux build; default log `~/.config/unity3d/RahulGames/DuneGlider/Player.log`).
 
 ## Problems
 - None open. Note: CiBuild.cs must keep printing 'Build succeeded!' while cliVersion is v0.1.72.
