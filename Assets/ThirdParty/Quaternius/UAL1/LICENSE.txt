@@ -1,0 +1,10 @@
+Quaternius Universal Animation Library 1 (Standard) - Unity FBX
+
+License: CC0 1.0 Universal (Public Domain Dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Source: https://quaternius.itch.io/universal-animation-library
+        https://quaternius.com/
+
+Models and animations by @Quaternius.
+Only the Unity FBX animation library file (AnimationLibrary_Unity_Standard.fbx) is included here.
