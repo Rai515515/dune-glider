@@ -36,6 +36,7 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T39 | First Android APK + Web build | DONE | claude 2026-12-20: both cloud builds PASS. APK: https://github.com/Rai515515/dune-glider/actions/runs/50580564998 ; Web: https://github.com/Rai515515/dune-glider/actions/runs/50582635130 |
 | T40 | Photo tour: fixed runtime camera shots + heights log | DONE | claude 2026-12-20: PhotoTour.cs (-phototour only) + tools/phototour.sh; 13 PNGs 1600x900 + report.txt; photos in Builds/phototour (before copy Builds/phototour_before); cloud PASS 50586340913 + 50587240513 |
 | T41 | Art pipeline fix: materials + Humanoid rigs | DONE | claude 2026-12-20: 64 materials created, 59/59 art spawns got M_ materials, 7/7 character FBX Humanoid with avatar, 0 placeholders, 9/9 character instances humanoid=True; cloud PASS 50587240513 |
+| T42 | Real body animation from Quaternius UAL (Sora + NPCs) | DOING | opencode 2026-12-20: started |
 
 ---
 
@@ -192,3 +193,12 @@ Rahul runs `gh workflow run android.yml` and the web workflow. AI only fixes bui
 - Assign `M_` materials to every art_v3 model reliably in cloud batch mode (no `Selection`/menu dependency).
 - Mark every character FBX (`sora` + all `npc_*`) Humanoid with avatar created from model.
 - Fix root cause if log shows menu setup failed; rebuild, fetch, rerun photo tour, compare before/after.
+
+## T42 — Real body animation from Quaternius UAL (Sora + NPCs)
+- Copy only the Unity/FBX files + CC0 LICENSE.txt from the Quaternius Universal Animation Library 1 and 2 Standard packs into `Assets/ThirdParty/Quaternius/UAL1` and `/UAL2`.
+- Import both as Humanoid in Editor code (AssetPostprocessor) so clips retarget to Sora and NPCs; log all clip names.
+- Build Animator Controllers from code inside `RebuildAll` (never hand-made): Sora Idle/Walk/Jog/Sprint blended by real speed, Jump/Fall, slide board stance while sliding, idle during dialogue; NPCs standing idle (random start time, guards a different idle), talk/gesture clip while their dialogue is open.
+- Remove fake arm/leg swing in SimpleWalkBob (delete if unused); keep BoardPose lean/crouch on the visual root.
+- Pure speed -> animation parameter math in a static class with EditMode tests.
+- Extend PhotoTour with 6-frame sequences for Sora idle/walk/run/jump/slide and Guild Master talking (`seq_<name>_N.png` in `Builds/phototour`).
+- Cloud PASS, fetch Linux build, run photo tour, list PNG paths. Update docs and push via cloud.
