@@ -32,11 +32,11 @@ namespace DuneGlider.World
             if (courier != null && courier.HasCargo)
             {
                 busy = true;
-                DialogueBox.Show(speaker, cargoLines, OnCargoTalkDone);
+                DialogueBox.Show(speaker, cargoLines, OnCargoTalkDone, gameObject);
             }
             else
             {
-                DialogueBox.Show(speaker, emptyLines, null);
+                DialogueBox.Show(speaker, emptyLines, null, gameObject);
             }
         }
 

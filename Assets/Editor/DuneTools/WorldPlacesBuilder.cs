@@ -1,4 +1,5 @@
 // Places the Slice 1 world from GAME_PLAN.md: city, home, tents, rebel camp, NPCs and safe zones.
+using DuneGlider.Animation;
 using DuneGlider.World;
 using UnityEditor;
 using UnityEngine;
@@ -254,6 +255,27 @@ namespace DuneTools
             var npc = ArtLookup.Spawn(path, PrimitiveType.Capsule, Vector3.one, colour, name);
             npc.transform.position = new Vector3(x, groundY + (art ? 0f : 1f) + 0.03f, z);
             npc.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+            // T42: real body animation (generated controllers: guards get their own idle).
+            bool guard = name.StartsWith("CityGuard");
+            var npcAnimator = npc.AddComponent<NpcAnimator>();
+            npcAnimator.speaker = speaker;
+            npcAnimator.isGuard = guard;
+            var animator = npc.GetComponentInChildren<Animator>(true);
+            if (animator != null)
+            {
+                string ctrlPath = guard ? AnimationBuilder.GuardControllerPath : AnimationBuilder.NpcControllerPath;
+                var ctrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ctrlPath);
+                if (ctrl != null)
+                {
+                    animator.runtimeAnimatorController = ctrl;
+                    animator.applyRootMotion = false;
+                }
+                else Debug.LogWarning("[DuneTools] NPC controller missing for " + name + ": " + ctrlPath);
+                npcAnimator.animator = animator;
+            }
+            else Debug.LogWarning("[DuneTools] NPC " + name + " has no Animator component");
+
             var interact = npc.AddComponent<Interactable>();
             interact.prompt = "Talk to " + speaker;
             interact.range = 3f;

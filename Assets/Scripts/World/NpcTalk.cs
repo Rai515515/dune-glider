@@ -22,7 +22,7 @@ namespace DuneGlider.World
         void OnUsed(GameObject who)
         {
             if (DialogueBox.IsOpen) return;
-            DialogueBox.Show(speaker, lines, () => { if (onDone != null) onDone(); });
+            DialogueBox.Show(speaker, lines, () => { if (onDone != null) onDone(); }, gameObject);
         }
     }
 }

@@ -13,6 +13,7 @@ namespace DuneGlider.UI
         string[] lines;
         int index;
         System.Action onDone;
+        GameObject owner;
         bool open;
         int openedFrame;
         PlayerInputReader input;
@@ -20,7 +21,15 @@ namespace DuneGlider.UI
 
         public static bool IsOpen => instance != null && instance.open;
 
+        // The GameObject whose dialogue is open (used by NpcAnimator to play the talk clip).
+        public static GameObject Owner => instance != null && instance.open ? instance.owner : null;
+
         public static void Show(string speaker, string[] lines, System.Action onDone)
+        {
+            Show(speaker, lines, onDone, null);
+        }
+
+        public static void Show(string speaker, string[] lines, System.Action onDone, GameObject owner)
         {
             if (lines == null || lines.Length == 0) { onDone?.Invoke(); return; }
             if (instance == null)
@@ -29,8 +38,19 @@ namespace DuneGlider.UI
             instance.lines = lines;
             instance.index = 0;
             instance.onDone = onDone;
+            instance.owner = owner;
             instance.open = true;
             instance.openedFrame = Time.frameCount;
+        }
+
+        // Closes the box without calling onDone (used by the photo tour).
+        public static void ForceClose()
+        {
+            if (instance == null) return;
+            instance.open = false;
+            instance.lines = null;
+            instance.onDone = null;
+            instance.owner = null;
         }
 
         void Update()
@@ -39,7 +59,7 @@ namespace DuneGlider.UI
             if (input == null) input = FindAnyObjectByType<PlayerInputReader>();
             if (Time.frameCount == openedFrame) return; // the press that opened it must not skip line 1
 
-            bool advance = input != null && input.InteractPressed;
+            bool advance = input != null && input.enabled && input.InteractPressed;
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) advance = true;
             if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame) advance = true;
             if (advance) Next();
@@ -53,6 +73,7 @@ namespace DuneGlider.UI
             var done = onDone;
             onDone = null;
             lines = null;
+            owner = null;
             if (done != null) done();
         }
 
