@@ -1,6 +1,7 @@
 // T40/T42: measures character heights and logs which Animator controller/avatar each character has.
 using System.Collections.Generic;
 using DuneGlider.Player;
+using DuneGlider.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -23,8 +24,9 @@ namespace DuneGlider.UI
             }
             AddHeight(heights, "Sora", sora);
 
-            string[] npcNames = { "GearSeller", "FoodSeller", "CityGuard_1", "CityGuard_2",
-                "Villager_1", "Villager_2", "RebelLeader", "GuildMaster" };
+            string[] npcNames = { "GearSeller", "FoodSeller", "GearSeller_2", "FoodSeller_2",
+                "CityGuard_1", "CityGuard_2", "Villager_1", "Villager_2", "Villager_3",
+                "Villager_4", "Villager_5", "Villager_6", "RebelLeader", "GuildMaster" };
             foreach (var n in npcNames) AddHeight(heights, n, FindInScene(n));
         }
 
@@ -36,13 +38,20 @@ namespace DuneGlider.UI
             {
                 "CityGate", "GuildHall", "HomeDome", "HomeYard",
                 "CheckpointTent_A", "CheckpointTent_B", "RebelTent_1", "RebelTent_2",
-                "Campfire", "Banner", "SupplyPile", "WindScreen_1", "WindScreen_2",
-                "MarketStall_1", "MarketStall_2", "MarketStall_3", "MarketStall_4"
+                "Campfire", "Banner", "SupplyPile", "WindScreen_1", "WindScreen_2"
             };
-            for (int i = 1; i <= 6; i++) names.Add("HouseSmall_" + i);
-            for (int i = 1; i <= 3; i++) names.Add("HouseTall_" + i);
-            for (int i = 0; i < 24; i++)
-                if (i != 3) names.Add("CityWall_" + i);   // i=3 is CityGate
+            var roots = UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects();
+            var generated = new List<string>();
+            string[] prefixes = { "CityWall_", "HouseSmall_", "HouseTall_", "MarketStall_" };
+            foreach (var root in roots)
+                foreach (var prefix in prefixes)
+                    if (root.name.StartsWith(prefix)) { generated.Add(root.name); break; }
+            generated.Sort((a, b) => {
+                int pa = PrefixRank(a), pb = PrefixRank(b);
+                if (pa != pb) return pa - pb;
+                return ParseIndex(a).CompareTo(ParseIndex(b));
+            });
+            names.AddRange(generated);
 
             int found = 0, warnings = 0;
             float maxAbs = 0f;
@@ -80,6 +89,62 @@ namespace DuneGlider.UI
                              " maxAbsDiff=" + maxAbs.ToString("0.000") + "m (limit 0.20m)";
             lines.Add(summary);
             Debug.Log("[PhotoTour] " + summary);
+        }
+
+        // T44: checks the built city against the layout data (counts, gate direction, clear walking route).
+        public static void CityLayoutReport(Terrain terrain, List<string> lines)
+        {
+            var roots = SceneManager.GetActiveScene().GetRootGameObjects();
+            int walls = 0, small = 0, tall = 0, stalls = 0, gateFound = 0;
+            Transform gate = null, guild = null;
+            foreach (var root in roots)
+            {
+                if (root.name == "CityGate") { gateFound++; gate = root.transform; }
+                if (root.name == "GuildHall") guild = root.transform;
+                if (root.name.StartsWith("CityWall_")) walls++;
+                if (root.name.StartsWith("HouseSmall_")) small++;
+                if (root.name.StartsWith("HouseTall_")) tall++;
+                if (root.name.StartsWith("MarketStall_")) stalls++;
+            }
+            var expected = CityLayout.BuildHouseSlots();
+            int houses = small + tall;
+            bool countsOk = gateFound == 1 && walls == CityLayout.WallSegments - 1 &&
+                            houses == expected.Count && stalls == CityLayout.StallAngles.Length &&
+                            guild != null;
+            bool gateFacesHome = false;
+            if (gate != null)
+            {
+                Vector3 toHome = new Vector3(CityLayout.HomeX - CityLayout.CenterX, 0f,
+                    CityLayout.HomeZ - CityLayout.CenterZ).normalized;
+                Vector3 fwd = gate.forward; fwd.y = 0f;
+                gateFacesHome = fwd.sqrMagnitude > 0.01f && Vector3.Dot(fwd.normalized, toHome) > 0.99f;
+            }
+            bool routeClear = CityLayout.IsRouteClear(0.25f);
+            bool pass = countsOk && gateFacesHome && routeClear;
+            string summary = "City layout check: " + (pass ? "PASS" : "FAIL") +
+                             " walls=" + walls + " gate=" + gateFound +
+                             " houses=" + houses + " (small=" + small + " tall=" + tall +
+                             " expected=" + expected.Count + ")" +
+                             " stalls=" + stalls + " guild=" + (guild != null) +
+                             " gateFacesHome=" + gateFacesHome + " routeClear=" + routeClear +
+                             " wallRadius=" + CityLayout.WallRadius;
+            lines.Add(summary);
+            Debug.Log("[PhotoTour] " + summary);
+        }
+
+        static int PrefixRank(string name)
+        {
+            if (name.StartsWith("CityWall_")) return 0;
+            if (name.StartsWith("HouseSmall_")) return 1;
+            if (name.StartsWith("HouseTall_")) return 2;
+            if (name.StartsWith("MarketStall_")) return 3;
+            return 4;
+        }
+
+        static int ParseIndex(string name)
+        {
+            int i = name.LastIndexOf('_');
+            return i >= 0 && int.TryParse(name.Substring(i + 1), out int n) ? n : 0;
         }
 
         static string F(Vector3 v) =>

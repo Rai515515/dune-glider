@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# T40/T43: run the fetched Linux build with -phototour: 13 fixed photos + 5 material shots (tex_A..E)
-# + 36 sequence frames (54 PNGs at 1600x900) + report.txt; exits FAIL if a sequence is frozen
-# (frame 1 vs frame 4: mean difference + share of changed pixels).
+# T40/T43/T44: run the fetched Linux build with -phototour: 24 fixed photos (incl. material
+# tex_A..E and T44 city proof) + 36 sequence frames (60 PNGs at 1600x900) + report.txt;
+# exits FAIL if a sequence is frozen (frame 1 vs frame 4: mean difference + changed pixels).
 # The game log goes to the usual Linux player log: ~/.config/unity3d/<company>/<product>/Player.log
 # Usage: tools/phototour.sh
 set -u
@@ -29,7 +29,7 @@ CODE=$?
 PLAYER_LOG="$(find "$HOME/.config/unity3d" -maxdepth 3 -type f -name 'Player.log' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2-)"
 if [ -n "$PLAYER_LOG" ]; then echo "Player log: $PLAYER_LOG"; fi
 COUNT=$(find "$DIR" -maxdepth 1 -type f -name '*.png' 2>/dev/null | wc -l)
-if [ "$CODE" -eq 0 ] && [ -f "$DIR/report.txt" ] && [ "$COUNT" -ge 54 ]; then
+if [ "$CODE" -eq 0 ] && [ -f "$DIR/report.txt" ] && [ "$COUNT" -ge 60 ]; then
   echo "RESULT: PASS phototour - $COUNT PNGs + report.txt in $DIR"
   ls -1 "$DIR"
   exit 0

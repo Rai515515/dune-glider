@@ -24,7 +24,7 @@ namespace DuneGlider.UI
             if (terrain == null || player == null || shot == null) yield break;
             Transform sora = player.transform.Find("SoraVisual");
             if (sora == null) sora = player.transform;
-            GameObject wall = GameObject.Find("CityWall_0");
+            GameObject wall = GameObject.Find("CityWall_1");
             if (wall == null) wall = GameObject.Find("CityGate");
             if (wall == null)
             {

@@ -55,6 +55,7 @@ namespace DuneTools
                 for (int ix = 0; ix < Resolution; ix++)
                     h[iz, ix] = DuneNoise.Height01(ix * step, iz * step, Seed) * 0.6f + 0.1f;
             SmoothHeights(h);
+            FlattenCity(h, step);
 
             foreach (var rock in Rocks)
             {
@@ -68,6 +69,44 @@ namespace DuneTools
             ForCircle(Oasis, 30f, step, (ix, iz, d) =>
                 h[iz, ix] = Mathf.Max(0f, h[iz, ix] - 8f / Height * Mathf.SmoothStep(1f, 0f, d / 30f)));
             return h;
+        }
+
+        // T44: one level plateau under the whole walled city with smooth blended edges.
+        static void FlattenCity(float[,] h, float step)
+        {
+            const float flatRadius = 89f;    // m: wall ring (85 m) and gate footprints sit on dead-flat ground
+            const float blendRadius = 112f;  // m: smooth blend back to the natural dunes
+            float cx = CityLayout.CenterX, cz = CityLayout.CenterZ;
+            float sum = 0f;
+            int count = 0;
+            for (int iz = 0; iz < Resolution; iz++)
+                for (int ix = 0; ix < Resolution; ix++)
+                {
+                    float dx = ix * step - cx, dz = iz * step - cz;
+                    if (dx * dx + dz * dz <= flatRadius * flatRadius) { sum += h[iz, ix]; count++; }
+                }
+            if (count == 0) return;
+            float level = sum / count;
+
+            int minX = Mathf.Max(0, Mathf.FloorToInt((cx - blendRadius) / step));
+            int maxX = Mathf.Min(Resolution - 1, Mathf.CeilToInt((cx + blendRadius) / step));
+            int minZ = Mathf.Max(0, Mathf.FloorToInt((cz - blendRadius) / step));
+            int maxZ = Mathf.Min(Resolution - 1, Mathf.CeilToInt((cz + blendRadius) / step));
+            for (int iz = minZ; iz <= maxZ; iz++)
+                for (int ix = minX; ix <= maxX; ix++)
+                {
+                    float dx = ix * step - cx, dz = iz * step - cz;
+                    float d = Mathf.Sqrt(dx * dx + dz * dz);
+                    if (d <= flatRadius) h[iz, ix] = level;
+                    else if (d < blendRadius)
+                    {
+                        float t = (d - flatRadius) / (blendRadius - flatRadius);
+                        float w = 1f - Mathf.SmoothStep(0f, 1f, t);
+                        h[iz, ix] = Mathf.Lerp(h[iz, ix], level, w);
+                    }
+                }
+            Debug.Log("[DuneTools] city plateau flatRadius=" + flatRadius + " blendRadius=" + blendRadius +
+                      " level=" + (level * Height).ToString("0.00") + "m");
         }
 
         // T43 item 8: one 3x3 weighted smoothing pass on the raw dune noise (before rock/oasis carving)
