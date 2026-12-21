@@ -21,10 +21,11 @@ namespace DuneTools
             var tentA = BuildCheckpoint(terrain, "CheckpointTent_A", 650f, 650f);
             var tentB = BuildCheckpoint(terrain, "CheckpointTent_B", 1000f, 1000f);
             BuildRebelCamp(terrain);
+            // T43: flatten all placed footprints together, then ground them; later pieces sample real ground.
+            PlacementHelper.FlattenAndGround(terrain);
             BuildNpcs(terrain);
             BuildGuildRoom(terrain);
             BuildSafeZones(terrain, tentA, tentB);
-            PlacementHelper.FinalizeAndLog(terrain);
             Debug.Log("[DuneTools] WORLD PLACES OK");
         }
 

@@ -11,6 +11,8 @@ namespace DuneTools
         {
             public GameObject go;
             public Quaternion originalRotation;
+            public Bounds local;
+            public float target;
         }
 
         static readonly List<Entry> placed = new List<Entry>();
@@ -38,31 +40,102 @@ namespace DuneTools
 
             Bounds local;
             if (!LocalBounds(go, out local)) local = new Bounds(Vector3.zero, new Vector3(4f, 2f, 4f));
+            // T43: sample the untouched dune here; all footprints are flattened together in FlattenAndGround()
+            // so one piece can never drag the next piece's target height around a slope.
             float target = SampleFootprintGround(terrain, go.transform, local);
-            FlattenFootprint(terrain, go.transform, local, target);
 
             float minOffsetY = WorldBounds(go).min.y; // root y is 0 here
             go.transform.position = new Vector3(x, target - minOffsetY + GroundOffset, z);
 
             Bounds b = WorldBounds(go);
             float ground = Ground(terrain, b.center.x, b.center.z);
-            float diff = b.min.y - ground;
             Vector3 up = go.transform.up;
             Debug.Log("[DuneTools] place " + go.name + " yaw=" + yaw.ToString("0.0") +
                       " origRot=" + F(originalRotation.eulerAngles) + " up=" + F(up) +
                       " bottom=" + b.min.y.ToString("0.000") + " ground=" + ground.ToString("0.000") +
+                      " target=" + target.ToString("0.000") +
                       " pivotOff=" + PivotOffset(b, go.transform).ToString("0.00") + "m");
-            if (Mathf.Abs(diff) > WarnGap)
-                Debug.LogWarning("[DuneTools] place WARN " + go.name + " bottom-ground=" + diff.ToString("0.000") + "m");
 
-            placed.Add(new Entry { go = go, originalRotation = originalRotation });
+            placed.Add(new Entry { go = go, originalRotation = originalRotation, local = local, target = target });
             return go;
         }
 
-        // Re-grounds after all footprints were flattened (overlapping city walls can shift earlier spots),
-        // then logs each final bottom-vs-ground gap and warns above 0.2 m.
-        public static void FinalizeAndLog(Terrain terrain)
+        // T43: flattens every footprint at once from the untouched terrain heights (order-independent:
+        // footprint cores stay dead flat; outside margins blend to the dune), then grounds and logs each piece.
+        public static void FlattenAndGround(Terrain terrain)
         {
+            TerrainData data = terrain.terrainData;
+            int res = data.heightmapResolution;
+            Vector3 tpos = terrain.transform.position;
+            Vector3 size = data.size;
+            float stepX = size.x / (res - 1), stepZ = size.z / (res - 1);
+            float[,] orig = data.GetHeights(0, 0, res, res);
+            float[,] flatSum = new float[res, res];
+            float[,] flatCount = new float[res, res];
+            float[,] blendW = new float[res, res];
+            float[,] blendWT = new float[res, res];
+            float reach = FlatPad + BlendMargin;
+
+            foreach (var entry in placed)
+            {
+                if (entry.go == null) continue;
+                Transform t = entry.go.transform;
+                Bounds local = entry.local;
+                float halfX = Mathf.Max(0.1f, local.size.x * 0.5f);
+                float halfZ = Mathf.Max(0.1f, local.size.z * 0.5f);
+                float targetNorm = Mathf.Clamp01((entry.target - tpos.y) / size.y);
+                Vector3 s = t.lossyScale;
+                float sx = Mathf.Max(0.001f, Mathf.Abs(s.x));
+                float sz = Mathf.Max(0.001f, Mathf.Abs(s.z));
+                Bounds world = WorldBounds(entry.go);
+                int ix0 = Mathf.Clamp(Mathf.FloorToInt((world.min.x - reach - tpos.x) / size.x * (res - 1)), 0, res - 1);
+                int ix1 = Mathf.Clamp(Mathf.CeilToInt((world.max.x + reach - tpos.x) / size.x * (res - 1)), 0, res - 1);
+                int iz0 = Mathf.Clamp(Mathf.FloorToInt((world.min.z - reach - tpos.z) / size.z * (res - 1)), 0, res - 1);
+                int iz1 = Mathf.Clamp(Mathf.CeilToInt((world.max.z + reach - tpos.z) / size.z * (res - 1)), 0, res - 1);
+                for (int iz = iz0; iz <= iz1; iz++)
+                {
+                    float wz = tpos.z + iz * stepZ;
+                    for (int ix = ix0; ix <= ix1; ix++)
+                    {
+                        float wx = tpos.x + ix * stepX;
+                        Vector3 p = t.InverseTransformPoint(new Vector3(wx, 0f, wz));
+                        float dx = Mathf.Max(0f, Mathf.Abs(p.x - local.center.x) - halfX) * sx;
+                        float dz = Mathf.Max(0f, Mathf.Abs(p.z - local.center.z) - halfZ) * sz;
+                        float dist = Mathf.Sqrt(dx * dx + dz * dz);
+                        if (dist >= reach) continue;
+                        if (dist <= 0.001f)
+                        {
+                            flatSum[iz, ix] += targetNorm;
+                            flatCount[iz, ix] += 1f;
+                        }
+                        else
+                        {
+                            float weight = dist <= FlatPad
+                                ? 1f
+                                : 1f - Mathf.SmoothStep(0f, 1f, (dist - FlatPad) / BlendMargin);
+                            blendW[iz, ix] += weight;
+                            blendWT[iz, ix] += targetNorm * weight;
+                        }
+                    }
+                }
+            }
+
+            float[,] final = new float[res, res];
+            for (int iz = 0; iz < res; iz++)
+                for (int ix = 0; ix < res; ix++)
+                {
+                    float h = orig[iz, ix];
+                    if (flatCount[iz, ix] > 0f) h = flatSum[iz, ix] / flatCount[iz, ix];
+                    else if (blendW[iz, ix] > 0f)
+                    {
+                        float w = Mathf.Min(1f, blendW[iz, ix]);
+                        h = Mathf.Lerp(h, blendWT[iz, ix] / blendW[iz, ix], w);
+                    }
+                    final[iz, ix] = h;
+                }
+            data.SetHeights(0, 0, final);
+            terrain.Flush();
+
             int warnings = 0;
             float maxAbs = 0f;
             foreach (var entry in placed)
@@ -76,7 +149,6 @@ namespace DuneTools
                 t.position = new Vector3(t.position.x, target - minOffsetY + GroundOffset, t.position.z);
 
                 Bounds b = WorldBounds(entry.go);
-                // Sample at the footprint (bounds) centre: some prefabs have their pivot off-centre.
                 float ground = Ground(terrain, b.center.x, b.center.z);
                 float diff = b.min.y - ground;
                 float abs = Mathf.Abs(diff);
@@ -113,52 +185,6 @@ namespace DuneTools
                     n++;
                 }
             return sum / Mathf.Max(1, n);
-        }
-
-        // Flattens the oriented footprint (local rectangle) to target height, with a smooth blend outside.
-        static void FlattenFootprint(Terrain terrain, Transform t, Bounds local, float target)
-        {
-            Bounds world = WorldBounds(t.gameObject);
-            TerrainData data = terrain.terrainData;
-            int res = data.heightmapResolution;
-            Vector3 tpos = terrain.transform.position;
-            Vector3 size = data.size;
-            float reach = FlatPad + BlendMargin;
-            int ix0 = Mathf.Clamp(Mathf.FloorToInt((world.min.x - reach - tpos.x) / size.x * (res - 1)), 0, res - 1);
-            int ix1 = Mathf.Clamp(Mathf.CeilToInt((world.max.x + reach - tpos.x) / size.x * (res - 1)), 0, res - 1);
-            int iz0 = Mathf.Clamp(Mathf.FloorToInt((world.min.z - reach - tpos.z) / size.z * (res - 1)), 0, res - 1);
-            int iz1 = Mathf.Clamp(Mathf.CeilToInt((world.max.z + reach - tpos.z) / size.z * (res - 1)), 0, res - 1);
-            int w = ix1 - ix0 + 1, h = iz1 - iz0 + 1;
-            if (w <= 0 || h <= 0 || w > res || h > res) return;
-
-            float[,] block = data.GetHeights(ix0, iz0, w, h);
-            float halfX = Mathf.Max(0.1f, local.size.x * 0.5f);
-            float halfZ = Mathf.Max(0.1f, local.size.z * 0.5f);
-            float targetNorm = Mathf.Clamp01((target - tpos.y) / size.y);
-            Vector3 s = t.lossyScale;
-            float sx = Mathf.Max(0.001f, Mathf.Abs(s.x));
-            float sz = Mathf.Max(0.001f, Mathf.Abs(s.z));
-            float stepX = size.x / (res - 1), stepZ = size.z / (res - 1);
-
-            for (int iz = 0; iz < h; iz++)
-            {
-                float wz = tpos.z + (iz0 + iz) * stepZ;
-                for (int ix = 0; ix < w; ix++)
-                {
-                    float wx = tpos.x + (ix0 + ix) * stepX;
-                    Vector3 p = t.InverseTransformPoint(new Vector3(wx, 0f, wz));
-                    float dx = Mathf.Max(0f, Mathf.Abs(p.x - local.center.x) - halfX) * sx;
-                    float dz = Mathf.Max(0f, Mathf.Abs(p.z - local.center.z) - halfZ) * sz;
-                    float dist = Mathf.Sqrt(dx * dx + dz * dz);
-                    if (dist >= reach) continue;
-                    float weight = dist <= FlatPad
-                        ? 1f
-                        : 1f - Mathf.SmoothStep(0f, 1f, (dist - FlatPad) / BlendMargin);
-                    block[iz, ix] = Mathf.Lerp(block[iz, ix], targetNorm, weight);
-                }
-            }
-            data.SetHeights(ix0, iz0, block);
-            terrain.Flush();
         }
 
         public static Bounds WorldBounds(GameObject go)

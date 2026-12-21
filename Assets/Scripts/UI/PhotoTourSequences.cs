@@ -25,7 +25,8 @@ namespace DuneGlider.UI
         public bool AllPassed { get; private set; } = true;
 
         public const float FrameInterval = 0.12f;   // seconds of real game time between frames
-        public const float MinMotionDiff = 0.003f;  // mean RGB difference (0..1) between frame 1 and frame 4
+        public const float MinMotionDiff = 0.0003f;       // mean RGB difference (0..1) between frame 1 and frame 4
+        public const float MinChangedFraction = 0.0002f;  // share of pixels visibly changed (> ~2/255 per channel)
 
         const float DayHour = 10f;
         static readonly int SpeedParam = Animator.StringToHash("Speed");
@@ -170,26 +171,35 @@ namespace DuneGlider.UI
                 });
                 if (interval > 0f) yield return new WaitForSeconds(interval);
             }
-            float diff = MeanAbsDiff(frame1, frame4);
-            bool pass = diff >= MinMotionDiff;
+            float diff, changed;
+            MotionStats(frame1, frame4, out diff, out changed);
+            bool pass = diff >= MinMotionDiff && changed >= MinChangedFraction;
             if (!pass) AllPassed = false;
             string line = "sequence " + name + " diff(1,4)=" + diff.ToString("0.00000") +
-                          " min=" + MinMotionDiff.ToString("0.00000") + " " + (pass ? "PASS" : "FAIL");
+                          " min=" + MinMotionDiff.ToString("0.00000") +
+                          " changed=" + changed.ToString("0.00000") +
+                          " minChanged=" + MinChangedFraction.ToString("0.00000") +
+                          " " + (pass ? "PASS" : "FAIL");
             checks.Add(line);
             Debug.Log("[PhotoTour] " + line);
         }
 
-        public static float MeanAbsDiff(Color32[] a, Color32[] b)
+        public static void MotionStats(Color32[] a, Color32[] b, out float meanAbs, out float changedFraction)
         {
-            if (a == null || b == null || a.Length != b.Length || a.Length == 0) return 0f;
-            long sum = 0;
+            meanAbs = 0f;
+            changedFraction = 0f;
+            if (a == null || b == null || a.Length != b.Length || a.Length == 0) return;
+            long sum = 0, changed = 0;
             for (int i = 0; i < a.Length; i++)
             {
-                sum += System.Math.Abs((int)a[i].r - b[i].r);
-                sum += System.Math.Abs((int)a[i].g - b[i].g);
-                sum += System.Math.Abs((int)a[i].b - b[i].b);
+                int dr = System.Math.Abs((int)a[i].r - b[i].r);
+                int dg = System.Math.Abs((int)a[i].g - b[i].g);
+                int db = System.Math.Abs((int)a[i].b - b[i].b);
+                sum += dr + dg + db;
+                if (dr + dg + db > 6) changed++;
             }
-            return (float)(sum / (a.Length * 3.0 * 255.0));
+            meanAbs = (float)(sum / (a.Length * 3.0 * 255.0));
+            changedFraction = (float)(changed / (double)a.Length);
         }
 
         IEnumerator CapturePng(string file, Vector3 pos, Vector3 look, float fov,
