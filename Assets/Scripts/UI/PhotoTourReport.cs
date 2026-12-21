@@ -120,7 +120,10 @@ namespace DuneGlider.UI
             };
             var roots = UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects();
             var generated = new List<string>();
-            string[] prefixes = { "CityWall_", "HouseSmall_", "HouseTall_", "MarketStall_" };
+            string[] prefixes = { "CityWall_", "HouseSmall_", "HouseTall_", "MarketStall_",
+                "OasisBank", "OasisWell", "OasisPalm_", "OasisReed_", "OasisGrass_",
+                "RockCluster_", "SafeRockEdge_", "ScatterGrass_", "ScatterRock_",
+                "HomeSandDrift", "CampProp_" };
             foreach (var root in roots)
                 foreach (var prefix in prefixes)
                     if (root.name.StartsWith(prefix)) { generated.Add(root.name); break; }
@@ -153,11 +156,11 @@ namespace DuneGlider.UI
                               " up=(" + F(up) + ")";
                 lines.Add(line);
                 Debug.Log("[PhotoTour] " + line);
-                if (abs > 0.2f)
+                if (abs > 0.2f || up.y < 0.99f)
                 {
                     warnings++;
                     string warn = "Grounding WARN " + name + " bottom is " + diff.ToString("0.00") +
-                                  " m from ground";
+                                  " m from ground, up=(" + F(up) + ")";
                     lines.Add(warn);
                     Debug.LogWarning("[PhotoTour] " + warn);
                 }

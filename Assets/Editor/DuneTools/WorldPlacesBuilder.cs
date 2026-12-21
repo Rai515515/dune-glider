@@ -16,6 +16,7 @@ namespace DuneTools
             var tentA = BuildCheckpoint(terrain, "CheckpointTent_A", 650f, 650f);
             var tentB = BuildCheckpoint(terrain, "CheckpointTent_B", 1000f, 1000f);
             BuildRebelCamp(terrain);
+            SurroundingsBuilder.Build(terrain);
             // T43: flatten all placed footprints together, then ground them; later pieces sample real ground.
             PlacementHelper.FlattenAndGround(terrain);
             CityBuilder.BuildNpcs(terrain);
@@ -280,6 +281,8 @@ namespace DuneTools
             MakeSafeZone(terrain, "CheckpointA", tentA.transform.position.x, tentA.transform.position.z, 20f, 20f);
             MakeSafeZone(terrain, "CheckpointB", tentB.transform.position.x, tentB.transform.position.z, 20f, 20f);
             MakeSafeZone(terrain, "RebelCamp", 1250f, 1250f, 60f, 60f);
+            // T46: safe rock cluster just outside the worm territory edge (~232 m from 850,850).
+            MakeSafeZone(terrain, "RockEdge", 686f, 686f, 26f, 26f);
         }
 
         static void MakeSafeZone(Terrain terrain, string name, float x, float z, float sizeX, float sizeZ)

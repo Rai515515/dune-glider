@@ -118,11 +118,7 @@ namespace DuneGlider.UI
                 yield return PhotoTourMaterials.Run(terrain, player, Shot, notes);
 
             // 05: home dome from the city side.
-            Vector3 home = new Vector3(420f, Ground(420f, 260f), 260f);
-            Vector3 toCity = new Vector3(300f - 420f, 0f, 300f - 260f).normalized;
-            Vector3 homeCam = home + toCity * 10f;
-            homeCam.y = Ground(homeCam.x, homeCam.z) + 3.0f;
-            yield return Shot("home_dome", homeCam, home + Vector3.up * 2.0f, 55f, DayHour);
+            yield return ShotGround("home_dome", 410.51f, 263.16f, 3f, 420f, 260f, 2f, 55f, DayHour);
 
             // 06: city from outside the gate (gate faces the desert toward home).
             Vector2 gateXZ = CityLayout.GatePoint;
@@ -149,25 +145,22 @@ namespace DuneGlider.UI
             yield return Shot("guild_room_master", new Vector3(guild.x - 3.4f, floorY + 1.9f, guild.y + 11.6f),
                 new Vector3(guild.x, floorY + 1.12f, guild.y + 8f), 52f, DayHour);
 
-            // 10: checkpoint tent A.
-            Vector3 tentA = new Vector3(650f, Ground(650f, 650f), 650f);
-            Vector3 tentCam = new Vector3(639f, Ground(639f, 639f) + 2.8f, 639f);
-            yield return Shot("checkpoint_tent_a", tentCam, tentA + Vector3.up * 1.7f, 55f, DayHour);
+            // 10-11: Tent A and rebel camp (T46: dressed with extra camp props).
+            yield return ShotGround("checkpoint_tent_a", 635f, 636f, 3.2f, 650f, 650f, 1.8f, 60f, DayHour);
+            yield return ShotGround("rebel_camp_leader", 1230f, 1232f, 4.2f, 1250f, 1252f, 1.4f, 60f, DayHour);
 
-            // 11: rebel camp + leader.
-            Vector3 campCam = new Vector3(1235f, Ground(1235f, 1235f) + 3.2f, 1235f);
-            Vector3 campLook = new Vector3(1250f, Ground(1250f, 1250f) + 1.4f, 1250f);
-            yield return Shot("rebel_camp_leader", campCam, campLook, 55f, DayHour);
+            // 12: oasis (T46: bank, pool, 3 palms, reeds, grass and well) + close pool/well view.
+            yield return ShotGround("oasis", 733f, 738f, 5.5f, 760f, 760f, 1.8f, 58f, DayHour);
+            yield return ShotGround("oasis_pool_well", 748f, 742f, 3.2f, 760f, 760f, 0.6f, 55f, DayHour);
 
-            // 12: oasis.
-            Vector3 oasisCam = new Vector3(742f, Ground(742f, 742f) + 3.5f, 742f);
-            Vector3 oasisLook = new Vector3(760f, Ground(760f, 760f) + 0.8f, 760f);
-            yield return Shot("oasis", oasisCam, oasisLook, 55f, DayHour);
+            // T46: home side view with the sand drift; rock clusters and the edge safe rock.
+            yield return ShotGround("home_yard_dressed", 422.5f, 274f, 5f, 420f, 260f, 1.8f, 55f, DayHour);
+            yield return ShotGround("rock_arch_cluster", 503f, 108f, 4.5f, 520f, 132f, 1.5f, 55f, DayHour);
+            yield return ShotGround("rock_cliff_cluster", 895f, 470f, 6f, 930f, 432f, 2f, 55f, DayHour);
+            yield return ShotGround("safe_rock_edge", 668f, 704f, 4f, 686f, 684f, 1.2f, 55f, DayHour);
 
             // 13: wide dune at noon.
-            Vector3 duneCam = new Vector3(690f, Ground(690f, 760f) + 38f, 760f);
-            Vector3 duneLook = new Vector3(900f, Ground(900f, 520f) + 8f, 520f);
-            yield return Shot("wide_dune_noon", duneCam, duneLook, 55f, NoonHour);
+            yield return ShotGround("wide_dune_noon", 690f, 760f, 38f, 900f, 520f, 8f, 55f, NoonHour);
 
             // T44: proof shots of the rebuilt city: gate street, main street, square/guild, three alleys.
             Vector3 gateStreetCam = CityPoint(0f, 79.5f, 3.1f);
@@ -206,6 +199,11 @@ namespace DuneGlider.UI
             }
             Application.Quit(0);
         }
+
+        IEnumerator ShotGround(string name, float cx, float cz, float camAbove, float lx, float lz,
+            float lookAbove, float fov, float hour) =>
+            Shot(name, new Vector3(cx, Ground(cx, cz) + camAbove, cz),
+                new Vector3(lx, Ground(lx, lz) + lookAbove, lz), fov, hour);
 
         IEnumerator Shot(string name, Vector3 pos, Vector3 look, float fov, float hour)
         {
@@ -247,8 +245,8 @@ namespace DuneGlider.UI
         void WriteReport(PhotoTourSequences seq)
         {
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine("Dune Glider photo tour (T44/T45: " + shots.Count +
-                          " fixed shots incl. city proof + 4 light times; " + seqFiles.Count + " animation frames)");
+            sb.AppendLine("Dune Glider photo tour (T44-T46: " + shots.Count +
+                          " fixed shots incl. city, light times, surroundings; " + seqFiles.Count + " animation frames)");
             sb.AppendLine("shots: " + shots.Count + " at " + Width + "x" + Height + " in " + outDir);
             sb.AppendLine("sequences: " + seqFiles.Count + " frames (" + string.Join(", ", seqFiles) + ")");
             sb.AppendLine();
@@ -280,17 +278,18 @@ namespace DuneGlider.UI
             var light = new List<string>(); PhotoTourReport.LightingReport(terrain, light);
             sb.AppendLine("\nLight and atmosphere (T45):");
             foreach (var l in light) sb.AppendLine(l);
+            var sur = new List<string>(); SurroundingsReport.Lines(sur);
+            sb.AppendLine("Surroundings (T46):");
+            foreach (var q in sur) sb.AppendLine(q);
             sb.AppendLine("Shots (camera position, look target, game hour, fov):");
             foreach (var s in shots) sb.AppendLine(s);
             File.WriteAllText(Path.Combine(outDir, "report.txt"), sb.ToString());
         }
-
         Vector3 CityPoint(float angleOffset, float radius, float above)
         {
             Vector2 p = CityLayout.Point(angleOffset, radius);
             return new Vector3(p.x, Ground(p.x, p.y) + above, p.y);
         }
-
         float Ground(float x, float z)
         {
             if (terrain == null) return 0f;
