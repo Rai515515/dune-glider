@@ -136,9 +136,10 @@ namespace DuneGlider.UI
             Vector3 aboveCam = cityGround + (Vector3.right + Vector3.forward).normalized * 55f + Vector3.up * 120f;
             yield return Shot("city_above_120m", aboveCam, cityGround, 50f, DayHour);
 
-            // 08: market stalls + sellers around the central square.
-            Vector3 marketCam = CityPoint(-50f, 15.5f, 3.0f);
-            Vector3 marketLook = CityPoint(25f, 14.5f, 1.0f);
+            // 08: market stalls + sellers around the central square (T44: camera inside the square,
+            // clear of the stalls, framing the stall + seller with the guild hall behind).
+            Vector3 marketCam = CityPoint(-45f, 8f, 2.6f);
+            Vector3 marketLook = CityPoint(25f, 15.5f, 1.3f);
             yield return Shot("market_stalls_sellers", marketCam, marketLook, 55f, DayHour);
 
             // 09: guild room + Guild Master (30 m under the hall).
@@ -247,7 +248,11 @@ namespace DuneGlider.UI
             sb.AppendLine("T43 material experiment (tex_A..tex_E):");
             foreach (var n in notes) sb.AppendLine(n);
             sb.AppendLine();
-            sb.AppendLine("Sequence motion check (mean RGB diff frame 1 vs frame 4):");
+            sb.AppendLine("Sequence motion check (crop to character screen rect; frame 1 vs frame 4; " +
+                          "cropMean>=" + PhotoTourSequences.MinCropMotionDiff.ToString("0.00000") +
+                          " cropChanged>=" + PhotoTourSequences.MinCropChangedFraction.ToString("0.00000") +
+                          "; T42 frozen full-frame reference=" +
+                          PhotoTourSequences.T42FrozenFullFrameDiff.ToString("0.00000") + "):");
             foreach (var c in seq.checks) sb.AppendLine(c);
             sb.AppendLine("Sequence motion check result: " + (seq.AllPassed ? "PASS" : "FAIL"));
             sb.AppendLine();

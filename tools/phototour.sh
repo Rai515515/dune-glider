@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # T40/T43/T44: run the fetched Linux build with -phototour: 24 fixed photos (incl. material
 # tex_A..E and T44 city proof) + 36 sequence frames (60 PNGs at 1600x900) + report.txt;
-# exits FAIL if a sequence is frozen (frame 1 vs frame 4: mean difference + changed pixels).
+# exits FAIL if a sequence is frozen (frame 1 vs frame 4 inside the character screen crop:
+# mean difference + changed pixels; a stopped-animator frozen baseline must be rejected).
 # The game log goes to the usual Linux player log: ~/.config/unity3d/<company>/<product>/Player.log
 # Usage: tools/phototour.sh
 set -u
@@ -19,10 +20,10 @@ mkdir -p "$DIR"
 rm -f "$OUTLOG" "$DIR"/*.png "$DIR"/report.txt
 echo "Starting photo tour: $EXE"
 if [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null 2>&1; then
-  timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$EXE" \
+  timeout 420 xvfb-run -a -s "-screen 0 1280x720x24" "$EXE" \
     -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -phototour > "$OUTLOG" 2>&1
 else
-  timeout 240 "$EXE" -screen-fullscreen 0 -screen-width 1280 -screen-height 720 \
+  timeout 420 "$EXE" -screen-fullscreen 0 -screen-width 1280 -screen-height 720 \
     -phototour > "$OUTLOG" 2>&1
 fi
 CODE=$?
