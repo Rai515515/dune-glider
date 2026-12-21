@@ -9,10 +9,10 @@ namespace DuneTools
 {
     public static class SurroundingsBuilder
     {
-        const Color Green = new Color(0.34f, 0.42f, 0.20f);
-        const Color Wood = new Color(0.55f, 0.42f, 0.28f);
-        const Color RockColour = new Color(0.68f, 0.55f, 0.42f);
-        const Color WaterColour = new Color(0.18f, 0.45f, 0.62f);
+        static readonly Color Green = new Color(0.34f, 0.42f, 0.20f);
+        static readonly Color Wood = new Color(0.55f, 0.42f, 0.28f);
+        static readonly Color RockColour = new Color(0.68f, 0.55f, 0.42f);
+        static readonly Color WaterColour = new Color(0.18f, 0.45f, 0.62f);
 
         public static void Build(Terrain terrain)
         {
