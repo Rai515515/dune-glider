@@ -145,8 +145,8 @@ namespace DuneGlider.UI
 
             // 09: guild room + Guild Master (30 m under the hall).
             float floorY = Ground(290f, 292f) - 30f;
-            yield return Shot("guild_room_master", new Vector3(290f, floorY + 2.6f, 283.5f),
-                new Vector3(290f, floorY + 1.2f, 300f), 60f, DayHour);
+            yield return Shot("guild_room_master", new Vector3(286.6f, floorY + 1.9f, 303.6f),
+                new Vector3(290f, floorY + 1.12f, 300f), 52f, DayHour);
 
             // 10: checkpoint tent A.
             Vector3 tentA = new Vector3(650f, Ground(650f, 650f), 650f);

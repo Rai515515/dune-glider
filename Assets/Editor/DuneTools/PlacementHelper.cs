@@ -45,12 +45,13 @@ namespace DuneTools
             go.transform.position = new Vector3(x, target - minOffsetY + GroundOffset, z);
 
             Bounds b = WorldBounds(go);
-            float ground = Ground(terrain, x, z);
+            float ground = Ground(terrain, b.center.x, b.center.z);
             float diff = b.min.y - ground;
             Vector3 up = go.transform.up;
             Debug.Log("[DuneTools] place " + go.name + " yaw=" + yaw.ToString("0.0") +
                       " origRot=" + F(originalRotation.eulerAngles) + " up=" + F(up) +
-                      " bottom=" + b.min.y.ToString("0.000") + " ground=" + ground.ToString("0.000"));
+                      " bottom=" + b.min.y.ToString("0.000") + " ground=" + ground.ToString("0.000") +
+                      " pivotOff=" + PivotOffset(b, go.transform).ToString("0.00") + "m");
             if (Mathf.Abs(diff) > WarnGap)
                 Debug.LogWarning("[DuneTools] place WARN " + go.name + " bottom-ground=" + diff.ToString("0.000") + "m");
 
@@ -75,13 +76,15 @@ namespace DuneTools
                 t.position = new Vector3(t.position.x, target - minOffsetY + GroundOffset, t.position.z);
 
                 Bounds b = WorldBounds(entry.go);
-                float ground = Ground(terrain, t.position.x, t.position.z);
+                // Sample at the footprint (bounds) centre: some prefabs have their pivot off-centre.
+                float ground = Ground(terrain, b.center.x, b.center.z);
                 float diff = b.min.y - ground;
                 float abs = Mathf.Abs(diff);
                 if (abs > maxAbs) maxAbs = abs;
                 Vector3 up = t.up;
                 Debug.Log("[DuneTools] ground " + entry.go.name + " bottom=" + b.min.y.ToString("0.000") +
                           " ground=" + ground.ToString("0.000") + " diff=" + diff.ToString("0.000") +
+                          " pivotOff=" + PivotOffset(b, t).ToString("0.00") + "m" +
                           " up=" + F(up) + " origUp=" + F(entry.originalRotation * Vector3.up));
                 if (abs > WarnGap)
                 {
@@ -215,6 +218,12 @@ namespace DuneTools
             var mf = r.GetComponent<MeshFilter>();
             if (mf != null && mf.sharedMesh != null) return mf.sharedMesh.bounds;
             return new Bounds(Vector3.zero, Vector3.one * 0.01f);
+        }
+
+        static float PivotOffset(Bounds b, Transform t)
+        {
+            float dx = b.center.x - t.position.x, dz = b.center.z - t.position.z;
+            return Mathf.Sqrt(dx * dx + dz * dz);
         }
 
         static string F(Vector3 v)

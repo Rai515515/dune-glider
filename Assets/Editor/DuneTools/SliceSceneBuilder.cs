@@ -69,11 +69,11 @@ namespace DuneTools
             var ripple = MakeRippleNormal(128, 5f);
             TestSceneBuilder.SaveAsset(ripple, Folder + "/SandRippleNormal.asset");
             var sandMat = new Material(TestSceneBuilder.FindShaderOrFail("Universal Render Pipeline/Lit"));
-            sandMat.SetColor("_BaseColor", new Color(0.55f, 0.44f, 0.28f, 1f));
+            sandMat.SetColor("_BaseColor", new Color(0.72f, 0.58f, 0.39f, 1f));
             sandMat.SetFloat("_Smoothness", 0.05f);
             sandMat.EnableKeyword("_NORMALMAP");
             sandMat.SetTexture("_BumpMap", ripple);
-            sandMat.SetFloat("_BumpScale", 1.4f);
+            sandMat.SetFloat("_BumpScale", 0.35f);
             TestSceneBuilder.SaveAsset(sandMat, Folder + "/SandPatch.mat");
 
             var verts = new System.Collections.Generic.List<Vector3>();

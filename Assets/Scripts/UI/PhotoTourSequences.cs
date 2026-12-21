@@ -123,8 +123,9 @@ namespace DuneGlider.UI
             if (anim != null) anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             float floorY = ground != null ? ground(290f, 292f) - 30f : master.position.y;
             Vector3 mpos = master.position;
-            Vector3 camPos = new Vector3(mpos.x + 1.3f, floorY + 1.65f, mpos.z - 3.2f);
-            Vector3 look = new Vector3(mpos.x, floorY + 1.25f, mpos.z);
+            // T43 item 7: look at the Guild Master's front, close enough to read the talking gesture.
+            Vector3 camPos = new Vector3(mpos.x - 2.6f, floorY + 1.65f, mpos.z + 3.0f);
+            Vector3 look = new Vector3(mpos.x, floorY + 1.15f, mpos.z);
             SetHour();
             yield return null;
             DialogueBox.Show("Guild Master",

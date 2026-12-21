@@ -315,8 +315,8 @@ namespace DuneTools
                 new Vector3(thick, height, wallSpan));
 
             // T43 item 7: four warm point lights (was 3 dim ones) so the room and Guild Master read clearly.
-            Vector3[] lampSpots = { new Vector3(-9f, height - 1.2f, -7f), new Vector3(9f, height - 1.2f, -7f),
-                                    new Vector3(-9f, height - 1.2f, 8f), new Vector3(9f, height - 1.2f, 8f) };
+            Vector3[] lampSpots = { new Vector3(-5f, height - 1.2f, 8.5f), new Vector3(5f, height - 1.2f, 8.5f),
+                                    new Vector3(-6f, height - 1.2f, -3f), new Vector3(6f, height - 1.2f, -3f) };
             for (int i = 0; i < lampSpots.Length; i++)
             {
                 var lampGo = new GameObject("GuildLamp_" + (i + 1));

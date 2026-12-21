@@ -52,13 +52,17 @@ namespace DuneGlider.UI
                 if (t == null) { lines.Add("Grounding MISSING " + name); continue; }
                 found++;
                 Bounds b = MeasureBounds(t);
-                float ground = terrain.SampleHeight(t.position) + terrain.transform.position.y;
+                // Sample under the footprint (bounds) centre, not the prefab pivot (some are off-centre).
+                float ground = terrain.SampleHeight(new Vector3(b.center.x, 0f, b.center.z)) + terrain.transform.position.y;
                 float diff = b.min.y - ground;
                 float abs = Mathf.Abs(diff);
                 if (abs > maxAbs) maxAbs = abs;
                 Vector3 up = t.up;
+                float pivotOff = Mathf.Sqrt((b.center.x - t.position.x) * (b.center.x - t.position.x) +
+                                            (b.center.z - t.position.z) * (b.center.z - t.position.z));
                 string line = "Grounding " + name + " bottom=" + b.min.y.ToString("0.000") +
                               " ground=" + ground.ToString("0.000") + " diff=" + diff.ToString("0.000") +
+                              " pivotOff=" + pivotOff.ToString("0.00") + "m" +
                               " up=(" + F(up) + ")";
                 lines.Add(line);
                 Debug.Log("[PhotoTour] " + line);

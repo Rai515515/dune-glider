@@ -13,7 +13,9 @@ fi
 chmod +x "$EXE"
 mkdir -p "$ROOT/Logs"
 OUTLOG="$ROOT/Logs/phototour-stdout.log"
-rm -f "$OUTLOG"
+DIR="$ROOT/Builds/phototour"
+mkdir -p "$DIR"
+rm -f "$OUTLOG" "$DIR"/*.png "$DIR"/report.txt
 echo "Starting photo tour: $EXE"
 if [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null 2>&1; then
   timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$EXE" \
@@ -23,7 +25,6 @@ else
     -phototour > "$OUTLOG" 2>&1
 fi
 CODE=$?
-DIR="$ROOT/Builds/phototour"
 PLAYER_LOG="$(find "$HOME/.config/unity3d" -maxdepth 3 -type f -name 'Player.log' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2-)"
 if [ -n "$PLAYER_LOG" ]; then echo "Player log: $PLAYER_LOG"; fi
 COUNT=$(find "$DIR" -maxdepth 1 -type f -name '*.png' 2>/dev/null | wc -l)

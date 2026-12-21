@@ -52,6 +52,9 @@ namespace DuneGlider.UI
             var targets = new List<Target>();
             Collect(targets, sora);
             Collect(targets, wall.transform);
+            Animator soraAnim = sora.GetComponentInChildren<Animator>(true);
+            float animSpeed = soraAnim != null ? soraAnim.speed : 1f;
+            if (soraAnim != null) soraAnim.speed = 0f;   // same pose for A..E, only materials change
 
             bool anyOcclusion = false;
             foreach (var t in targets)
@@ -68,12 +71,18 @@ namespace DuneGlider.UI
             {
                 string letter = Letters[v];
                 var clones = new List<Material>();
-                ApplyVariant(targets, letter, clones);
+                int attached = ApplyVariant(targets, letter, clones);
+                if (letter == "A")
+                {
+                    notes.Add("tex_A old occlusion maps re-attached on " + attached + " of " + clones.Count + " materials");
+                    Debug.Log("[PhotoTour] tex_A old occlusion maps re-attached on " + attached + " of " + clones.Count);
+                }
                 yield return shot("tex_" + letter, camPos, look, 42f, 10f);
                 Restore(targets, clones);
                 yield return null;
             }
 
+            if (soraAnim != null) soraAnim.speed = animSpeed;
             player.transform.position = oldPos;
             player.transform.rotation = oldRot;
             player.gameObject.SetActive(wasActive);
@@ -90,8 +99,9 @@ namespace DuneGlider.UI
             }
         }
 
-        static void ApplyVariant(List<Target> targets, string letter, List<Material> clones)
+        static int ApplyVariant(List<Target> targets, string letter, List<Material> clones)
         {
+            int attached = 0;
             foreach (var t in targets)
             {
                 var mats = new Material[t.originals.Length];
@@ -101,27 +111,28 @@ namespace DuneGlider.UI
                     if (src == null) continue;
                     Material m = new Material(src);
                     clones.Add(m);
-                    Modify(m, letter);
+                    if (Modify(m, src.name, letter)) attached++;
                     mats[i] = m;
                 }
                 t.renderer.sharedMaterials = mats;
             }
+            return attached;
         }
 
-        static void Modify(Material m, string letter)
+        // Returns true if the old occlusion map was re-attached (diagnosis variant A).
+        static bool Modify(Material m, string sourceName, string letter)
         {
             // T43 item 1: A rebuilds the old material: re-attach the old occlusion map if present.
             if (letter == "A")
             {
-                string prefix = m.name.StartsWith("M_") ? m.name.Substring(2) : m.name;
+                string prefix = sourceName.Replace(" (Instance)", "");
+                if (prefix.StartsWith("M_")) prefix = prefix.Substring(2);
                 Texture2D occ = Resources.Load<Texture2D>("ArtV3Diag/" + prefix + "_Occlusion");
-                if (occ != null)
-                {
-                    m.SetTexture("_OcclusionMap", occ);
-                    m.SetFloat("_OcclusionStrength", 1f);
-                    m.EnableKeyword("_OCCLUSIONMAP");
-                }
-                return;
+                if (occ == null) return false;
+                m.SetTexture("_OcclusionMap", occ);
+                m.SetFloat("_OcclusionStrength", 1f);
+                m.EnableKeyword("_OCCLUSIONMAP");
+                return true;
             }
             if (letter == "B" || letter == "E")
             {
@@ -142,6 +153,7 @@ namespace DuneGlider.UI
                 m.SetTexture("_BumpMap", null);
                 m.DisableKeyword("_NORMALMAP");
             }
+            return false;
         }
 
         static void Restore(List<Target> targets, List<Material> clones)
