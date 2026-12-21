@@ -10,8 +10,14 @@ namespace DuneTools
     {
         public const string Folder = "Assets/Generated/Slice";
         public const string DataPath = Folder + "/DesertTerrain.asset";
-        const string TexturePath = Folder + "/SandPlaceholder.png";
-        const string LayerPath = Folder + "/SandPlaceholder.terrainlayer";
+        // T45: two sand layers (fine ripple detail + large macro colour patches) to hide tiling.
+        const string DetailTexturePath = Folder + "/SandDetail.png";
+        const string MacroTexturePath = Folder + "/SandMacro.png";
+        const string DetailLayerPath = Folder + "/SandDetail.terrainlayer";
+        const string MacroLayerPath = Folder + "/SandMacro.terrainlayer";
+        public static readonly Vector2 DetailTile = new Vector2(9f, 9f);
+        public static readonly Vector2 MacroTile = new Vector2(61f, 61f);
+        public const int AlphamapResolution = 512;
         const float Size = 1536f;
         const float Height = 140f;
         const int Resolution = 1025;   // T43 item 8: 1.5 m cells (was 513 / 3 m) so dune ridges are not staircases
@@ -28,7 +34,11 @@ namespace DuneTools
             TestSceneBuilder.EnsureFolder(Folder);
             var heights = BuildHeights();
 
-            foreach (var path in new[] { DataPath, LayerPath })
+            foreach (var path in new[]
+            {
+                DataPath, Folder + "/SandPlaceholder.png", Folder + "/SandPlaceholder.terrainlayer",
+                DetailTexturePath, MacroTexturePath, DetailLayerPath, MacroLayerPath
+            })
                 if (AssetDatabase.LoadAssetAtPath<Object>(path) != null) AssetDatabase.DeleteAsset(path);
 
             var data = new TerrainData();
@@ -37,13 +47,17 @@ namespace DuneTools
             data.SetHeights(0, 0, heights);
             AssetDatabase.CreateAsset(data, DataPath);
 
-            var layer = new TerrainLayer { diffuseTexture = SandTexture(), tileSize = new Vector2(8f, 8f) };
-            AssetDatabase.CreateAsset(layer, LayerPath);
-            data.terrainLayers = new[] { layer };
+            var detail = new TerrainLayer { diffuseTexture = SandDetailTexture(), tileSize = DetailTile };
+            AssetDatabase.CreateAsset(detail, DetailLayerPath);
+            var macro = new TerrainLayer { diffuseTexture = SandMacroTexture(), tileSize = MacroTile };
+            AssetDatabase.CreateAsset(macro, MacroLayerPath);
+            data.terrainLayers = new[] { detail, macro };
+            data.alphamapResolution = AlphamapResolution;
+            data.SetAlphamaps(0, 0, BuildAlphamaps(AlphamapResolution));
 
             EditorUtility.SetDirty(data);
             AssetDatabase.SaveAssets();
-            Debug.Log("[DuneTools] DESERT TERRAIN OK");
+            Debug.Log("[DuneTools] DESERT TERRAIN OK layers=2 detailTile=" + DetailTile + " macroTile=" + MacroTile);
         }
 
         // heights[z, x], each 0..1 of the terrain height.
@@ -149,24 +163,79 @@ namespace DuneTools
                 }
         }
 
-        static Texture2D SandTexture()
+        // T45 layer 0: fine sand with irregular (warped) wind ripples + grain, seamless tile at 9 m.
+        static Texture2D SandDetailTexture()
         {
-            const int size = 256;
+            const int size = 512;
+            const float TAU = Mathf.PI * 2f;
             var texture = new Texture2D(size, size, TextureFormat.RGB24, false);
+            var pixels = new Color[size * size];
             var random = new System.Random(Seed);
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                 {
-                    float grain = (float)random.NextDouble() * 0.08f - 0.04f;
-                    float ripple = Mathf.Sin((x + 6f * Mathf.Sin(y * Mathf.PI * 2f / size * 2f))
-                                             * Mathf.PI * 2f / size * 12f) * 0.025f;
-                    float v = grain + ripple;
-                    texture.SetPixel(x, y, new Color(0.84f + v, 0.68f + v, 0.46f + v));
+                    float u = x / (float)size, v = y / (float)size;
+                    float grain = (float)random.NextDouble() * 0.075f - 0.0375f;
+                    float warp = 0.85f * Mathf.Sin(TAU * (2f * v + 0.25f * Mathf.Sin(TAU * u)));
+                    float ripple = Mathf.Sin(TAU * 5f * u + warp) * 0.55f
+                                 + Mathf.Sin(TAU * (7f * v + 2f * u)) * 0.25f
+                                 + Mathf.Sin(TAU * (3f * u - 4f * v)) * 0.20f;
+                    ripple *= 0.020f;
+                    float soft = Mathf.Sin(TAU * (u + 0.5f * v)) * 0.006f;
+                    float t = grain + ripple + soft;
+                    pixels[y * size + x] = new Color(0.845f + t, 0.690f + t * 0.90f, 0.475f + t * 0.78f);
                 }
-            File.WriteAllBytes(TexturePath, texture.EncodeToPNG());
+            return SaveTexture(DetailTexturePath, texture, pixels);
+        }
+
+        // T45 layer 1: large soft colour mottling, tile 61 m, keeps the mean sand colour.
+        static Texture2D SandMacroTexture()
+        {
+            const int size = 256;
+            const float TAU = Mathf.PI * 2f;
+            var texture = new Texture2D(size, size, TextureFormat.RGB24, false);
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size, v = y / (float)size;
+                    float a = Mathf.Sin(TAU * u + 0.8f * Mathf.Sin(TAU * (v + 0.2f)));
+                    float b = Mathf.Cos(TAU * v + 0.6f * Mathf.Sin(TAU * (u + 0.4f)));
+                    float c = Mathf.Sin(TAU * (u + v));
+                    float d = Mathf.Sin(TAU * (3f * u - 2f * v)) * 0.22f;
+                    float n = a * 0.40f + b * 0.32f + c * 0.28f + d;
+                    pixels[y * size + x] = new Color(0.845f + n * 0.040f, 0.690f + n * 0.036f, 0.475f + n * 0.032f);
+                }
+            return SaveTexture(MacroTexturePath, texture, pixels);
+        }
+
+        static Texture2D SaveTexture(string path, Texture2D texture, Color[] pixels)
+        {
+            texture.SetPixels(pixels);
+            texture.Apply();
+            File.WriteAllBytes(path, texture.EncodeToPNG());
             Object.DestroyImmediate(texture);
-            AssetDatabase.ImportAsset(TexturePath);
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            tex.wrapMode = TextureWrapMode.Repeat;
+            return tex;
+        }
+
+        // Blend weights: detail layer 0 carries 60-82%, macro layer 1 the rest in soft patches.
+        static float[,,] BuildAlphamaps(int res)
+        {
+            var map = new float[res, res, 2];
+            for (int z = 0; z < res; z++)
+                for (int x = 0; x < res; x++)
+                {
+                    float u = x / (float)(res - 1), v = z / (float)(res - 1);
+                    float n = Mathf.PerlinNoise(u * 3.2f + 11.3f, v * 3.2f + 7.1f) * 0.65f
+                            + Mathf.PerlinNoise(u * 7.0f + 3.4f, v * 7.0f + 1.8f) * 0.35f;
+                    float detailWeight = Mathf.Lerp(0.60f, 0.82f, n);
+                    map[z, x, 0] = detailWeight;
+                    map[z, x, 1] = 1f - detailWeight;
+                }
+            return map;
         }
     }
 }

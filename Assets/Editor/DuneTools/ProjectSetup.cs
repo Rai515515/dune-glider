@@ -37,14 +37,17 @@ namespace DuneTools
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
 
-            // Shorter shadows on phones keep the frame rate up.
+            // Shorter shadows on phones keep the frame rate up; PC gets a sharper, longer shadow map (T45).
             for (int i = 0; i < QualitySettings.names.Length; i++)
             {
                 var asset = QualitySettings.GetRenderPipelineAssetAt(i) as UniversalRenderPipelineAsset;
                 if (asset == null) continue;
-                asset.shadowDistance = QualitySettings.names[i].Contains("Mobile") ? 30f : 60f;
+                bool mobile = QualitySettings.names[i].Contains("Mobile");
+                asset.shadowDistance = mobile ? 30f : 65f;
+                if (!mobile) asset.mainLightShadowmapResolution = 4096;
                 EditorUtility.SetDirty(asset);
-                Debug.Log("[DuneTools] quality " + QualitySettings.names[i] + " shadowDistance=" + asset.shadowDistance);
+                Debug.Log("[DuneTools] quality " + QualitySettings.names[i] + " shadowDistance=" + asset.shadowDistance +
+                          " shadowmap=" + asset.mainLightShadowmapResolution);
             }
 
             AssetDatabase.SaveAssets();

@@ -182,6 +182,13 @@ namespace DuneGlider.UI
             yield return Shot("city_alley_south", CityPoint(-90f, 73f, 2.5f),
                 CityPoint(-90f, 25f, 1.8f), 55f, DayHour);
 
+            // T45: same gate view at 07:00, 12:00, 18:30 and 21:00 to judge light and atmosphere.
+            Vector3 lightLook = gate + Vector3.up * 3.0f;
+            yield return Shot("light_0700_gate", gateCam, lightLook, 55f, 7f);
+            yield return Shot("light_1200_gate", gateCam, lightLook, 55f, 12f);
+            yield return Shot("light_1830_gate", gateCam, lightLook, 55f, 18.5f);
+            yield return Shot("light_2100_gate", gateCam, lightLook, 55f, 21f);
+
             // T42: 6-frame motion sequences (Sora idle/walk/run/jump/slide + Guild Master talking).
             var seq = new PhotoTourSequences { cam = cam, ground = Ground, dayNight = dayNight, outDir = outDir, player = player };
             if (player != null) seq.pose = player.GetComponent<BoardPose>();
@@ -241,7 +248,8 @@ namespace DuneGlider.UI
         void WriteReport(PhotoTourSequences seq)
         {
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine("Dune Glider photo tour (T40/T42/T44: 24 fixed shots incl. city proof + 36 animation frames)");
+            sb.AppendLine("Dune Glider photo tour (T44/T45: " + shots.Count +
+                          " fixed shots incl. city proof + 4 light times; " + seqFiles.Count + " animation frames)");
             sb.AppendLine("shots: " + shots.Count + " at " + Width + "x" + Height + " in " + outDir);
             sb.AppendLine("sequences: " + seqFiles.Count + " frames (" + string.Join(", ", seqFiles) + ")");
             sb.AppendLine();
@@ -271,6 +279,11 @@ namespace DuneGlider.UI
             PhotoTourReport.CityLayoutReport(terrain, city);
             sb.AppendLine("City layout (T44):");
             foreach (var c in city) sb.AppendLine(c);
+            sb.AppendLine();
+            var light = new List<string>();
+            PhotoTourReport.LightingReport(terrain, light);
+            sb.AppendLine("Light and atmosphere (T45):");
+            foreach (var l in light) sb.AppendLine(l);
             sb.AppendLine();
             sb.AppendLine("Shots (camera position, look target, game hour, fov):");
             foreach (var s in shots) sb.AppendLine(s);

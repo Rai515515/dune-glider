@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using DuneGlider.Player;
 using DuneGlider.World;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace DuneGlider.UI
@@ -28,6 +30,72 @@ namespace DuneGlider.UI
                 "CityGuard_1", "CityGuard_2", "Villager_1", "Villager_2", "Villager_3",
                 "Villager_4", "Villager_5", "Villager_6", "RebelLeader", "GuildMaster" };
             foreach (var n in npcNames) AddHeight(heights, n, FindInScene(n));
+        }
+
+        static string Col(Color c) =>
+            c.r.ToString("0.00") + ", " + c.g.ToString("0.00") + ", " + c.b.ToString("0.00");
+
+        // T45: reports the live light, fog, sky, post-process volume and terrain layer setup.
+        public static void LightingReport(Terrain terrain, List<string> lines)
+        {
+            var sun = RenderSettings.sun;
+            if (sun != null)
+                lines.Add("sun color=(" + Col(sun.color) + ") intensity=" + sun.intensity.ToString("0.00") +
+                          " shadows=" + sun.shadows + " strength=" + sun.shadowStrength.ToString("0.00") +
+                          " pitch=" + sun.transform.eulerAngles.x.ToString("0.0"));
+            else lines.Add("sun MISSING");
+            lines.Add("fog=" + RenderSettings.fog + " mode=" + RenderSettings.fogMode +
+                      " density=" + RenderSettings.fogDensity.ToString("0.0000") +
+                      " color=(" + Col(RenderSettings.fogColor) + ")");
+            var sky = RenderSettings.skybox;
+            if (sky != null)
+                lines.Add("sky shader=" + sky.shader.name +
+                          " tint=(" + Col(sky.GetColor("_SkyTint")) + ")" +
+                          " exposure=" + sky.GetFloat("_Exposure").ToString("0.00") +
+                          " atmosphere=" + sky.GetFloat("_AtmosphereThickness").ToString("0.00"));
+            else lines.Add("sky MISSING");
+            var vol = UnityEngine.Object.FindAnyObjectByType<Volume>();
+            if (vol != null && vol.sharedProfile != null)
+            {
+                var profile = vol.sharedProfile;
+                string names = "", detail = "";
+                foreach (var c in profile.components)
+                {
+                    if (c == null) continue;
+                    names += (names.Length > 0 ? ", " : "") + c.GetType().Name;
+                }
+                if (profile.TryGet<Tonemapping>(out var tone)) detail += " tonemap=" + tone.mode.value;
+                if (profile.TryGet<Bloom>(out var bloom))
+                    detail += " bloom=" + bloom.intensity.value.ToString("0.00") +
+                              " threshold=" + bloom.threshold.value.ToString("0.00");
+                if (profile.TryGet<ColorAdjustments>(out var grade))
+                    detail += " warmFilter=(" + Col(grade.colorFilter.value) + ")" +
+                              " contrast=" + grade.contrast.value.ToString("0.0");
+                if (profile.TryGet<WhiteBalance>(out var wb))
+                    detail += " temperature=" + wb.temperature.value.ToString("0.0");
+                lines.Add("volume global=" + vol.isGlobal + " profile=" + profile.name +
+                          " components=[" + names + "]" + detail);
+            }
+            else lines.Add("volume MISSING");
+            var rp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (rp != null)
+                lines.Add("URP asset=" + rp.name + " shadowDistance=" + rp.shadowDistance.ToString("0") +
+                          " cascades=" + rp.shadowCascadeCount + " shadowmap=" + rp.mainLightShadowmapResolution +
+                          " msaa=" + rp.msaaSampleCount);
+            else lines.Add("URP asset MISSING");
+            if (terrain != null && terrain.terrainData != null)
+            {
+                var layers = terrain.terrainData.terrainLayers;
+                string ls = "";
+                for (int i = 0; i < layers.Length; i++)
+                {
+                    var l = layers[i];
+                    ls += (i > 0 ? ", " : "") + (l != null && l.diffuseTexture != null ? l.diffuseTexture.name : "none") +
+                          " tile=" + (l != null ? l.tileSize.x.ToString("0") + "m" : "?");
+                }
+                lines.Add("terrain layers=" + layers.Length + " [" + ls + "] alphamapRes=" +
+                          terrain.terrainData.alphamapResolution);
+            }
         }
 
         // T43 item 2/3: logs every placed piece's bottom-vs-ground gap and up direction; warns if > 0.2 m.

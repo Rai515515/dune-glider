@@ -23,6 +23,7 @@ namespace DuneTools
 
             var sun = SceneCommon.SunAndSky(Folder, 0.0022f);
             new GameObject("World").AddComponent<DayNightCycle>().sun = sun;
+            SceneCommon.CreatePostProcess(Folder);
 
             var data = AssetDatabase.LoadAssetAtPath<TerrainData>(DesertTerrainBuilder.DataPath);
             if (data == null) throw new System.Exception("[DuneTools] FAIL: terrain data not found");

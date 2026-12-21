@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# T40/T43/T44: run the fetched Linux build with -phototour: 24 fixed photos (incl. material
-# tex_A..E and T44 city proof) + 36 sequence frames (60 PNGs at 1600x900) + report.txt;
+# T40/T43/T44/T45: run the fetched Linux build with -phototour: 28 fixed photos (incl. material
+# tex_A..E, T44 city proof and T45 light times) + 36 sequence frames (64 PNGs at 1600x900) + report.txt;
 # exits FAIL if a sequence is frozen (frame 1 vs frame 4 inside the character screen crop:
 # mean difference + changed pixels; a stopped-animator frozen baseline must be rejected).
 # The game log goes to the usual Linux player log: ~/.config/unity3d/<company>/<product>/Player.log

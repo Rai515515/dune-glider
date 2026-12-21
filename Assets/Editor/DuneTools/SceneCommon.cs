@@ -8,6 +8,7 @@ using DuneGlider.UI;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace DuneTools
 {
@@ -21,13 +22,19 @@ namespace DuneTools
             sun.color = new Color(1f, 0.9f, 0.76f);
             sun.intensity = 1.6f;
             sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.9f;
+            sun.shadowBias = 0.05f;
+            sun.shadowNormalBias = 0.4f;
             sunGo.transform.rotation = Quaternion.Euler(32f, -40f, 0f);
             RenderSettings.sun = sun;
 
             var sky = new Material(TestSceneBuilder.FindShaderOrFail("Skybox/Procedural"));
-            sky.SetFloat("_AtmosphereThickness", 1.25f);
-            sky.SetColor("_SkyTint", new Color(0.62f, 0.58f, 0.55f));
-            sky.SetColor("_GroundColor", new Color(0.55f, 0.45f, 0.35f));
+            sky.SetFloat("_AtmosphereThickness", 1.22f);
+            sky.SetFloat("_Exposure", 1.18f);
+            sky.SetFloat("_SunSize", 0.035f);
+            sky.SetFloat("_SunSizeConvergence", 6f);
+            sky.SetColor("_SkyTint", new Color(0.48f, 0.64f, 0.90f));
+            sky.SetColor("_GroundColor", new Color(0.72f, 0.58f, 0.42f));
             TestSceneBuilder.SaveAsset(sky, folder + "/Sky.mat");
             RenderSettings.skybox = sky;
 
@@ -40,6 +47,52 @@ namespace DuneTools
             RenderSettings.fogDensity = fogDensity;
             RenderSettings.fogColor = new Color(0.86f, 0.74f, 0.58f);
             return sun;
+        }
+
+        // T45: code-created global Volume profile: ACES tonemap, light warm bloom and a gentle warm grade.
+        public static void CreatePostProcess(string folder)
+        {
+            string path = folder + "/SliceLook.asset";
+            var old = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (old != null) AssetDatabase.DeleteAsset(path);
+
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, path);
+
+            var tone = profile.Add<Tonemapping>(true);
+            tone.mode.Override(TonemappingMode.ACES);
+            AssetDatabase.AddObjectToAsset(tone, profile);
+
+            var bloom = profile.Add<Bloom>(true);
+            bloom.intensity.Override(0.22f);
+            bloom.threshold.Override(1.05f);
+            bloom.scatter.Override(0.62f);
+            bloom.highQualityFiltering.Override(false);
+            bloom.tint.Override(new Color(1f, 0.93f, 0.84f));
+            AssetDatabase.AddObjectToAsset(bloom, profile);
+
+            var grade = profile.Add<ColorAdjustments>(true);
+            grade.postExposure.Override(0.05f);
+            grade.contrast.Override(6f);
+            grade.saturation.Override(5f);
+            grade.colorFilter.Override(new Color(1f, 0.96f, 0.90f));
+            AssetDatabase.AddObjectToAsset(grade, profile);
+
+            var wb = profile.Add<WhiteBalance>(true);
+            wb.temperature.Override(5f);
+            wb.tint.Override(2f);
+            AssetDatabase.AddObjectToAsset(wb, profile);
+
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+
+            var go = new GameObject("PostFX");
+            var vol = go.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.priority = 1f;
+            vol.weight = 1f;
+            vol.sharedProfile = profile;
+            Debug.Log("[DuneTools] post FX profile created: " + path + " components=" + profile.components.Count);
         }
 
         public static Material Lit(string folder, string name, Color color)
@@ -137,6 +190,11 @@ namespace DuneTools
             var cam = camGo.AddComponent<Camera>();
             cam.nearClipPlane = 0.2f;
             cam.farClipPlane = 2000f;
+            cam.allowHDR = true;
+            cam.allowMSAA = true;
+            var camData = cam.GetUniversalAdditionalCameraData();
+            camData.renderPostProcessing = true;
+            camData.dithering = true;
             camGo.AddComponent<AudioListener>();
             var follow = camGo.AddComponent<ThirdPersonCamera>();
             follow.target = player.transform;
