@@ -37,6 +37,7 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T40 | Photo tour: fixed runtime camera shots + heights log | DONE | claude 2026-12-20: PhotoTour.cs (-phototour only) + tools/phototour.sh; 13 PNGs 1600x900 + report.txt; photos in Builds/phototour (before copy Builds/phototour_before); cloud PASS 50586340913 + 50587240513 |
 | T41 | Art pipeline fix: materials + Humanoid rigs | DONE | claude 2026-12-20: 64 materials created, 59/59 art spawns got M_ materials, 7/7 character FBX Humanoid with avatar, 0 placeholders, 9/9 character instances humanoid=True; cloud PASS 50587240513 |
 | T42 | Real body animation from Quaternius UAL (Sora + NPCs) | DONE | opencode 2026-12-20: UAL1/UAL2 Unity FBX Humanoid (46+43 clips, avatars True); code-built Sora/NpcIdle/NpcGuard controllers in RebuildAll; SimpleWalkBob removed; BoardPose root-only; CharacterAnimMath + 6 tests; photo tour 49 PNGs (13 shots + seq_idle/walk/run/jump/slide/guild_talk 1..6); cloud PASS 50601797212 + 50602905120 |
+| T43 | Fix T42 review findings: blotches, floating, sequences, board, hearth, dunes | DOING | opencode 2026-12-21: start (T43 task add) |
 
 ---
 
@@ -202,3 +203,16 @@ Rahul runs `gh workflow run android.yml` and the web workflow. AI only fixes bui
 - Pure speed -> animation parameter math in a static class with EditMode tests.
 - Extend PhotoTour with 6-frame sequences for Sora idle/walk/run/jump/slide and Guild Master talking (`seq_<name>_N.png` in `Builds/phototour`).
 - Cloud PASS, fetch Linux build, run photo tour, list PNG paths. Update docs and push via cloud.
+
+## T43 — Fix T42 review findings (10 items)
+From Claude's review of the T42 photo tour. Root causes, not redesign (city layout is T44). Each fix: cloud PASS, fetch-linux, photo tour, list PNGs.
+1. Black blotches on art_v3 materials: diagnose by experiment (`tex_A..tex_E` photo-tour shots of Sora front + a city wall: A current, B no metallic, C no occlusion, D no normal, E albedo only); copy reference renders from `~/Downloads/dune_art_v3_characters.zip` and `dune_art_v3_world.zip` into `Builds/phototour/ref/`; fix the root cause in `Assets/Editor/ArtV3Import.cs` for ALL art_v3 materials.
+2. Floating/sunk objects (stalls, jars, boxes, checkpoint tent): place each object with its lowest renderer-bounds point on the ground, flatten/smooth terrain under each footprint, log bottom-vs-ground and warn if > 0.2 m.
+3. Flat palms/rocks (dark flat triangles): keep the model's original rotation and only add yaw; log each placed piece's up direction.
+4. Frozen animation sequences: real game time (~0.12 s) between frames with animators updating; `Animator.cullingMode = AlwaysAnimate`; automatic mean pixel difference check frame 1 vs frame 4 for each sequence (FAIL if below threshold).
+5. Board while sliding: attach board under Sora's feet (follows feet/hips height, tilts with slope and lean); pick the best balanced crouch/stance clip from UAL1/UAL2 and list 3 candidates with reasons in the report.
+6. Jump frames look like sitting: check jump clip choice/transitions, fix if wrong.
+7. Guild room: disable fog while the player is in the room, 3–4 warm point lights and simple props (crates, banners, campfire pieces); clearly readable.
+8. Dune ridges look like staircases: higher heightmap resolution (1025) + smoothing pass in `DesertTerrainBuilder`, same dune shapes/places/coordinates.
+9. Mouse look while moving: check `PlayerInputReader`, `TouchControls`, `ThirdPersonCamera`; fix if in the game, else report (possible touchpad disable-while-typing setting).
+10. Update `tools/phototour.sh` text (no longer "13 fixed photos").
