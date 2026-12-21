@@ -26,6 +26,7 @@ namespace DuneGlider.UI
         readonly List<string> shots = new List<string>();
         readonly List<string> heights = new List<string>();
         readonly List<string> seqFiles = new List<string>();
+        readonly List<string> notes = new List<string>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
@@ -111,6 +112,10 @@ namespace DuneGlider.UI
                 p.gameObject.SetActive(false);
             }
 
+            // T43 item 1: material diagnosis shots tex_A..tex_E (Sora front + a city wall, same camera).
+            if (player != null)
+                yield return PhotoTourMaterials.Run(terrain, player, Shot, notes);
+
             // 05: home dome from the city side.
             Vector3 home = new Vector3(420f, Ground(420f, 260f), 260f);
             Vector3 toCity = new Vector3(300f - 420f, 0f, 300f - 260f).normalized;
@@ -165,12 +170,20 @@ namespace DuneGlider.UI
 
             // T42: 6-frame motion sequences (Sora idle/walk/run/jump/slide + Guild Master talking).
             var seq = new PhotoTourSequences { cam = cam, ground = Ground, dayNight = dayNight, outDir = outDir, player = player };
+            if (player != null) seq.pose = player.GetComponent<BoardPose>();
             yield return seq.Run();
             seqFiles.AddRange(seq.files);
 
-            WriteReport();
-            Debug.Log("[PhotoTour] DONE " + outDir + " shots=" + shots.Count);
+            WriteReport(seq);
+            Debug.Log("[PhotoTour] DONE " + outDir + " shots=" + shots.Count +
+                      " sequencesPass=" + seq.AllPassed);
             yield return null;
+            if (!seq.AllPassed)
+            {
+                Debug.LogError("[PhotoTour] FAIL: sequence motion check below threshold");
+                Application.Quit(1);
+                yield break;
+            }
             Application.Quit(0);
         }
 
@@ -211,15 +224,30 @@ namespace DuneGlider.UI
         static string F(Vector3 v) =>
             v.x.ToString("0.00") + ", " + v.y.ToString("0.00") + ", " + v.z.ToString("0.00");
 
-        void WriteReport()
+        void WriteReport(PhotoTourSequences seq)
         {
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine("Dune Glider photo tour (T40 + T42 animation sequences)");
+            sb.AppendLine("Dune Glider photo tour (T40 + T42/T43 animation sequences + T43 material experiment)");
             sb.AppendLine("shots: " + shots.Count + " at " + Width + "x" + Height + " in " + outDir);
             sb.AppendLine("sequences: " + seqFiles.Count + " frames (" + string.Join(", ", seqFiles) + ")");
             sb.AppendLine();
+            sb.AppendLine("T43 material experiment (tex_A..tex_E):");
+            foreach (var n in notes) sb.AppendLine(n);
+            sb.AppendLine();
+            sb.AppendLine("Sequence motion check (mean RGB diff frame 1 vs frame 4):");
+            foreach (var c in seq.checks) sb.AppendLine(c);
+            sb.AppendLine("Sequence motion check result: " + (seq.AllPassed ? "PASS" : "FAIL"));
+            sb.AppendLine();
+            sb.AppendLine("T43 board stance clip: " + BoardPose.StanceClip + " (candidates below)");
+            foreach (var c in BoardPose.StanceCandidates) sb.AppendLine(c);
+            sb.AppendLine();
             sb.AppendLine("Character heights (renderer-bounds, metres):");
             foreach (var h in heights) sb.AppendLine(h);
+            sb.AppendLine();
+            var grounding = new List<string>();
+            PhotoTourReport.GroundingReport(terrain, grounding);
+            sb.AppendLine("Placed pieces grounding and up direction:");
+            foreach (var g in grounding) sb.AppendLine(g);
             sb.AppendLine();
             sb.AppendLine("Shots (camera position, look target, game hour, fov):");
             foreach (var s in shots) sb.AppendLine(s);

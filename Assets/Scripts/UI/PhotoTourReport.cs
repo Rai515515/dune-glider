@@ -28,6 +28,56 @@ namespace DuneGlider.UI
             foreach (var n in npcNames) AddHeight(heights, n, FindInScene(n));
         }
 
+        // T43 item 2/3: logs every placed piece's bottom-vs-ground gap and up direction; warns if > 0.2 m.
+        public static void GroundingReport(Terrain terrain, List<string> lines)
+        {
+            if (terrain == null) { lines.Add("Grounding check: SKIPPED (no terrain)"); return; }
+            var names = new List<string>
+            {
+                "CityGate", "GuildHall", "HomeDome", "HomeYard",
+                "CheckpointTent_A", "CheckpointTent_B", "RebelTent_1", "RebelTent_2",
+                "Campfire", "Banner", "SupplyPile", "WindScreen_1", "WindScreen_2",
+                "MarketStall_1", "MarketStall_2", "MarketStall_3", "MarketStall_4"
+            };
+            for (int i = 1; i <= 6; i++) names.Add("HouseSmall_" + i);
+            for (int i = 1; i <= 3; i++) names.Add("HouseTall_" + i);
+            for (int i = 0; i < 24; i++)
+                if (i != 3) names.Add("CityWall_" + i);   // i=3 is CityGate
+
+            int found = 0, warnings = 0;
+            float maxAbs = 0f;
+            foreach (var name in names)
+            {
+                Transform t = FindInScene(name);
+                if (t == null) { lines.Add("Grounding MISSING " + name); continue; }
+                found++;
+                Bounds b = MeasureBounds(t);
+                float ground = terrain.SampleHeight(t.position) + terrain.transform.position.y;
+                float diff = b.min.y - ground;
+                float abs = Mathf.Abs(diff);
+                if (abs > maxAbs) maxAbs = abs;
+                Vector3 up = t.up;
+                string line = "Grounding " + name + " bottom=" + b.min.y.ToString("0.000") +
+                              " ground=" + ground.ToString("0.000") + " diff=" + diff.ToString("0.000") +
+                              " up=(" + F(up) + ")";
+                lines.Add(line);
+                Debug.Log("[PhotoTour] " + line);
+                if (abs > 0.2f)
+                {
+                    warnings++;
+                    string warn = "Grounding WARN " + name + " bottom is " + diff.ToString("0.00") +
+                                  " m from ground";
+                    lines.Add(warn);
+                    Debug.LogWarning("[PhotoTour] " + warn);
+                }
+            }
+            string summary = "Grounding check: " + (warnings == 0 ? "PASS" : "FAIL") +
+                             " pieces=" + found + " warnings=" + warnings +
+                             " maxAbsDiff=" + maxAbs.ToString("0.000") + "m (limit 0.20m)";
+            lines.Add(summary);
+            Debug.Log("[PhotoTour] " + summary);
+        }
+
         static string F(Vector3 v) =>
             v.x.ToString("0.00") + ", " + v.y.ToString("0.00") + ", " + v.z.ToString("0.00");
 

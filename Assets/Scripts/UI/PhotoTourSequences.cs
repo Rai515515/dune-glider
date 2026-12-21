@@ -1,4 +1,5 @@
-// T42: 6-frame motion sequences for the photo tour: Sora idle/walk/run/jump/slide and Guild Master talking.
+// T42/T43: 6-frame motion sequences for the photo tour: Sora idle/walk/run/jump/slide and Guild Master talking.
+// T43: real game time between frames, AlwaysAnimate, automatic frame-1-vs-frame-4 pixel difference check.
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -18,7 +19,13 @@ namespace DuneGlider.UI
         public DayNightCycle dayNight;
         public string outDir;
         public PlayerMotor player;
+        public BoardPose pose;
         public readonly List<string> files = new List<string>();
+        public readonly List<string> checks = new List<string>();
+        public bool AllPassed { get; private set; } = true;
+
+        public const float FrameInterval = 0.12f;   // seconds of real game time between frames
+        public const float MinMotionDiff = 0.003f;  // mean RGB difference (0..1) between frame 1 and frame 4
 
         const float DayHour = 10f;
         static readonly int SpeedParam = Animator.StringToHash("Speed");
@@ -31,6 +38,7 @@ namespace DuneGlider.UI
 
         public IEnumerator Run()
         {
+            Time.timeScale = 1f;
             if (player != null) yield return Sora(player);
             yield return GuildMaster();
         }
@@ -41,7 +49,13 @@ namespace DuneGlider.UI
             Transform p = player.transform;
             soraAnimator = p.GetComponentInChildren<Animator>(true);
             boardGo = p.Find("Board") != null ? p.Find("Board").gameObject : null;
-            if (soraAnimator == null) yield break;
+            if (soraAnimator == null)
+            {
+                AllPassed = false;
+                checks.Add("Sora animator MISSING -> FAIL");
+                yield break;
+            }
+            soraAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
             Vector3 pos = p.position;
             Vector3 fwd = Vector3.forward, right = Vector3.right;
@@ -51,39 +65,62 @@ namespace DuneGlider.UI
 
             SetSora(0f, false, 0f, false);
             yield return new WaitForSeconds(0.35f);
-            yield return Sequence("idle", 6, camPos, look, 40f, 0.11f, null);
+            yield return Sequence("idle", 6, camPos, look, 40f, FrameInterval, null);
 
             SetSora(CharacterAnimMath.Speed01(player.walkSpeed, player.walkSpeed, player.runSpeed),
                 false, 0f, false);
             yield return new WaitForSeconds(0.35f);
-            yield return Sequence("walk", 6, camPos, look, 40f, 0.11f, null);
+            yield return Sequence("walk", 6, camPos, look, 40f, FrameInterval, null);
 
             SetSora(CharacterAnimMath.Speed01(player.runSpeed, player.walkSpeed, player.runSpeed),
                 false, 0f, false);
             yield return new WaitForSeconds(0.35f);
-            yield return Sequence("run", 6, camPos, look, 40f, 0.11f, null);
+            yield return Sequence("run", 6, camPos, look, 40f, FrameInterval, null);
 
             SetSora(0f, true, 1.6f, false);
             yield return new WaitForSeconds(0.12f);
             float[] vy = { 1.6f, 1.0f, 0.3f, -0.4f, -1.1f, -2.0f };
-            yield return Sequence("jump", 6, camPos, look, 42f, 0.11f,
+            yield return Sequence("jump", 6, camPos, look, 42f, FrameInterval,
                 i => SetSora(0f, true, vy[i], false));
 
             SetSora(CharacterAnimMath.Speed01(player.walkSpeed, player.walkSpeed, player.runSpeed),
                 false, 0f, true);
             if (boardGo != null) boardGo.SetActive(true);
+            if (pose != null)
+            {
+                pose.enabled = true;
+                pose.manualOverride = true;
+                pose.manualSliding = true;
+                pose.manualCrouch = 1f;
+                pose.manualLean = 0f;
+            }
             yield return new WaitForSeconds(0.25f);
             yield return Sequence("slide", 6, camPos + right * 0.4f, look + Vector3.down * 0.1f,
-                42f, 0.11f, null);
+                42f, FrameInterval, null);
 
             SetSora(0f, false, 0f, false);
             if (boardGo != null) boardGo.SetActive(false);
+            if (pose != null)
+            {
+                pose.ResetPose();
+                pose.manualOverride = false;
+                pose.manualSliding = false;
+                pose.manualCrouch = 0f;
+                pose.enabled = false;
+            }
         }
 
         IEnumerator GuildMaster()
         {
             Transform master = FindInScene("GuildMaster");
-            if (master == null) yield break;
+            if (master == null)
+            {
+                AllPassed = false;
+                checks.Add("GuildMaster MISSING -> guild_talk FAIL");
+                yield break;
+            }
+            var anim = master.GetComponentInChildren<Animator>(true);
+            if (anim != null) anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             float floorY = ground != null ? ground(290f, 292f) - 30f : master.position.y;
             Vector3 mpos = master.position;
             Vector3 camPos = new Vector3(mpos.x + 1.3f, floorY + 1.65f, mpos.z - 3.2f);
@@ -93,8 +130,11 @@ namespace DuneGlider.UI
             DialogueBox.Show("Guild Master",
                 new[] { "An urgent parcel: Powder of Petals.", "Have it in his hands by 20:00." },
                 null, master.gameObject);
+            bool ownerOk = DialogueBox.IsOpen && DialogueBox.Owner == master.gameObject;
+            checks.Add("guild_talk dialogue open=" + DialogueBox.IsOpen + " ownerOk=" + ownerOk +
+                       " animator=" + (anim != null));
             yield return new WaitForSeconds(0.4f);
-            yield return Sequence("guild_talk", 6, camPos, look, 42f, 0.12f, null);
+            yield return Sequence("guild_talk", 6, camPos, look, 42f, FrameInterval, null);
             DialogueBox.ForceClose();
             yield return null;
         }
@@ -116,16 +156,43 @@ namespace DuneGlider.UI
         IEnumerator Sequence(string name, int frames, Vector3 camPos, Vector3 look, float fov,
             float interval, System.Action<int> beforeFrame)
         {
+            Color32[] frame1 = null, frame4 = null;
             for (int i = 0; i < frames; i++)
             {
                 if (beforeFrame != null) beforeFrame(i);
                 string file = "seq_" + name + "_" + (i + 1) + ".png";
-                yield return CapturePng(file, camPos, look, fov);
+                int capture = i;
+                yield return CapturePng(file, camPos, look, fov, px =>
+                {
+                    if (capture == 0) frame1 = px;
+                    else if (capture == 3) frame4 = px;
+                });
                 if (interval > 0f) yield return new WaitForSeconds(interval);
             }
+            float diff = MeanAbsDiff(frame1, frame4);
+            bool pass = diff >= MinMotionDiff;
+            if (!pass) AllPassed = false;
+            string line = "sequence " + name + " diff(1,4)=" + diff.ToString("0.00000") +
+                          " min=" + MinMotionDiff.ToString("0.00000") + " " + (pass ? "PASS" : "FAIL");
+            checks.Add(line);
+            Debug.Log("[PhotoTour] " + line);
         }
 
-        IEnumerator CapturePng(string file, Vector3 pos, Vector3 look, float fov)
+        public static float MeanAbsDiff(Color32[] a, Color32[] b)
+        {
+            if (a == null || b == null || a.Length != b.Length || a.Length == 0) return 0f;
+            long sum = 0;
+            for (int i = 0; i < a.Length; i++)
+            {
+                sum += System.Math.Abs((int)a[i].r - b[i].r);
+                sum += System.Math.Abs((int)a[i].g - b[i].g);
+                sum += System.Math.Abs((int)a[i].b - b[i].b);
+            }
+            return (float)(sum / (a.Length * 3.0 * 255.0));
+        }
+
+        IEnumerator CapturePng(string file, Vector3 pos, Vector3 look, float fov,
+            System.Action<Color32[]> onPixels = null)
         {
             cam.fieldOfView = fov;
             cam.transform.position = pos;
@@ -142,6 +209,7 @@ namespace DuneGlider.UI
             RenderTexture.active = rt;
             var tex = new Texture2D(PhotoTour.Width, PhotoTour.Height, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, PhotoTour.Width, PhotoTour.Height), 0, 0);
+            onPixels?.Invoke(tex.GetPixels32());
             tex.Apply();
             RenderTexture.active = prev;
             cam.targetTexture = null;
