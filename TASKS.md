@@ -38,6 +38,12 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T41 | Art pipeline fix: materials + Humanoid rigs | DONE | claude 2026-12-20: 64 materials created, 59/59 art spawns got M_ materials, 7/7 character FBX Humanoid with avatar, 0 placeholders, 9/9 character instances humanoid=True; cloud PASS 50587240513 |
 | T42 | Real body animation from Quaternius UAL (Sora + NPCs) | DONE | opencode 2026-12-20: UAL1/UAL2 Unity FBX Humanoid (46+43 clips, avatars True); code-built Sora/NpcIdle/NpcGuard controllers in RebuildAll; SimpleWalkBob removed; BoardPose root-only; CharacterAnimMath + 6 tests; photo tour 49 PNGs (13 shots + seq_idle/walk/run/jump/slide/guild_talk 1..6); cloud PASS 50601797212 + 50602905120 |
 | T43 | Fix T42 review findings: blotches, floating, sequences, board, hearth, dunes | DONE | opencode 2026-12-21: all 10 items fixed, cloud PASS, photo tour PASS (54 PNGs, grounding 0 warnings) |
+| T44 | City rebuild | TODO | Data-driven plateau city: wall ring ~170 m, gate to home, planned streets/square/alley houses/stalls/NPCs, photo tour |
+| T45 | Light and atmosphere | TODO | Code-created look: sun/shadows, tonemap + warm grade + bloom volume, ambient occlusion, sky/haze, sand detail, clock moods |
+| T46 | Surroundings | TODO | Dress oasis, rock clusters/safe zone, sparse scatter, home yard, rebel camp with existing art; grounded and photos |
+| T47 | Movement, camera, animation feel | TODO | Smooth move/turn, animation blends, no foot slide, camera lag/FOV, mouse-look while moving, board stance/lean/tilt/air/spray |
+| T48 | Full playthrough bot | TODO | `-playtest` bot drives real game home → city → guild job → tent A → territory warn 1–4 → die → respawn → Rebel Leader; logs/timings/shots; all PASS |
+| T49 | Performance + Android sanity | TODO | FPS at each photo spot, art LODs, sensible code-set Android quality; no spot under 30 FPS; Android cloud PASS |
 
 ---
 
@@ -216,3 +222,40 @@ From Claude's review of the T42 photo tour. Root causes, not redesign (city layo
 8. Dune ridges look like staircases: higher heightmap resolution (1025) + smoothing pass in `DesertTerrainBuilder`, same dune shapes/places/coordinates.
 9. Mouse look while moving: check `PlayerInputReader`, `TouchControls`, `ThirdPersonCamera`; fix if in the game, else report (possible touchpad disable-while-typing setting).
 10. Update `tools/phototour.sh` text (no longer "13 fixed photos").
+
+## T44 — City rebuild
+**Goal:** a dense walled town that reads as a real place and can be walked gate → square → guild.
+- Layout lives as **data** in C# (table/JSON in code), not scattered numbers: fixed centre (300, 300), gate facing the desert toward home (420, 260).
+- One level plateau for the city with blended edges. Wall ring roughly 170 m wide, gate towers at the gate. Main street from gate to a ~35 m market square at centre. Guild hall (DomeHall) on one side of the square. 2–3 side alleys.
+- 40–60 houses (HouseSmall/HouseTall) packed along streets, each facing its street, rotated/mixed, 2–4 m gaps, none blocking streets. Market stalls around square; sellers at stalls, guards at gate, villagers in square/streets.
+- Reuse `PlacementHelper` so nothing floats or sinks. Proof photos from gate, square, street and alleys; compare to the quality bar: dense walled town with clear streets, street lined with houses seen from gate, nothing floating/sinking, player can walk gate → square → guild.
+- Add new photo-tour shots (plus before/after city) as needed.
+
+## T45 — Light and atmosphere
+**Goal:** all from code, an intentional pretty desert look at every time of day.
+- Warm sun with good shadows; tonemapping + gentle warm grade + light bloom via a code-created Volume profile; ambient occlusion via a URP renderer feature if the rules allow, else report clearly.
+- Sky gradient + distance haze; break up sand texture repetition with a second tiling/detail layer; dawn/dusk/night colours follow the clock.
+- Photo-tour shots at 07:00, 12:00, 18:30 and 21:00; bar: each looks intentional and pretty, no obvious sand repeat, shadows not blocky.
+
+## T46 — Surroundings
+**Goal:** place existing unused art so the world around the slice feels dressed.
+- Oasis: PoolWater, PoolBank, 3 palms, reeds, grass and well arranged naturally. Rock clusters (all Rock_* pieces) across basin + rock safe-zone near worm territory edge. Sparse scatter between places. Home yard dressed. Rebel camp/tents dressed with camp props.
+- Bar: wide dune and oasis shots look like a real place; every piece upright/grounded; FPS still OK.
+- Add photo-tour shots as needed.
+
+## T47 — Movement, camera, animation feel
+**Goal:** the game feels smooth and grounded, and the board reads under Sora's feet.
+- Smooth acceleration/stop/turn; animation blend times not snappy; feet do not slide (match animation speed to movement). Camera follows with slight lag and widens FOV as speed rises. Verify mouse-look works WHILE moving (simulate input in code if possible).
+- Board in a crouched sideways stance under the feet, leans into carves, tilts with slope, small air off crests, sand spray particles while sliding.
+- Bar: seq frames walk/run/slide/jump show natural poses and continuous motion; board always under feet.
+
+## T48 — Full playthrough bot
+**Goal:** `-playtest` flag runs a bot through the real game.
+- Bot drives: wake at home → walk to city → guild stairs → take job from Guild Master → exit → checkpoint tent A → enter worm territory until warnings 1–4 fire → die → respawn at tent with cargo → reach Rebel Leader → "Act 1 complete".
+- Log PASS/FAIL per step plus timings; screenshot each step. Fix every failing step.
+- Bar: all steps PASS in one run.
+
+## T49 — Performance + Android sanity
+**Goal:** smooth on the low-power laptop and safe on Android.
+- Log FPS at each photo spot on Linux; use art-provided LODs; set sensible Android quality settings from code.
+- Bar: no spot below 30 FPS on this laptop; Android build still cloud PASS.
