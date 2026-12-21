@@ -40,6 +40,7 @@ namespace DuneGlider.UI
 
         void Awake()
         {
+            Application.runInBackground = true;
             outDir = ResolveOutDir();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = false;

@@ -64,23 +64,23 @@ namespace DuneTools
             AssetDatabase.AddObjectToAsset(tone, profile);
 
             var bloom = profile.Add<Bloom>(true);
-            bloom.intensity.Override(0.22f);
-            bloom.threshold.Override(1.05f);
-            bloom.scatter.Override(0.62f);
+            bloom.intensity.Override(0.18f);
+            bloom.threshold.Override(1.10f);
+            bloom.scatter.Override(0.60f);
             bloom.highQualityFiltering.Override(false);
-            bloom.tint.Override(new Color(1f, 0.93f, 0.84f));
+            bloom.tint.Override(new Color(1f, 0.94f, 0.86f));
             AssetDatabase.AddObjectToAsset(bloom, profile);
 
             var grade = profile.Add<ColorAdjustments>(true);
-            grade.postExposure.Override(0.05f);
-            grade.contrast.Override(6f);
-            grade.saturation.Override(5f);
-            grade.colorFilter.Override(new Color(1f, 0.96f, 0.90f));
+            grade.postExposure.Override(0.08f);
+            grade.contrast.Override(4f);
+            grade.saturation.Override(3f);
+            grade.colorFilter.Override(new Color(1f, 0.97f, 0.93f));
             AssetDatabase.AddObjectToAsset(grade, profile);
 
             var wb = profile.Add<WhiteBalance>(true);
-            wb.temperature.Override(5f);
-            wb.tint.Override(2f);
+            wb.temperature.Override(4f);
+            wb.tint.Override(1f);
             AssetDatabase.AddObjectToAsset(wb, profile);
 
             EditorUtility.SetDirty(profile);

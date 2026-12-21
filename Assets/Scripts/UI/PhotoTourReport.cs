@@ -83,6 +83,16 @@ namespace DuneGlider.UI
                           " cascades=" + rp.shadowCascadeCount + " shadowmap=" + rp.mainLightShadowmapResolution +
                           " msaa=" + rp.msaaSampleCount);
             else lines.Add("URP asset MISSING");
+            // T45: report ambient occlusion supplied by the URP renderer assets.
+            string ao = "none";
+            foreach (var rd in Resources.FindObjectsOfTypeAll<ScriptableRendererData>())
+            {
+                if (rd == null) continue;
+                foreach (var f in rd.rendererFeatures)
+                    if (f != null && f.GetType().Name.Contains("ScreenSpaceAmbientOcclusion"))
+                        ao = rd.name + " active=" + f.isActive;
+            }
+            lines.Add("ambient occlusion: " + ao);
             if (terrain != null && terrain.terrainData != null)
             {
                 var layers = terrain.terrainData.terrainLayers;
