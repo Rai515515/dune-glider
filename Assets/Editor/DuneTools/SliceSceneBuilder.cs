@@ -64,19 +64,23 @@ namespace DuneTools
             worm.transform.position = OnGround(terrain, 300f, 1200f, 0f);
             var ai = worm.AddComponent<BurrowerAI>();
 
-            // 1. Sand: ~40 flat dark-sand quads scattered in the territory (strong ripple normal map).
+            // 1. Sand: ~40 dark-sand patches conforming to the dune surface (strong ripple normal map).
+            // T43 item 3: they were flat quads that poked through slopes as dark triangles.
             var ripple = MakeRippleNormal(128, 5f);
             TestSceneBuilder.SaveAsset(ripple, Folder + "/SandRippleNormal.asset");
             var sandMat = new Material(TestSceneBuilder.FindShaderOrFail("Universal Render Pipeline/Lit"));
-            sandMat.SetColor("_BaseColor", new Color(0.42f, 0.33f, 0.2f, 1f));
+            sandMat.SetColor("_BaseColor", new Color(0.55f, 0.44f, 0.28f, 1f));
             sandMat.SetFloat("_Smoothness", 0.05f);
             sandMat.EnableKeyword("_NORMALMAP");
             sandMat.SetTexture("_BumpMap", ripple);
             sandMat.SetFloat("_BumpScale", 1.4f);
             TestSceneBuilder.SaveAsset(sandMat, Folder + "/SandPatch.mat");
 
-            var patches = new GameObject("SandPatches");
-            patches.transform.position = new Vector3(850f, 0f, 850f);
+            var verts = new System.Collections.Generic.List<Vector3>();
+            var uvs = new System.Collections.Generic.List<Vector2>();
+            var tris = new System.Collections.Generic.List<int>();
+            const int grid = 3;
+            const int side = grid + 1;
             var rng = new System.Random(12345);
             for (int i = 0; i < 40; i++)
             {
@@ -84,18 +88,44 @@ namespace DuneTools
                 double dist = Mathf.Sqrt((float)rng.NextDouble()) * 205.0;
                 float x = (float)(System.Math.Cos(ang) * dist);
                 float z = (float)(System.Math.Sin(ang) * dist);
-                var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
-                quad.name = "SandPatch_" + (i + 1);
-                quad.transform.SetParent(patches.transform, false);
-                float y = OnGround(terrain, 850f + x, 850f + z, 0.07f).y;
-                quad.transform.localPosition = new Vector3(x, y, z);
-                float yaw = (float)(rng.NextDouble() * 360.0);
-                quad.transform.localRotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(90f, 0f, 0f);
+                float yaw = (float)(rng.NextDouble() * 360.0) * Mathf.Deg2Rad;
                 float scale = 4f + (float)rng.NextDouble() * 6f;
-                quad.transform.localScale = new Vector3(scale, scale, 1f);
-                quad.GetComponent<MeshRenderer>().sharedMaterial = sandMat;
+                float cy = Mathf.Cos(yaw), sy = Mathf.Sin(yaw);
+                int baseIndex = verts.Count;
+                for (int gz = 0; gz < side; gz++)
+                    for (int gx = 0; gx < side; gx++)
+                    {
+                        float u = (gx / (float)grid - 0.5f) * scale;
+                        float v = (gz / (float)grid - 0.5f) * scale;
+                        float rx = u * cy + v * sy;
+                        float rz = -u * sy + v * cy;
+                        float wx = 850f + x + rx, wz = 850f + z + rz;
+                        float wy = terrain.SampleHeight(new Vector3(wx, 0f, wz)) + terrain.transform.position.y + 0.05f;
+                        verts.Add(new Vector3(x + rx, wy, z + rz));
+                        uvs.Add(new Vector2((x + rx) / 8f, (z + rz) / 8f));
+                    }
+                for (int gz = 0; gz < grid; gz++)
+                    for (int gx = 0; gx < grid; gx++)
+                    {
+                        int a = baseIndex + gz * side + gx;
+                        int b = a + 1, c = a + side, d = c + 1;
+                        tris.Add(a); tris.Add(c); tris.Add(b);
+                        tris.Add(b); tris.Add(c); tris.Add(d);
+                    }
             }
+            var patchMesh = new Mesh { name = "SandPatchMesh" };
+            patchMesh.SetVertices(verts);
+            patchMesh.SetUVs(0, uvs);
+            patchMesh.SetTriangles(tris, 0);
+            patchMesh.RecalculateNormals();
+            patchMesh.RecalculateBounds();
+            TestSceneBuilder.SaveAsset(patchMesh, Folder + "/SandPatchMesh.asset");
+
+            var patches = new GameObject("SandPatches");
+            patches.transform.position = new Vector3(850f, 0f, 850f);
+            patches.AddComponent<MeshFilter>().sharedMesh = patchMesh;
+            patches.AddComponent<MeshRenderer>().sharedMaterial = sandMat;
+            patches.AddComponent<SandPatchField>();
             ai.sandPatches = patches.transform;
 
             // 3. Birds: small dark quads that lift off ahead of the player.

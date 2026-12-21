@@ -12,6 +12,9 @@ using System.Linq;
 public class ArtV3Import : AssetPostprocessor
 {
     public const string ArtRoot = "Assets/Art/ArtV3";
+    // T43 item 1: the old occlusion maps for the diagnosis shots tex_A..E are copied here so the
+    // runtime photo tour can rebuild the pre-fix material for Sora and a city wall.
+    public const string DiagFolder = "Assets/Generated/Resources/ArtV3Diag";
 
     static bool IsArtV3(string path) { return path.Contains("art_v3") || path.Contains("ArtV3"); }
 
@@ -130,15 +133,33 @@ public class ArtV3Import : AssetPostprocessor
             T(m, "_BaseMap", dir + "/" + prefix + "_Albedo.png");
             if (T(m, "_BumpMap", dir + "/" + prefix + "_Normal.png")) m.EnableKeyword("_NORMALMAP");
             if (T(m, "_MetallicGlossMap", dir + "/" + prefix + "_MetallicSmoothness.png")) { m.EnableKeyword("_METALLICSPECGLOSSMAP"); m.SetFloat("_Smoothness", 1f); }
-            if (T(m, "_OcclusionMap", dir + "/" + prefix + "_Occlusion.png")) m.EnableKeyword("_OCCLUSIONMAP");
+            // T43: every *_Occlusion.png in art_v3 is a noisy greyscale map (periwinkle background with
+            // raster noise inside the UV islands), which renders as black blotches on clothes/walls/domes.
+            // Do not wire occlusion maps for any art_v3 material; clear leftovers from older materials too.
+            m.SetTexture("_OcclusionMap", null);
+            m.SetFloat("_OcclusionStrength", 0f);
+            m.DisableKeyword("_OCCLUSIONMAP");
             if (prefix.Contains("Hair")) { m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.4f); m.EnableKeyword("_ALPHATEST_ON"); }
             if (prefix.Contains("Hair") || prefix.Contains("Cloth")) m.SetFloat("_Cull", 0);
+            if (prefix == "Sora_Cloth" || prefix == "Sora_Gear" || prefix == "Sora_Skin" || prefix == "WallSegment")
+                CopyDiagTexture(dir + "/" + prefix + "_Occlusion.png", prefix + "_Occlusion.png");
             EditorUtility.SetDirty(m);
             count++;
             Debug.Log("art_v3 material: " + mpath);
         }
         AssetDatabase.SaveAssets();
         return count;
+    }
+
+    static void CopyDiagTexture(string source, string file)
+    {
+        if (!File.Exists(source)) return;
+        if (!AssetDatabase.IsValidFolder("Assets/Generated")) AssetDatabase.CreateFolder("Assets", "Generated");
+        if (!AssetDatabase.IsValidFolder("Assets/Generated/Resources")) AssetDatabase.CreateFolder("Assets/Generated", "Resources");
+        if (!AssetDatabase.IsValidFolder(DiagFolder)) AssetDatabase.CreateFolder("Assets/Generated/Resources", "ArtV3Diag");
+        string target = DiagFolder + "/" + file;
+        File.Copy(source, target, true);
+        AssetDatabase.ImportAsset(target, ImportAssetOptions.ForceUpdate);
     }
 
     static bool T(Material m, string prop, string path)

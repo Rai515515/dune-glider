@@ -14,7 +14,7 @@ namespace DuneTools
         const string LayerPath = Folder + "/SandPlaceholder.terrainlayer";
         const float Size = 1536f;
         const float Height = 140f;
-        const int Resolution = 513;
+        const int Resolution = 1025;   // T43 item 8: 1.5 m cells (was 513 / 3 m) so dune ridges are not staircases
         const int Seed = 7;
 
         public static readonly Vector2[] Rocks =
@@ -54,6 +54,7 @@ namespace DuneTools
             for (int iz = 0; iz < Resolution; iz++)
                 for (int ix = 0; ix < Resolution; ix++)
                     h[iz, ix] = DuneNoise.Height01(ix * step, iz * step, Seed) * 0.6f + 0.1f;
+            SmoothHeights(h);
 
             foreach (var rock in Rocks)
             {
@@ -67,6 +68,32 @@ namespace DuneTools
             ForCircle(Oasis, 30f, step, (ix, iz, d) =>
                 h[iz, ix] = Mathf.Max(0f, h[iz, ix] - 8f / Height * Mathf.SmoothStep(1f, 0f, d / 30f)));
             return h;
+        }
+
+        // T43 item 8: one 3x3 weighted smoothing pass on the raw dune noise (before rock/oasis carving)
+        // removes the small ridge steps while keeping the same dune shapes and places.
+        static void SmoothHeights(float[,] h)
+        {
+            int n = h.GetLength(0);
+            var tmp = new float[n, n];
+            for (int iz = 0; iz < n; iz++)
+                for (int ix = 0; ix < n; ix++)
+                {
+                    float sum = 0f, wsum = 0f;
+                    for (int dz = -1; dz <= 1; dz++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            int x = Mathf.Clamp(ix + dx, 0, n - 1);
+                            int z = Mathf.Clamp(iz + dz, 0, n - 1);
+                            float w = (dx == 0 ? 2f : 1f) * (dz == 0 ? 2f : 1f);
+                            sum += h[z, x] * w;
+                            wsum += w;
+                        }
+                    tmp[iz, ix] = sum / wsum;
+                }
+            for (int iz = 0; iz < n; iz++)
+                for (int ix = 0; ix < n; ix++)
+                    h[iz, ix] = tmp[iz, ix];
         }
 
         static void ForCircle(Vector2 centre, float radius, float step, System.Action<int, int, float> action)

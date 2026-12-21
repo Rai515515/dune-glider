@@ -21,7 +21,17 @@ namespace DuneTools
         void OnPreprocessModel()
         {
             if (!IsUal(assetPath)) return;
-            ApplyHumanoid((ModelImporter)assetImporter);
+            var mi = (ModelImporter)assetImporter;
+            ApplyHumanoid(mi);
+            ForceLoop(mi);
+        }
+
+        // T43 item 4: UAL clips imported with loopTime=false stopped at their last frame,
+        // which froze idle/walk/run/talk sequences. Force every clip to loop.
+        void OnPreprocessAnimation()
+        {
+            if (!IsUal(assetPath)) return;
+            ForceLoop((ModelImporter)assetImporter);
         }
 
         static void ApplyHumanoid(ModelImporter mi)
@@ -31,6 +41,21 @@ namespace DuneTools
             mi.importAnimation = true;
             mi.importBlendShapes = false;
             mi.materialImportMode = ModelImporterMaterialImportMode.None;
+            ForceLoop(mi);
+        }
+
+        static void ForceLoop(ModelImporter mi)
+        {
+            var clips = mi.defaultClipAnimations;
+            if (clips == null || clips.Length == 0) return;
+            bool changed = false;
+            for (int i = 0; i < clips.Length; i++)
+            {
+                if (clips[i].loopTime) continue;
+                clips[i].loopTime = true;
+                changed = true;
+            }
+            if (changed) mi.clipAnimations = clips;
         }
 
         // Reimports both libraries as Humanoid if needed, logs every clip name and returns the clip count.
@@ -46,21 +71,30 @@ namespace DuneTools
                 }
                 var mi = AssetImporter.GetAtPath(path) as ModelImporter;
                 if (mi == null) continue;
+                var existingClips = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
+                    .Where(c => !c.name.StartsWith("__preview__")).ToList();
+                bool loopOk = existingClips.Count > 0;
+                foreach (var c in existingClips)
+                    if (!AnimationUtility.GetAnimationClipSettings(c).loopTime) { loopOk = false; break; }
                 if (mi.animationType != ModelImporterAnimationType.Human ||
                     mi.avatarSetup != ModelImporterAvatarSetup.CreateFromThisModel ||
-                    !mi.importAnimation)
+                    !mi.importAnimation || !loopOk)
                 {
                     ApplyHumanoid(mi);
                     mi.SaveAndReimport();
-                    Debug.Log("[UAL] Humanoid reimport " + path);
+                    Debug.Log("[UAL] Humanoid/loop reimport " + path + " (loopOk was " + loopOk + ")");
                 }
                 var avatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
                 var clips = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
                     .Where(c => !c.name.StartsWith("__preview__")).OrderBy(c => c.name).ToList();
                 total += clips.Count;
+                bool allLoop = clips.Count > 0;
+                foreach (var c in clips)
+                    if (!AnimationUtility.GetAnimationClipSettings(c).loopTime) { allLoop = false; break; }
                 Debug.Log("[UAL] " + path + " animationType=" + mi.animationType +
-                          " avatar=" + (avatar != null) + " clips=" + clips.Count);
-                foreach (var c in clips) Debug.Log("[UAL] clip " + path + " | " + c.name);
+                          " avatar=" + (avatar != null) + " clips=" + clips.Count + " allLoop=" + allLoop);
+                foreach (var c in clips) Debug.Log("[UAL] clip " + path + " | " + c.name +
+                    " loop=" + AnimationUtility.GetAnimationClipSettings(c).loopTime);
             }
             return total;
         }

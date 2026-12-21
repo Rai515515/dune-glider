@@ -20,9 +20,19 @@ namespace DuneGlider.Player
         [System.NonSerialized] public int touchJumpFrame = -1, touchInteractFrame = -1;
 
         public Vector2 Move => Vector2.ClampMagnitude(move.ReadValue<Vector2>() + touchMove, 1f);
-        // Phones also report fake mouse movement, so the mouse is ignored once a finger is used.
-        public Vector2 Look => (TouchMode ? touchLook : mouseLook.ReadValue<Vector2>() * mouseLookScale)
-                             + padLook.ReadValue<Vector2>() * (gamepadLookSpeed * Time.deltaTime);
+        // Phones also report fake mouse movement, so phones ignore the mouse; on desktop the mouse
+        // always wins over touch (a stale TouchMode or a touchscreen must never eat mouse look).
+        public Vector2 Look
+        {
+            get
+            {
+                Vector2 pad = padLook.ReadValue<Vector2>() * (gamepadLookSpeed * Time.deltaTime);
+                if (Application.isMobilePlatform) return touchLook + pad;
+                Vector2 mouse = mouseLook.ReadValue<Vector2>() * mouseLookScale;
+                if (mouse.sqrMagnitude > 1e-8f || touchLook.sqrMagnitude <= 1e-8f) return mouse + pad;
+                return touchLook + pad;
+            }
+        }
         public bool SprintHeld => sprint.IsPressed() || touchSprint;
         public bool SlideHeld => slide.IsPressed() || touchSlide;
         public bool JumpPressed => jump.WasPressedThisFrame() || touchJumpFrame == Time.frameCount;
@@ -66,6 +76,11 @@ namespace DuneGlider.Player
         {
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
+            // Clicking the view locks the cursor again (web/desktop); mouse look stays independent of WASD.
+            var mouse = Mouse.current;
+            if (!TouchMode && mouse != null && mouse.leftButton.wasPressedThisFrame &&
+                Cursor.lockState != CursorLockMode.Locked)
+                Cursor.lockState = CursorLockMode.Locked;
         }
     }
 }

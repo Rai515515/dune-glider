@@ -32,6 +32,7 @@ namespace DuneGlider.Animation
                 return;
             }
             animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             bool ok = animator.runtimeAnimatorController != null && animator.avatar != null;
             Debug.Log("[Anim] Sora controller=" +
                       (animator.runtimeAnimatorController != null ? animator.runtimeAnimatorController.name : "NONE") +

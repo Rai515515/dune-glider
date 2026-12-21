@@ -23,6 +23,7 @@ namespace DuneGlider.Animation
                 return;
             }
             animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             string key = string.IsNullOrEmpty(speaker) ? name : speaker + "#" + name;
             float phase = CharacterAnimMath.RandomPhase(key);
             animator.SetBool(TalkingId, false);

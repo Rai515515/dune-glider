@@ -62,6 +62,8 @@ namespace DuneGlider.Player
                 fingers.Clear();
                 return;
             }
+            if (!Application.isMobilePlatform && Touch.activeTouches.Count == 0)
+                PlayerInputReader.TouchMode = false;
 
             foreach (var touch in Touch.activeTouches)
             {

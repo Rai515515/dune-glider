@@ -15,6 +15,7 @@ namespace DuneTools
 
         public static void Build(Terrain terrain)
         {
+            PlacementHelper.Begin();
             BuildCity(terrain);
             BuildHome(terrain);
             var tentA = BuildCheckpoint(terrain, "CheckpointTent_A", 650f, 650f);
@@ -23,6 +24,7 @@ namespace DuneTools
             BuildNpcs(terrain);
             BuildGuildRoom(terrain);
             BuildSafeZones(terrain, tentA, tentB);
+            PlacementHelper.FinalizeAndLog(terrain);
             Debug.Log("[DuneTools] WORLD PLACES OK");
         }
 
@@ -30,18 +32,7 @@ namespace DuneTools
 
         static float Ground(Terrain terrain, float x, float z)
         {
-            return terrain.SampleHeight(new Vector3(x, 0f, z)) + terrain.transform.position.y;
-        }
-
-        // Highest point under a rectangle so a piece never sinks into a dune corner.
-        static float HighestGround(Terrain terrain, float x, float z, float halfX, float halfZ)
-        {
-            float h = Ground(terrain, x, z);
-            h = Mathf.Max(h, Ground(terrain, x + halfX, z + halfZ));
-            h = Mathf.Max(h, Ground(terrain, x - halfX, z + halfZ));
-            h = Mathf.Max(h, Ground(terrain, x + halfX, z - halfZ));
-            h = Mathf.Max(h, Ground(terrain, x - halfX, z - halfZ));
-            return h;
+            return PlacementHelper.Ground(terrain, x, z);
         }
 
         static float YawTo(float fromX, float fromZ, float toX, float toZ)
@@ -54,12 +45,8 @@ namespace DuneTools
         {
             bool art = HasArt(path);
             var go = ArtLookup.Spawn(path, PrimitiveType.Cube, fallbackBox, colour, name);
-            float ground = HighestGround(terrain, x, z, footX, footZ);
-            float lift = art ? 0f : fallbackBox.y * 0.5f;
-            go.transform.position = new Vector3(x, ground + lift + 0.03f, z);
-            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             if (art) go.transform.localScale = artScale;
-            return go;
+            return PlacementHelper.PlaceOnTerrain(terrain, go, x, z, yaw);
         }
 
         static GameObject Place(Terrain terrain, string path, Vector3 fallbackBox, Color colour, string name,
@@ -299,11 +286,12 @@ namespace DuneTools
             const float thick = 0.5f;
 
             string folder = DesertTerrainBuilder.Folder;
-            var floorMat = SceneCommon.Lit(folder, "GuildFloor", new Color(0.35f, 0.26f, 0.18f));
-            var wallMat = SceneCommon.Lit(folder, "GuildWall", new Color(0.42f, 0.3f, 0.2f));
+            var floorMat = SceneCommon.Lit(folder, "GuildFloor", new Color(0.48f, 0.37f, 0.27f));
+            var wallMat = SceneCommon.Lit(folder, "GuildWall", new Color(0.58f, 0.45f, 0.33f));
 
             var room = new GameObject("GuildRoom");
             room.transform.position = new Vector3(gx, floorY, gz);
+            room.AddComponent<GuildRoomAtmosphere>();
 
             var floor = SceneCommon.Shape(PrimitiveType.Cube, "GuildFloor", floorMat, true);
             floor.transform.SetParent(room.transform, false);
@@ -326,9 +314,9 @@ namespace DuneTools
             MakeRoomWall(room.transform, "GuildWall_W", wallMat, new Vector3(-wallOffset, height * 0.5f, 0f),
                 new Vector3(thick, height, wallSpan));
 
-            // Warm point lights along the ceiling.
-            Vector3[] lampSpots = { new Vector3(-8f, height - 1.2f, -6f), new Vector3(8f, height - 1.2f, -6f),
-                                    new Vector3(0f, height - 1.2f, 8f) };
+            // T43 item 7: four warm point lights (was 3 dim ones) so the room and Guild Master read clearly.
+            Vector3[] lampSpots = { new Vector3(-9f, height - 1.2f, -7f), new Vector3(9f, height - 1.2f, -7f),
+                                    new Vector3(-9f, height - 1.2f, 8f), new Vector3(9f, height - 1.2f, 8f) };
             for (int i = 0; i < lampSpots.Length; i++)
             {
                 var lampGo = new GameObject("GuildLamp_" + (i + 1));
@@ -336,10 +324,22 @@ namespace DuneTools
                 lampGo.transform.localPosition = lampSpots[i];
                 var lamp = lampGo.AddComponent<Light>();
                 lamp.type = LightType.Point;
-                lamp.color = new Color(1f, 0.72f, 0.42f);
-                lamp.intensity = 3f;
-                lamp.range = 20f;
+                lamp.color = new Color(1f, 0.75f, 0.45f);
+                lamp.intensity = 9f;
+                lamp.range = 28f;
             }
+
+            // T43 item 7: simple props from existing art (crates/sacks pile, banners, campfire pieces).
+            PlaceRoomProp(room.transform, ArtLookup.SupplyPile, new Vector3(3.5f, 2f, 3.5f),
+                new Color(0.6f, 0.45f, 0.3f), "GuildCrates_1", new Vector3(-9.5f, 0f, 4.5f), 25f);
+            PlaceRoomProp(room.transform, ArtLookup.SupplyPile, new Vector3(3.5f, 2f, 3.5f),
+                new Color(0.6f, 0.45f, 0.3f), "GuildCrates_2", new Vector3(10f, 0f, 3f), -35f);
+            PlaceRoomProp(room.transform, ArtLookup.Banner, new Vector3(3.2f, 5.2f, 2.9f),
+                new Color(0.75f, 0.25f, 0.18f), "GuildBanner_1", new Vector3(-12.5f, 0f, 9.5f), 80f);
+            PlaceRoomProp(room.transform, ArtLookup.Banner, new Vector3(3.2f, 5.2f, 2.9f),
+                new Color(0.75f, 0.25f, 0.18f), "GuildBanner_2", new Vector3(12.5f, 0f, 9.5f), -80f);
+            PlaceRoomProp(room.transform, ArtLookup.Campfire, new Vector3(3.4f, 1.3f, 3.8f),
+                new Color(0.5f, 0.35f, 0.2f), "GuildCampfire", new Vector3(7.5f, 0f, -4.5f), 0f);
 
             // Guild Master inside, facing the arrival point; gives the Act 1 job after talking.
             var master = SpawnNpcAt(ArtLookup.GuildMaster, new Color(0.55f, 0.42f, 0.3f), "GuildMaster",
@@ -388,6 +388,20 @@ namespace DuneTools
             wall.transform.SetParent(parent, false);
             wall.transform.localPosition = pos;
             wall.transform.localScale = scale;
+        }
+
+        static void PlaceRoomProp(Transform room, string path, Vector3 fallbackSize, Color colour, string name,
+            Vector3 localPos, float yaw)
+        {
+            var go = ArtLookup.Spawn(path, PrimitiveType.Cube, fallbackSize, colour, name);
+            go.transform.SetParent(room, false);
+            Quaternion orig = go.transform.localRotation;
+            go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f) * orig;
+            go.transform.localPosition = localPos;
+            Bounds b = PlacementHelper.WorldBounds(go);
+            go.transform.position += Vector3.up * (room.position.y - b.min.y);
+            Debug.Log("[DuneTools] room prop " + name + " bottom=" + PlacementHelper.WorldBounds(go).min.y.ToString("0.000") +
+                      " floor=" + room.position.y.ToString("0.000") + " up=" + go.transform.up.ToString("0.00"));
         }
 
         static void BuildSafeZones(Terrain terrain, GameObject tentA, GameObject tentB)
