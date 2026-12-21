@@ -27,9 +27,11 @@ namespace DuneGlider.UI
         public const float FrameInterval = 0.12f;   // seconds of real game time between frames
         // Reviewer fix: compare only inside the character's projected screen rectangle (crop), so a
         // frozen character fails even if the sky/sun drifts. T42's frozen full-frame score was ~0.0006.
+        // Calibrated from live runs: frozen baseline cropMean=0.00128 changed=0.02901 (fails both);
+        // real sequences min cropMean=0.00478 changed=0.08102 (guild_talk), others >0.012 / >0.13.
         public const float T42FrozenFullFrameDiff = 0.0006f;
-        public const float MinCropMotionDiff = 0.004f;      // crop mean RGB diff (0..1), >6x T42 frozen full-frame
-        public const float MinCropChangedFraction = 0.015f; // share of crop pixels visibly changed (> ~2/255 per channel)
+        public const float MinCropMotionDiff = 0.0025f;      // crop mean RGB diff (0..1), ~2x above frozen
+        public const float MinCropChangedFraction = 0.05f;   // changed crop pixels, ~1.7x above frozen
         public const int CropMarginPixels = 12;
 
         const float DayHour = 10f;
@@ -159,16 +161,16 @@ namespace DuneGlider.UI
             yield return null;
             Color32[] a = null, b = null;
             yield return CapturePng(null, camPos, look, fov, px => a = px, false);
-            RectInt rect = ScreenRect(character, boardGo);
+            RectInt rect = PhotoTourMotion.ScreenRect(cam, character, boardGo);
             yield return new WaitForSeconds(FrameInterval);
             yield return CapturePng(null, camPos, look, fov, px => b = px, false);
-            rect = Union(rect, ScreenRect(character, boardGo));
+            rect = PhotoTourMotion.Union(rect, PhotoTourMotion.ScreenRect(cam, character, boardGo));
             soraAnimator.enabled = true;
             yield return null;
 
             float cropDiff, cropChanged, fullDiff, fullChanged;
-            MotionStatsCrop(a, b, rect, out cropDiff, out cropChanged);
-            MotionStats(a, b, out fullDiff, out fullChanged);
+            PhotoTourMotion.Crop(a, b, rect, out cropDiff, out cropChanged);
+            PhotoTourMotion.Full(a, b, out fullDiff, out fullChanged);
             frozenCropMean = cropDiff;
             frozenCropChanged = cropChanged;
             frozenChecked = true;
@@ -217,10 +219,10 @@ namespace DuneGlider.UI
                 });
                 if (capture == 0 || capture == 3)
                 {
-                    RectInt r = ScreenRect(character, extra);
+                    RectInt r = PhotoTourMotion.ScreenRect(cam, character, extra);
                     if (r.width > 0 && r.height > 0)
                     {
-                        rect = hasRect ? Union(rect, r) : r;
+                        rect = hasRect ? PhotoTourMotion.Union(rect, r) : r;
                         hasRect = true;
                     }
                 }
@@ -228,8 +230,8 @@ namespace DuneGlider.UI
             }
             float diff, changed, fullDiff, fullChanged;
             if (!hasRect) rect = new RectInt(0, 0, PhotoTour.Width, PhotoTour.Height);
-            MotionStatsCrop(frame1, frame4, rect, out diff, out changed);
-            MotionStats(frame1, frame4, out fullDiff, out fullChanged);
+            PhotoTourMotion.Crop(frame1, frame4, rect, out diff, out changed);
+            PhotoTourMotion.Full(frame1, frame4, out fullDiff, out fullChanged);
             bool pass = diff >= MinCropMotionDiff && changed >= MinCropChangedFraction;
             if (!pass) AllPassed = false;
             string line = "sequence " + name + " crop=(" + rect.x + "," + rect.y + "," +
@@ -244,85 +246,6 @@ namespace DuneGlider.UI
                           " " + (pass ? "PASS" : "FAIL");
             checks.Add(line);
             Debug.Log("[PhotoTour] " + line);
-        }
-
-        // Projected screen rectangle of the character's renderers (plus optional board), with margin.
-        RectInt ScreenRect(Transform character, GameObject extra)
-        {
-            if (cam == null || character == null) return new RectInt();
-            float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
-            bool any = false;
-            var renderers = new List<Renderer>(character.GetComponentsInChildren<Renderer>(true));
-            if (extra != null)
-                renderers.AddRange(extra.GetComponentsInChildren<Renderer>(true));
-            foreach (var r in renderers)
-            {
-                if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
-                if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
-                Bounds b = r.bounds;
-                for (int cx = -1; cx <= 1; cx += 2)
-                    for (int cy = -1; cy <= 1; cy += 2)
-                        for (int cz = -1; cz <= 1; cz += 2)
-                        {
-                            Vector3 corner = b.center + Vector3.Scale(b.extents, new Vector3(cx, cy, cz));
-                            Vector3 vp = cam.WorldToViewportPoint(corner);
-                            if (vp.z <= 0f) continue;
-                            float px = vp.x * PhotoTour.Width, py = vp.y * PhotoTour.Height;
-                            minX = Mathf.Min(minX, px); maxX = Mathf.Max(maxX, px);
-                            minY = Mathf.Min(minY, py); maxY = Mathf.Max(maxY, py);
-                            any = true;
-                        }
-            }
-            if (!any) return new RectInt();
-            int x0 = Mathf.Clamp(Mathf.FloorToInt(minX) - CropMarginPixels, 0, PhotoTour.Width - 1);
-            int y0 = Mathf.Clamp(Mathf.FloorToInt(minY) - CropMarginPixels, 0, PhotoTour.Height - 1);
-            int x1 = Mathf.Clamp(Mathf.CeilToInt(maxX) + CropMarginPixels, 0, PhotoTour.Width - 1);
-            int y1 = Mathf.Clamp(Mathf.CeilToInt(maxY) + CropMarginPixels, 0, PhotoTour.Height - 1);
-            return new RectInt(x0, y0, Mathf.Max(1, x1 - x0), Mathf.Max(1, y1 - y0));
-        }
-
-        static RectInt Union(RectInt a, RectInt b)
-        {
-            if (a.width <= 0 || a.height <= 0) return b;
-            if (b.width <= 0 || b.height <= 0) return a;
-            int x0 = Mathf.Min(a.xMin, b.xMin), y0 = Mathf.Min(a.yMin, b.yMin);
-            int x1 = Mathf.Max(a.xMax, b.xMax), y1 = Mathf.Max(a.yMax, b.yMax);
-            return new RectInt(x0, y0, x1 - x0, y1 - y0);
-        }
-
-        public static void MotionStats(Color32[] a, Color32[] b, out float meanAbs, out float changedFraction)
-        {
-            MotionStatsCrop(a, b, new RectInt(0, 0, PhotoTour.Width, PhotoTour.Height),
-                out meanAbs, out changedFraction);
-        }
-
-        // Compare only pixels inside area (row-major bottom-up, matching Color32[] from GetPixels32).
-        public static void MotionStatsCrop(Color32[] a, Color32[] b, RectInt area,
-            out float meanAbs, out float changedFraction)
-        {
-            meanAbs = 0f;
-            changedFraction = 0f;
-            if (a == null || b == null || a.Length != b.Length || a.Length == 0) return;
-            int w = PhotoTour.Width, h = PhotoTour.Height;
-            if (w * h > a.Length) return;
-            int x0 = Mathf.Clamp(area.x, 0, w - 1), y0 = Mathf.Clamp(area.y, 0, h - 1);
-            int x1 = Mathf.Clamp(area.x + area.width, x0 + 1, w);
-            int y1 = Mathf.Clamp(area.y + area.height, y0 + 1, h);
-            long sum = 0, changed = 0, count = 0;
-            for (int y = y0; y < y1; y++)
-                for (int x = x0; x < x1; x++)
-                {
-                    int i = y * w + x;
-                    int dr = System.Math.Abs((int)a[i].r - b[i].r);
-                    int dg = System.Math.Abs((int)a[i].g - b[i].g);
-                    int db = System.Math.Abs((int)a[i].b - b[i].b);
-                    sum += dr + dg + db;
-                    if (dr + dg + db > 6) changed++;
-                    count++;
-                }
-            if (count == 0) return;
-            meanAbs = (float)(sum / (count * 3.0 * 255.0));
-            changedFraction = (float)(changed / (double)count);
         }
 
         IEnumerator CapturePng(string file, Vector3 pos, Vector3 look, float fov,

@@ -8,6 +8,7 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
+2026-12-21 | opencode | T44 | data-driven plateau city, 170 m wall ring, gate to home, 56 houses, 4 stalls, guild, city photo tour | cloud PASS | DONE
 2026-12-21 | opencode | T43 | fix T42 review: occlusion maps off, grounding, sand patches, loop clips, board stance, jump, guild room, terrain 1025, mouse look, photo-tour text | cloud PASS | DONE
 2026-12-20 | opencode | T42 | real body animation from Quaternius UAL for Sora + NPCs, code-built controllers, motion sequences | cloud PASS | DONE
 2026-12-20 | claude | T40+T41 | photo tour + art_v3 materials + Humanoid character rigs | cloud PASS | DONE
