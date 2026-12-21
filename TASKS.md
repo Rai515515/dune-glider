@@ -37,7 +37,7 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T40 | Photo tour: fixed runtime camera shots + heights log | DONE | claude 2026-12-20: PhotoTour.cs (-phototour only) + tools/phototour.sh; 13 PNGs 1600x900 + report.txt; photos in Builds/phototour (before copy Builds/phototour_before); cloud PASS 50586340913 + 50587240513 |
 | T41 | Art pipeline fix: materials + Humanoid rigs | DONE | claude 2026-12-20: 64 materials created, 59/59 art spawns got M_ materials, 7/7 character FBX Humanoid with avatar, 0 placeholders, 9/9 character instances humanoid=True; cloud PASS 50587240513 |
 | T42 | Real body animation from Quaternius UAL (Sora + NPCs) | DONE | opencode 2026-12-20: UAL1/UAL2 Unity FBX Humanoid (46+43 clips, avatars True); code-built Sora/NpcIdle/NpcGuard controllers in RebuildAll; SimpleWalkBob removed; BoardPose root-only; CharacterAnimMath + 6 tests; photo tour 49 PNGs (13 shots + seq_idle/walk/run/jump/slide/guild_talk 1..6); cloud PASS 50601797212 + 50602905120 |
-| T43 | Fix T42 review findings: blotches, floating, sequences, board, hearth, dunes | DOING | opencode 2026-12-21: start (T43 task add) |
+| T43 | Fix T42 review findings: blotches, floating, sequences, board, hearth, dunes | DONE | opencode 2026-12-21: all 10 items fixed, cloud PASS, photo tour PASS (54 PNGs, grounding 0 warnings) |
 
 ---
 

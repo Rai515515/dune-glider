@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # T40/T43: run the fetched Linux build with -phototour: 13 fixed photos + 5 material shots (tex_A..E)
-# + 36 sequence frames (54 PNGs at 1600x900) + report.txt; exits FAIL if a sequence is frozen.
+# + 36 sequence frames (54 PNGs at 1600x900) + report.txt; exits FAIL if a sequence is frozen
+# (frame 1 vs frame 4: mean difference + share of changed pixels).
 # The game log goes to the usual Linux player log: ~/.config/unity3d/<company>/<product>/Player.log
 # Usage: tools/phototour.sh
 set -u

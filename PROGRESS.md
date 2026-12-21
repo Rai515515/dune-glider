@@ -4,16 +4,16 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). Slice 1 complete; T39 Android/Web builds PASS; T42 real body animation (Quaternius UAL) DONE.
+Plan v3 (Courier, hero Sora). Slice 1 complete; T39 Android/Web builds PASS; T42 real body animation (Quaternius UAL) DONE; T43 T42 review fixes DONE.
 
 ## Last session
-- Date: 2026-12-20
+- Date: 2026-12-21
 - Tool: opencode
-- Task: T42
-- What was done: copied only the Unity FBX libraries + CC0 LICENSE.txt from Quaternius UAL1 and UAL2 (43 MB) into `Assets/ThirdParty/Quaternius/UAL1` and `/UAL2` (the zips were no longer in `~/Downloads`; used the already-extracted copies under `~/borrowed-seconds-3d/assets/third_party`, verified CC0). `UalImport.cs` imports both as Humanoid with avatars (UAL1 46 clips, UAL2 43 clips; all clip names logged in the cloud log). `AnimationBuilder.cs` (called from `RebuildAll`) builds `Sora`, `NpcIdle` and `NpcGuard` controllers from code. Sora blend: Idle_Loop / Walk_Loop / Jog_Fwd_Loop / Sprint_Loop (scaled to walkSpeed/runSpeed), Jump_Start / Jump_Loop / Jump_Land, BoardStance = Slide_Loop, idle during dialogue. NPCs: Idle_Loop (random start phase), guards Idle_FoldArms_Loop, Talk = Idle_Talking_Loop while that NPC's dialogue is open. Deleted `SimpleWalkBob.cs`; `BoardPose` now only leans/crouches the visual root and shows the board. Added `CharacterAnimMath` + 6 EditMode tests. Photo tour adds 36 sequence frames (`seq_idle/walk/run/jump/slide/guild_talk_1..6.png`). Cloud PASS (runs 50601797212, 50602905120). Fetched Linux build and ran photo tour: 49 PNGs (13 shots + 36 sequence frames) + `report.txt` in `Builds/phototour`; logs show controller + avatar=True for Sora and all 8 NPCs.
+- Task: T43
+- What was done: fixed all 10 T42 review items. Art v3: all `*_Occlusion` maps are defective, so `ArtV3Import` no longer wires `_OcclusionMap`/`_OCCLUSIONMAP` on any art_v3 material and clears leftovers (diagnosis shots `tex_A..E`). Grounding: new `PlacementHelper` flattens every placed footprint at once from the untouched dune (order-independent flat cores + blend margins, pieces on the same origin share one pad), then sets each piece's lowest renderer point on the ground and logs it; the editor build now reports 49 pieces, 0 warnings, max 0.085 m, and the runtime `Grounding check` PASS (0 warnings, 0.085 m). Sand patches are one conforming mesh re-sampled to the terrain. UAL clips force `loopTime`; `AlwaysAnimate`; sequences use 0.12 s real time and pass an automatic mean + changed-pixel motion check. Board uses `Crouch_Idle_Loop` under Sora's feet (3 candidates listed in the report). Jump uses Jump_Start -> Jump_Loop -> Jump_Land. Guild room turns fog off, has 4 warm lights and props, with a front camera. Terrain is 1025 + smoothing. Mouse-look code reviewed (desktop mouse wins, left-click re-locks) — no game bug found. Photo tour: 54 PNGs + `report.txt`, PASS.
 
 ## Next step
-Rahul sends `Builds/phototour` (including `seq_*.png`) to Claude to judge the new motion. Next task: none queued in TASKS.md — wait for Rahul's next task.
+Rahul sends `Builds/phototour` (18 shots + `tex_A..E` + 36 `seq_*.png` + `report.txt`) to Claude to confirm the fixes. Next queued task: T44 (city layout) — wait for Rahul's go.
 - APK: artifact `Build-Android` of run 50580564998 (kept 14 days from 2026-12-20).
 - Web: https://rai515515.github.io/dune-glider/
 - Photo tour rerun: `tools/phototour.sh` (needs a fetched Linux build; default log `~/.config/unity3d/RahulGames/DuneGlider/Player.log`).
