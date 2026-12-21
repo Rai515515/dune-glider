@@ -76,6 +76,18 @@ namespace DuneTools
             float[,] blendWT = new float[res, res];
             float reach = FlatPad + BlendMargin;
 
+            // Pieces placed on the same origin (home dome + its yard) must share one pad height,
+            // otherwise their overlapping flat footprints average into a small step.
+            var originSum = new Dictionary<long, float>();
+            var originCount = new Dictionary<long, int>();
+            foreach (var entry in placed)
+            {
+                if (entry.go == null) continue;
+                long key = OriginKey(entry.go.transform.position);
+                originSum[key] = (originSum.TryGetValue(key, out float sum) ? sum : 0f) + entry.target;
+                originCount[key] = (originCount.TryGetValue(key, out int count) ? count : 0) + 1;
+            }
+
             foreach (var entry in placed)
             {
                 if (entry.go == null) continue;
@@ -83,7 +95,9 @@ namespace DuneTools
                 Bounds local = entry.local;
                 float halfX = Mathf.Max(0.1f, local.size.x * 0.5f);
                 float halfZ = Mathf.Max(0.1f, local.size.z * 0.5f);
-                float targetNorm = Mathf.Clamp01((entry.target - tpos.y) / size.y);
+                long key = OriginKey(t.position);
+                float pieceTarget = originSum[key] / Mathf.Max(1, originCount[key]);
+                float targetNorm = Mathf.Clamp01((pieceTarget - tpos.y) / size.y);
                 Vector3 s = t.lossyScale;
                 float sx = Mathf.Max(0.001f, Mathf.Abs(s.x));
                 float sz = Mathf.Max(0.001f, Mathf.Abs(s.z));
@@ -167,6 +181,11 @@ namespace DuneTools
             }
             Debug.Log("[DuneTools] placement ground check: pieces=" + placed.Count + " warnings=" + warnings +
                       " maxAbsDiff=" + maxAbs.ToString("0.000") + "m");
+        }
+
+        static long OriginKey(Vector3 p)
+        {
+            return (long)Mathf.RoundToInt(p.x * 100f) * 1000000L + Mathf.RoundToInt(p.z * 100f);
         }
 
         static float SampleFootprintGround(Terrain terrain, Transform t, Bounds local)
