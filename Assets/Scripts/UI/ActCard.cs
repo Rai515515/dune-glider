@@ -11,6 +11,9 @@ namespace DuneGlider.UI
         float endTime;
         GUIStyle style;
 
+        // T48: text currently on the card (used by the playtest bot report).
+        public static string CurrentText => instance != null ? instance.text : null;
+
         public static void Show(string message, float seconds)
         {
             if (instance == null)
