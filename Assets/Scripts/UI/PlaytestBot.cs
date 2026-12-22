@@ -193,13 +193,6 @@ namespace DuneGlider.UI
             RenderTexture.ReleaseTemporary(rt);
             Destroy(tex);
             shotCount++;
-            // The final card is IMGUI, so also try a full-screen capture (includes the card) for that step.
-            if (name == "10_act1_complete")
-            {
-                ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "10_act1_complete_ui.png"));
-                yield return null;
-                yield return new WaitForEndOfFrame();
-            }
             yield return null;
         }
 
