@@ -17,7 +17,6 @@ namespace DuneGlider.UI
         public const int Height = 900;
         const float DayHour = 10f;
         const float NoonHour = 12f;
-
         Camera cam;
         Terrain terrain;
         DayNightCycle dayNight;
@@ -27,7 +26,6 @@ namespace DuneGlider.UI
         readonly List<string> heights = new List<string>();
         readonly List<string> seqFiles = new List<string>();
         readonly List<string> notes = new List<string>();
-
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
         {
@@ -37,10 +35,11 @@ namespace DuneGlider.UI
             if (!on) return;
             new GameObject("PhotoTour").AddComponent<PhotoTour>();
         }
-
         void Awake()
         {
             Application.runInBackground = true;
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
             outDir = ResolveOutDir();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = false;
@@ -70,7 +69,6 @@ namespace DuneGlider.UI
                 Destroy(c.gameObject);
             }
         }
-
         static string ResolveOutDir()
         {
             string[] args = System.Environment.GetCommandLineArgs();
@@ -81,7 +79,6 @@ namespace DuneGlider.UI
                 return Path.Combine(di.Parent.Parent.FullName, "phototour");
             return Path.Combine(Application.persistentDataPath, "phototour");
         }
-
         IEnumerator Start()
         {
             yield return null; // let scene Start() methods run
@@ -95,10 +92,9 @@ namespace DuneGlider.UI
                 yield break;
             }
             Directory.CreateDirectory(outDir);
+            PhotoTourFps.Reset();
             PhotoTourReport.MeasureCharacters(heights);
-
             var player = FindAnyObjectByType<PlayerMotor>();
-
             // 01-04: Sora at spawn (front, side, back, 6 m).
             if (player != null)
             {
@@ -112,7 +108,6 @@ namespace DuneGlider.UI
                 yield return Shot("sora_6m", pos + fwd * 6f + Vector3.up * 0.4f, pos, 45f, DayHour);
                 p.gameObject.SetActive(false);
             }
-
             // T43 item 1: material diagnosis shots tex_A..tex_E (Sora front + a city wall, same camera).
             if (player != null)
                 yield return PhotoTourMaterials.Run(terrain, player, Shot, notes);
@@ -188,12 +183,13 @@ namespace DuneGlider.UI
             seqFiles.AddRange(seq.files);
 
             WriteReport(seq);
+            bool passed = seq.AllPassed && !PhotoTourFps.Failed;
             Debug.Log("[PhotoTour] DONE " + outDir + " shots=" + shots.Count +
-                      " sequencesPass=" + seq.AllPassed);
+                      " sequencesPass=" + seq.AllPassed + " fpsPass=" + !PhotoTourFps.Failed);
             yield return null;
-            if (!seq.AllPassed)
+            if (!passed)
             {
-                Debug.LogError("[PhotoTour] FAIL: sequence motion check below threshold");
+                Debug.LogError("[PhotoTour] FAIL: sequence motion or FPS check below threshold");
                 Application.Quit(1);
                 yield break;
             }
@@ -215,6 +211,7 @@ namespace DuneGlider.UI
             yield return null; // let DayNightCycle apply the new hour
             cam.transform.position = pos;
             cam.transform.LookAt(look);
+            yield return PhotoTourFps.Measure(name);
 
             var rt = RenderTexture.GetTemporary(Width, Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             cam.targetTexture = rt;
@@ -283,6 +280,8 @@ namespace DuneGlider.UI
             foreach (var q in sur) sb.AppendLine(q);
             sb.AppendLine("Shots (camera position, look target, game hour, fov):");
             foreach (var s in shots) sb.AppendLine(s);
+            PhotoTourFps.AppendReport(sb);
+            PhotoTourPerfReport.AppendReport(sb);
             File.WriteAllText(Path.Combine(outDir, "report.txt"), sb.ToString());
         }
         Vector3 CityPoint(float angleOffset, float radius, float above)

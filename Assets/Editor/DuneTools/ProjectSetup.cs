@@ -44,10 +44,12 @@ namespace DuneTools
                 if (asset == null) continue;
                 bool mobile = QualitySettings.names[i].Contains("Mobile");
                 asset.shadowDistance = mobile ? 30f : 65f;
-                if (!mobile) asset.mainLightShadowmapResolution = 4096;
+                asset.mainLightShadowmapResolution = mobile ? 1024 : 4096;
+                asset.renderScale = mobile ? 0.8f : 1f;
                 EditorUtility.SetDirty(asset);
                 Debug.Log("[DuneTools] quality " + QualitySettings.names[i] + " shadowDistance=" + asset.shadowDistance +
-                          " shadowmap=" + asset.mainLightShadowmapResolution);
+                          " shadowmap=" + asset.mainLightShadowmapResolution +
+                          " renderScale=" + asset.renderScale);
             }
 
             AssetDatabase.SaveAssets();

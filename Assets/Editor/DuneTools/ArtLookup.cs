@@ -69,6 +69,7 @@ namespace DuneTools
                 var art = (GameObject)PrefabUtility.InstantiatePrefab(asset);
                 art.name = name;
                 ApplyArtMaterials(art, artPath);
+                EnsureLods(art);
                 Debug.Log("[ArtLookup] ART " + artPath);
                 return art;
             }
@@ -135,6 +136,35 @@ namespace DuneTools
                 assigned++;
             }
             Debug.Log("[ArtLookup] materials " + assigned + "/" + renderers + " " + artPath);
+        }
+
+        // T49: keep imported LODGroups enabled; if the model only has *_LODn renderers, add ArtLod.
+        static void EnsureLods(GameObject root)
+        {
+            var groups = root.GetComponentsInChildren<LODGroup>(true);
+            if (groups.Length > 0)
+            {
+                foreach (var g in groups) g.enabled = true;
+                return;
+            }
+            var list = new List<Renderer>();
+            var levels = new HashSet<int>();
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
+                var mf = r.GetComponent<MeshFilter>();
+                string n = mf != null && mf.sharedMesh != null ? mf.sharedMesh.name : r.name;
+                var m = Regex.Match(n, @"_LOD(\d+)$");
+                if (!m.Success) m = Regex.Match(r.name, @"_LOD(\d+)$");
+                if (!m.Success) continue;
+                list.Add(r);
+                levels.Add(int.Parse(m.Groups[1].Value));
+            }
+            if (list.Count == 0 || levels.Count < 2) return;
+            var lod = root.AddComponent<DuneGlider.World.ArtLod>();
+            lod.renderers = list.ToArray();
+            Debug.Log("[ArtLookup] T49 ArtLod " + root.name + " renderers=" + list.Count +
+                      " levels=" + levels.Count);
         }
 
         static Material PickMaterial(Dictionary<string, Material> mats, string fbxBase, string meshBase)
