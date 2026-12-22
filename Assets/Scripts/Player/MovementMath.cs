@@ -17,5 +17,15 @@ namespace DuneGlider.Player
         {
             return Mathf.Sqrt(2f * jumpHeight * Mathf.Abs(gravity));
         }
+
+        // Smoothly approaches a target flat velocity without overshooting (T47).
+        public static Vector3 Approach(Vector3 current, Vector3 target, float maxDelta)
+        {
+            if (maxDelta <= 0f) return current;
+            Vector3 delta = target - current;
+            float distance = delta.magnitude;
+            if (distance <= maxDelta || distance < 0.0001f) return target;
+            return current + delta / distance * maxDelta;
+        }
     }
 }

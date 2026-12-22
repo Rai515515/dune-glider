@@ -130,35 +130,35 @@ namespace DuneTools
             board.motion = slide;
 
             var toJump = loco.AddTransition(jumpStart);
-            toJump.hasExitTime = false; toJump.duration = 0.05f; toJump.hasFixedDuration = true;
+            toJump.hasExitTime = false; toJump.duration = 0.12f; toJump.hasFixedDuration = true;
             toJump.AddCondition(AnimatorConditionMode.If, 0f, "Airborne");
 
             var toBoard = loco.AddTransition(board);
-            toBoard.hasExitTime = false; toBoard.duration = 0.12f; toBoard.hasFixedDuration = true;
+            toBoard.hasExitTime = false; toBoard.duration = 0.22f; toBoard.hasFixedDuration = true;
             toBoard.AddCondition(AnimatorConditionMode.If, 0f, "Sliding");
 
             var toFall = jumpStart.AddTransition(jumpLoop);
-            toFall.hasExitTime = false; toFall.duration = 0.1f; toFall.hasFixedDuration = true;
+            toFall.hasExitTime = false; toFall.duration = 0.18f; toFall.hasFixedDuration = true;
             toFall.AddCondition(AnimatorConditionMode.Less, 0.1f, "VerticalSpeed");
 
             var jumpStartLand = jumpStart.AddTransition(jumpLand);
-            jumpStartLand.hasExitTime = false; jumpStartLand.duration = 0.05f; jumpStartLand.hasFixedDuration = true;
+            jumpStartLand.hasExitTime = false; jumpStartLand.duration = 0.12f; jumpStartLand.hasFixedDuration = true;
             jumpStartLand.AddCondition(AnimatorConditionMode.IfNot, 0f, "Airborne");
 
             var fallLand = jumpLoop.AddTransition(jumpLand);
-            fallLand.hasExitTime = false; fallLand.duration = 0.05f; fallLand.hasFixedDuration = true;
+            fallLand.hasExitTime = false; fallLand.duration = 0.12f; fallLand.hasFixedDuration = true;
             fallLand.AddCondition(AnimatorConditionMode.IfNot, 0f, "Airborne");
 
             var landToLoco = jumpLand.AddTransition(loco);
             landToLoco.hasExitTime = true; landToLoco.exitTime = 0.75f;
-            landToLoco.duration = 0.15f; landToLoco.hasFixedDuration = true;
+            landToLoco.duration = 0.25f; landToLoco.hasFixedDuration = true;
 
             var landToJump = jumpLand.AddTransition(jumpStart);
-            landToJump.hasExitTime = false; landToJump.duration = 0.05f; landToJump.hasFixedDuration = true;
+            landToJump.hasExitTime = false; landToJump.duration = 0.10f; landToJump.hasFixedDuration = true;
             landToJump.AddCondition(AnimatorConditionMode.If, 0f, "Airborne");
 
             var boardToLoco = board.AddTransition(loco);
-            boardToLoco.hasExitTime = false; boardToLoco.duration = 0.15f; boardToLoco.hasFixedDuration = true;
+            boardToLoco.hasExitTime = false; boardToLoco.duration = 0.25f; boardToLoco.hasFixedDuration = true;
             boardToLoco.AddCondition(AnimatorConditionMode.IfNot, 0f, "Sliding");
 
             Debug.Log("[AnimationBuilder] Sora controller: blend Idle=" + idle.name + " Walk=" + walk.name +
@@ -194,11 +194,11 @@ namespace DuneTools
             talk.motion = ClipOrFallback(clips, IdleTalk);
 
             var toTalk = idle.AddTransition(talk);
-            toTalk.hasExitTime = false; toTalk.duration = 0.2f; toTalk.hasFixedDuration = true;
+            toTalk.hasExitTime = false; toTalk.duration = 0.3f; toTalk.hasFixedDuration = true;
             toTalk.AddCondition(AnimatorConditionMode.If, 0f, "Talking");
 
             var toIdle = talk.AddTransition(idle);
-            toIdle.hasExitTime = false; toIdle.duration = 0.2f; toIdle.hasFixedDuration = true;
+            toIdle.hasExitTime = false; toIdle.duration = 0.3f; toIdle.hasFixedDuration = true;
             toIdle.AddCondition(AnimatorConditionMode.IfNot, 0f, "Talking");
 
             Debug.Log("[AnimationBuilder] NPC controller " + path + ": Idle=" + idleClip.name + " Talk=" + talk.motion.name);

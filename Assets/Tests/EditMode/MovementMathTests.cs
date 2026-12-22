@@ -26,5 +26,24 @@ namespace DuneGlider.Tests
         {
             Assert.AreEqual(6.93f, MovementMath.JumpVelocity(1.2f, -20f), 0.01f);
         }
+
+        [Test]
+        public void ApproachEasesTowardTargetWithoutOvershoot()
+        {
+            Vector3 target = new Vector3(4f, 0f, 0f);
+            Vector3 v = MovementMath.Approach(Vector3.zero, target, 2f);
+            Near(new Vector3(2f, 0f, 0f), v);
+            v = MovementMath.Approach(v, target, 2f);
+            Near(target, v);
+            v = MovementMath.Approach(v, target, 2f);
+            Near(target, v);
+        }
+
+        [Test]
+        public void ApproachStopsAtZero()
+        {
+            Vector3 v = MovementMath.Approach(new Vector3(1f, 0f, 0f), Vector3.zero, 2f);
+            Near(Vector3.zero, v);
+        }
     }
 }

@@ -16,9 +16,17 @@ namespace DuneGlider.CameraRig
         public float collisionRadius = 0.3f; // m
         public LayerMask collisionMask = ~0;
 
+        // T47: FOV widens gently as the player speeds up.
+        public float baseFov = 55f;
+        public float maxFov = 66f;
+        public float fovFullSpeed = 18f;
+        public float fovSmooth = 5f;
+
         // Set by scripts (e.g. the worm rumble) each frame; the camera shakes and then decays it.
         public static float Shake;
 
+        PlayerMotor motor;
+        SlideController slide;
         float yaw;
         float pitch = 15f;
         readonly RaycastHit[] hits = new RaycastHit[16];
@@ -29,6 +37,8 @@ namespace DuneGlider.CameraRig
         void Start()
         {
             if (target == null) return;
+            motor = target.GetComponent<PlayerMotor>();
+            slide = target.GetComponent<SlideController>();
             yaw = target.eulerAngles.y;
             transform.position = Pivot - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * distance;
             transform.LookAt(Pivot);
@@ -59,6 +69,14 @@ namespace DuneGlider.CameraRig
             transform.position = Vector3.Lerp(transform.position, goal,
                 1f - Mathf.Exp(-followSmooth * Time.deltaTime));
             transform.LookAt(pivot);
+
+            float speed = motor != null ? motor.CurrentSpeed : 0f;
+            if (slide != null && slide.IsSliding) speed = Mathf.Max(speed, slide.SlideSpeed);
+            float wantedFov = Mathf.Lerp(baseFov, maxFov, Mathf.Clamp01(speed / Mathf.Max(0.01f, fovFullSpeed)));
+            var camera = GetComponent<Camera>();
+            if (camera != null)
+                camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, wantedFov,
+                    1f - Mathf.Exp(-fovSmooth * Time.deltaTime));
 
             if (Shake > 0.0001f)
             {

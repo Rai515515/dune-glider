@@ -155,6 +155,18 @@ namespace DuneTools
             var reader = player.AddComponent<PlayerInputReader>();
             player.AddComponent<PlayerMotor>();
             player.AddComponent<SlideController>();
+            var spray = player.AddComponent<SlideSpray>();
+            var sprayMat = new Material(TestSceneBuilder.FindShaderOrFail("Universal Render Pipeline/Particles/Unlit"));
+            sprayMat.SetColor("_BaseColor", new Color(0.78f, 0.65f, 0.45f, 0.85f));
+            sprayMat.SetFloat("_Surface", 1f);
+            sprayMat.SetFloat("_Blend", 0f);
+            sprayMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            sprayMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            sprayMat.SetFloat("_ZWrite", 0f);
+            sprayMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            sprayMat.renderQueue = (int)RenderQueue.Transparent;
+            TestSceneBuilder.SaveAsset(sprayMat, folder + "/SlideSpray.mat");
+            spray.sprayMaterial = sprayMat;
             player.AddComponent<Health>();
             player.AddComponent<SurvivalMeters>();
             player.AddComponent<DebugHud>();

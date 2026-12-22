@@ -12,11 +12,14 @@ namespace DuneGlider.Player
         public float gravity = -20f;      // m/s²
         public float jumpHeight = 1.2f;   // m
         public float turnSpeed = 720f;    // degrees per second
+        public float acceleration = 20f;  // m/s² while a move key is held (T47)
+        public float deceleration = 26f;  // m/s² while stopping (T47)
         public Transform cameraTransform;
         public bool externalControl;      // true while another script (sliding) moves the player
 
         CharacterController controller;
         PlayerInputReader input;
+        Vector3 planarVelocity;
         float verticalSpeed;
 
         public Vector3 Velocity { get; private set; }
@@ -38,19 +41,30 @@ namespace DuneGlider.Player
         public void SetVelocity(Vector3 velocity)
         {
             Velocity = velocity;
+            planarVelocity = new Vector3(velocity.x, 0f, velocity.z);
             verticalSpeed = velocity.y;
         }
 
         void Update()
         {
             if (externalControl || input == null) return;
-            if (DialogueBox.IsOpen) { Velocity = Vector3.zero; return; }
+            if (DialogueBox.IsOpen)
+            {
+                planarVelocity = Vector3.zero;
+                Velocity = Vector3.zero;
+                return;
+            }
 
             float yaw = cameraTransform != null ? cameraTransform.eulerAngles.y : 0f;
             Vector3 direction = MovementMath.CameraRelative(input.Move, yaw);
-            Vector3 flat = direction * (input.SprintHeld ? runSpeed : walkSpeed);
+            Vector3 target = direction * (input.SprintHeld ? runSpeed : walkSpeed);
+            bool moving = direction.sqrMagnitude > 0.01f;
 
-            if (direction.sqrMagnitude > 0.01f)
+            // T47: ease in and out of movement instead of snapping to full speed.
+            float rate = moving ? acceleration : deceleration;
+            planarVelocity = MovementMath.Approach(planarVelocity, target, rate * Time.deltaTime);
+
+            if (moving)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation,
                     Quaternion.LookRotation(direction), turnSpeed * Time.deltaTime);
 
@@ -62,8 +76,8 @@ namespace DuneGlider.Player
             }
             verticalSpeed += gravity * Time.deltaTime;
 
-            controller.Move((flat + Vector3.up * verticalSpeed) * Time.deltaTime);
-            Velocity = new Vector3(flat.x, verticalSpeed, flat.z);
+            controller.Move((planarVelocity + Vector3.up * verticalSpeed) * Time.deltaTime);
+            Velocity = new Vector3(planarVelocity.x, verticalSpeed, planarVelocity.z);
         }
     }
 }

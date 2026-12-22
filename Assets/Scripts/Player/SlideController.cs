@@ -22,6 +22,8 @@ namespace DuneGlider.Player
         PlayerInputReader input;
         Vector3 direction;
         float verticalSpeed;
+        float lastSlope;
+        bool crestArmed;
         readonly RaycastHit[] hits = new RaycastHit[8];
 
         public bool IsSliding { get; private set; }
@@ -113,14 +115,26 @@ namespace DuneGlider.Player
                 if (downhill.sqrMagnitude > 0.001f)
                     direction = Vector3.Slerp(direction, downhill.normalized, 0.5f * dt).normalized;
 
-                SlideSpeed = SlideMath.StepSpeed(SlideSpeed, SignedSlope(normal, direction), dt, friction, maxSpeed);
+                float slope = SignedSlope(normal, direction);
+                SlideSpeed = SlideMath.StepSpeed(SlideSpeed, slope, dt, friction, maxSpeed);
                 SlideSpeed = SlideMath.Carve(SlideSpeed, steer, carveDrag, dt);
                 move = Vector3.ProjectOnPlane(direction, normal).normalized * SlideSpeed;
                 verticalSpeed = -5f;
 
+                // T47: small air off a crest when the downhill slope suddenly flattens.
+                if (slope > lastSlope + 2f) crestArmed = true;
+                if (crestArmed && lastSlope > 7f && slope < lastSlope - 5f && SlideSpeed > 10f)
+                {
+                    verticalSpeed = Mathf.Min(1.8f, SlideSpeed * 0.06f);
+                    crestArmed = false;
+                    move = direction * SlideSpeed;
+                }
+                lastSlope = slope;
+
                 if (input.JumpPressed)
                 {
                     verticalSpeed = MovementMath.JumpVelocity(motor.jumpHeight, motor.gravity) + crestLaunchBoost;
+                    crestArmed = false;
                     move = direction * SlideSpeed;
                 }
                 move.y += verticalSpeed;
@@ -154,6 +168,8 @@ namespace DuneGlider.Player
             SlideSpeed = 0f;
             LeanDegrees = 0f;
             Crouch01 = 0f;
+            lastSlope = 0f;
+            crestArmed = false;
         }
     }
 }
