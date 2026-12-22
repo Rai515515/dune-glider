@@ -7,7 +7,7 @@ namespace DuneGlider.World
     [RequireComponent(typeof(MeshFilter))]
     public class SandPatchField : MonoBehaviour
     {
-        public float lift = 0.05f;      // m above terrain
+        public float lift = 0.18f;      // m above terrain (stops distance z-fighting)
         public float refresh = 0.4f;    // s between terrain re-samples
 
         Mesh mesh;

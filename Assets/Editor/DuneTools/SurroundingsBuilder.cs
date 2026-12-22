@@ -39,6 +39,14 @@ namespace DuneTools
             water.transform.position = bank.transform.position;
             water.transform.rotation = bank.transform.rotation;
             if (!waterArt) water.transform.localScale = new Vector3(11f, 0.1f, 6.5f);
+            // The art water material is very dark; give the pool a readable blue surface.
+            var waterMat = SceneCommon.Lit(DesertTerrainBuilder.Folder, "OasisWaterMat",
+                new Color(0.10f, 0.34f, 0.46f));
+            waterMat.SetFloat("_Smoothness", 0.8f);
+            waterMat.SetFloat("_Metallic", 0.05f);
+            waterMat.EnableKeyword("_EMISSION");
+            waterMat.SetColor("_EmissionColor", new Color(0.02f, 0.08f, 0.10f));
+            foreach (var r in water.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = waterMat;
             var drink = water.AddComponent<Interactable>();
             drink.prompt = "Drink water";
             drink.range = 8f;
@@ -112,11 +120,9 @@ namespace DuneTools
                 "SafeRockEdge_Slab", 686f, 686f, 25f, new Vector3(2.2f, 1.2f, 2.2f));
             AddLocalBoxCollider(slab);
             slab.AddComponent<SafeZone>();
-            Place(terrain, ArtLookup.RockArch, new Vector3(12f, 6f, 3f), RockColour, "RockCluster_G_Arch", 686f, 672f, 20f, Vector3.one * 0.9f);
-            Place(terrain, ArtLookup.RockPillar, new Vector3(3f, 6f, 3f), RockColour, "RockCluster_G_PillarA", 674f, 678f, 15f, Vector3.one);
-            Place(terrain, ArtLookup.RockPillar, new Vector3(3f, 6f, 3f), RockColour, "RockCluster_G_PillarB", 699f, 679f, 70f, Vector3.one * 0.75f);
-            Place(terrain, ArtLookup.Rock, new Vector3(4f, 2f, 3f), RockColour, "RockCluster_G_BoulderA", 672f, 694f, 40f, Vector3.one * 1.5f);
-            Place(terrain, ArtLookup.RockBoulderB, new Vector3(3f, 2f, 3f), RockColour, "RockCluster_G_BoulderB", 699f, 694f, 120f, Vector3.one * 1.2f);
+            // Keep the safe ledge simple: the big slab is the walk-on safe rock. Extra tall rocks
+            // around it cut stepped shelves into the steep dune, so the six rock clusters A-F
+            // carry the other Rock_* types instead.
         }
 
         static readonly Vector2[] ScatterGrass =
@@ -155,10 +161,8 @@ namespace DuneTools
 
         static void BuildHomeDressing(Terrain terrain)
         {
-            float yaw = Mathf.Atan2(CityLayout.CenterX - 420f, CityLayout.CenterZ - 260f) * Mathf.Rad2Deg;
-            // Same origin/yaw as the dome + yard, so all three share one grounded pad.
-            Place(terrain, ArtLookup.SandDrift, new Vector3(16f, 2.2f, 13.6f), new Color(0.82f, 0.67f, 0.48f),
-                "HomeSandDrift", 420f, 260f, yaw, Vector3.one);
+            // The home dome and yard are already dressed by WorldPlacesBuilder. The old sand-drift
+            // piece left a hard circular skirt edge on the flat home pad, so it is not used.
         }
 
         static void BuildCampDressing(Terrain terrain)

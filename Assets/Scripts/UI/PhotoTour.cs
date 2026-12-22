@@ -146,7 +146,7 @@ namespace DuneGlider.UI
                 new Vector3(guild.x, floorY + 1.12f, guild.y + 8f), 52f, DayHour);
 
             // 10-11: Tent A and rebel camp (T46: dressed with extra camp props).
-            yield return ShotGround("checkpoint_tent_a", 635f, 636f, 3.2f, 650f, 650f, 1.8f, 60f, DayHour);
+            yield return ShotGround("checkpoint_tent_a", 639f, 639f, 2.8f, 650f, 650f, 1.7f, 55f, DayHour);
             yield return ShotGround("rebel_camp_leader", 1230f, 1232f, 4.2f, 1250f, 1252f, 1.4f, 60f, DayHour);
 
             // 12: oasis (T46: bank, pool, 3 palms, reeds, grass and well) + close pool/well view.

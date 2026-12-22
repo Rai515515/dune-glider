@@ -11,7 +11,7 @@ namespace DuneGlider.UI
         public static void Lines(List<string> lines)
         {
             int oasis = 0, palms = 0, reeds = 0, grass = 0, rocks = 0, scatterGrass = 0, scatterRocks = 0, campProps = 0;
-            bool bank = false, well = false, drift = false, safeEdge = false;
+            bool bank = false, well = false, safeEdge = false;
             var waterSource = Object.FindAnyObjectByType<WaterSource>();
             bool water = waterSource != null && waterSource.name == "OasisWater";
             if (water) oasis++;
@@ -24,7 +24,6 @@ namespace DuneGlider.UI
                 else if (n.StartsWith("OasisPalm_")) { palms++; oasis++; }
                 else if (n.StartsWith("OasisReed_")) { reeds++; oasis++; }
                 else if (n.StartsWith("OasisGrass_")) { grass++; oasis++; }
-                else if (n == "HomeSandDrift") drift = true;
                 else if (n.StartsWith("SafeRockEdge_")) safeEdge = true;
                 else if (n.StartsWith("RockCluster_"))
                 {
@@ -47,8 +46,8 @@ namespace DuneGlider.UI
                       " all6Types=" + allTypes + " (arch=" + arch + " cliff=" + cliff + " pillar=" + pillar +
                       " slab=" + slab + " boulderA=" + boulderA + " boulderB=" + boulderB + ")");
             lines.Add("T46 scatter: grass=" + scatterGrass + " rocks=" + scatterRocks +
-                      " homeDrift=" + drift + " campProps=" + campProps);
-            if (!(bank && water && palms >= 3 && well && allTypes && safeEdge && drift && campProps > 0))
+                      " campProps=" + campProps);
+            if (!(bank && water && palms >= 3 && well && allTypes && safeEdge && campProps > 0))
                 lines.Add("T46 SURROUNDINGS INCOMPLETE");
         }
     }
