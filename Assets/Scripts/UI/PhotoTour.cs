@@ -156,7 +156,7 @@ namespace DuneGlider.UI
             // T46: home side view with the sand drift; rock clusters and the edge safe rock.
             yield return ShotGround("home_yard_dressed", 422.5f, 274f, 5f, 420f, 260f, 1.8f, 55f, DayHour);
             yield return ShotGround("rock_arch_cluster", 503f, 108f, 4.5f, 520f, 132f, 1.5f, 55f, DayHour);
-            yield return ShotGround("rock_cliff_cluster", 895f, 470f, 6f, 930f, 432f, 2f, 55f, DayHour);
+            yield return ShotGround("rock_cliff_cluster", 910f, 452f, 5f, 930f, 432f, 2f, 55f, DayHour);
             yield return ShotGround("safe_rock_edge", 668f, 704f, 4f, 686f, 684f, 1.2f, 55f, DayHour);
 
             // 13: wide dune at noon.
@@ -249,10 +249,8 @@ namespace DuneGlider.UI
                           " fixed shots incl. city, light times, surroundings; " + seqFiles.Count + " animation frames)");
             sb.AppendLine("shots: " + shots.Count + " at " + Width + "x" + Height + " in " + outDir);
             sb.AppendLine("sequences: " + seqFiles.Count + " frames (" + string.Join(", ", seqFiles) + ")");
-            sb.AppendLine();
             sb.AppendLine("T43 material experiment (tex_A..tex_E):");
             foreach (var n in notes) sb.AppendLine(n);
-            sb.AppendLine();
             sb.AppendLine("Sequence motion check (crop to character screen rect; frame 1 vs frame 4; " +
                           "cropMean>=" + PhotoTourSequences.MinCropMotionDiff.ToString("0.00000") +
                           " cropChanged>=" + PhotoTourSequences.MinCropChangedFraction.ToString("0.00000") +
@@ -260,10 +258,12 @@ namespace DuneGlider.UI
                           PhotoTourSequences.T42FrozenFullFrameDiff.ToString("0.00000") + "):");
             foreach (var c in seq.checks) sb.AppendLine(c);
             sb.AppendLine("Sequence motion check result: " + (seq.AllPassed ? "PASS" : "FAIL"));
-            sb.AppendLine();
             sb.AppendLine("T43 board stance clip: " + BoardPose.StanceClip + " (candidates below)");
             foreach (var c in BoardPose.StanceCandidates) sb.AppendLine(c);
-            sb.AppendLine();
+            var rig = new List<string>();
+            PhotoTourRigReport.RigReport(FindAnyObjectByType<PlayerMotor>(), FindAnyObjectByType<ThirdPersonCamera>(), rig);
+            sb.AppendLine("Movement, camera and animation match (T47):");
+            foreach (var r in rig) sb.AppendLine(r);
             sb.AppendLine("Character heights (renderer-bounds, metres):");
             foreach (var h in heights) sb.AppendLine(h);
             sb.AppendLine();

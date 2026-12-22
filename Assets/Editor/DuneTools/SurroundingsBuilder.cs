@@ -41,12 +41,26 @@ namespace DuneTools
             if (!waterArt) water.transform.localScale = new Vector3(11f, 0.1f, 6.5f);
             // The art water material is very dark; give the pool a readable blue surface.
             var waterMat = SceneCommon.Lit(DesertTerrainBuilder.Folder, "OasisWaterMat",
-                new Color(0.10f, 0.34f, 0.46f));
+                new Color(0.09f, 0.40f, 0.55f));
             waterMat.SetFloat("_Smoothness", 0.8f);
             waterMat.SetFloat("_Metallic", 0.05f);
             waterMat.EnableKeyword("_EMISSION");
-            waterMat.SetColor("_EmissionColor", new Color(0.02f, 0.08f, 0.10f));
+            waterMat.SetColor("_EmissionColor", new Color(0.02f, 0.09f, 0.12f));
             foreach (var r in water.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = waterMat;
+            // T46 polish: the art water plane can be hidden under the bank rim; a flat blue surface
+            // just below the rim guarantees the pool reads as water from every angle.
+            var bankBounds = new Bounds(bank.transform.position, Vector3.zero);
+            bool bankAny = false;
+            foreach (var br in bank.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!bankAny) { bankBounds = br.bounds; bankAny = true; }
+                else bankBounds.Encapsulate(br.bounds);
+            }
+            float surfaceY = bankBounds.min.y + bankBounds.size.y * 0.88f;
+            var surface = SceneCommon.Shape(PrimitiveType.Cylinder, "OasisPoolSurface", waterMat, false);
+            surface.transform.position = new Vector3(bankBounds.center.x, surfaceY, bankBounds.center.z);
+            surface.transform.rotation = Quaternion.Euler(0f, 18f, 0f);
+            surface.transform.localScale = new Vector3(9.6f, 0.02f, 5.7f);
             var drink = water.AddComponent<Interactable>();
             drink.prompt = "Drink water";
             drink.range = 8f;
