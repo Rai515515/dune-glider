@@ -4,16 +4,16 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). Slice 1 complete; T39 Android/Web builds PASS; T42 real body animation (Quaternius UAL) DONE; T43 T42 review fixes DONE.
+Plan v3 (Courier, hero Sora). T44 city, T45 light, T46 surroundings, T47 feel, T48 playtest bot all DONE (cloud PASS 50953097031). T49 performance + Android sanity is last.
 
 ## Last session
-- Date: 2026-12-21
+- Date: 2026-12-22
 - Tool: opencode
-- Task: T43
-- What was done: fixed all 10 T42 review items. Art v3: all `*_Occlusion` maps are defective, so `ArtV3Import` no longer wires `_OcclusionMap`/`_OCCLUSIONMAP` on any art_v3 material and clears leftovers (diagnosis shots `tex_A..E`). Grounding: new `PlacementHelper` flattens every placed footprint at once from the untouched dune (order-independent flat cores + blend margins, pieces on the same origin share one pad), then sets each piece's lowest renderer point on the ground and logs it; the editor build now reports 49 pieces, 0 warnings, max 0.085 m, and the runtime `Grounding check` PASS (0 warnings, 0.085 m). Sand patches are one conforming mesh re-sampled to the terrain. UAL clips force `loopTime`; `AlwaysAnimate`; sequences use 0.12 s real time and pass an automatic mean + changed-pixel motion check. Board uses `Crouch_Idle_Loop` under Sora's feet (3 candidates listed in the report). Jump uses Jump_Start -> Jump_Loop -> Jump_Land. Guild room turns fog off, has 4 warm lights and props, with a front camera. Terrain is 1025 + smoothing. Mouse-look code reviewed (desktop mouse wins, left-click re-locks) — no game bug found. Photo tour: 54 PNGs + `report.txt`, PASS.
+- Task: T46/T47/T48
+- What was done: T46 dressed oasis/rocks/scatter/home yard/camp + blue pool surface + cliff camera fix, phototour PASS 69 PNGs; T47 MovementMath accel/turn, animation blends, speed FOV, look-while-moving PASS, board gap 0.000m PASS, crest air/slide spray, motion sequences PASS; T48 `tools/playtest.sh` ran real game 10/10 PASS in 437s with report.txt + 10 PNGs. T49 work started: ArtLod fallback + EnsureLods, PlatformQuality runtime, ProjectSetup mobile values, PhotoTour FPS at every spot + LOD/quality report.
 
 ## Next step
-Rahul sends `Builds/phototour` (18 shots + `tex_A..E` + 36 `seq_*.png` + `report.txt`) to Claude to confirm the fixes. Next queued task: T44 (city layout) — wait for Rahul's go.
+Run cloud for T49 (FPS log + LODs + mobile quality + Android workflow), confirm all photo spots ≥30 FPS and Android PASS, update docs and send Rahul final summary + 10 photos.
 - APK: artifact `Build-Android` of run 50580564998 (kept 14 days from 2026-12-20).
 - Web: https://rai515515.github.io/dune-glider/
 - Photo tour rerun: `tools/phototour.sh` (needs a fetched Linux build; default log `~/.config/unity3d/RahulGames/DuneGlider/Player.log`).

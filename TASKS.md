@@ -40,9 +40,9 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T43 | Fix T42 review findings: blotches, floating, sequences, board, hearth, dunes | DONE | opencode 2026-12-21: all 10 items fixed, cloud PASS, photo tour PASS (54 PNGs, grounding 0 warnings) |
 | T44 | City rebuild | DONE | opencode 2026-12-21: CityLayout data (R85 m ring, gate to home, 4 streets, 56 houses, 4 stalls, guild), plateau flat core, 60 PNG photo tour PASS, grounding 0 warnings; cloud PASS 50776573345 |
 | T45 | Light and atmosphere | DONE | opencode 2026-12-22: warm sun/soft shadows, ACES + bloom + warm grade volume, PC_Renderer SSAO active, blue-sky fix + dawn/noon/dusk/night palettes, two sand layers, 33+36 photo tour PASS |
-| T46 | Surroundings | TODO | Dress oasis, rock clusters/safe zone, sparse scatter, home yard, rebel camp with existing art; grounded and photos |
-| T47 | Movement, camera, animation feel | TODO | Smooth move/turn, animation blends, no foot slide, camera lag/FOV, mouse-look while moving, board stance/lean/tilt/air/spray |
-| T48 | Full playthrough bot | TODO | `-playtest` bot drives real game home → city → guild job → tent A → territory warn 1–4 → die → respawn → Rebel Leader; logs/timings/shots; all PASS |
+| T46 | Surroundings | DONE | opencode 2026-12-22: oasis (bank/blue pool surface/3 palms/reeds/grass/well), 30-piece rock clusters + safe edge, scatter, home yard, camp props; grounding 196 pieces 0 warnings; 69-photo tour PASS; cloud PASS 50953097031 |
+| T47 | Movement, camera, animation feel | DONE | opencode 2026-12-22: MovementMath accel/decel, gentler anim blends, camera FOV 55→66, look-while-moving PASS, board gap 0.000m PASS, crest air + slide spray, motion sequences PASS; cloud PASS 50953097031 |
+| T48 | Full playthrough bot | DONE | opencode 2026-12-22: tools/playtest.sh drives real game 10/10 PASS in one run (437s): wake→city→guild stairs/job→exit→tent A→warnings 1-4→death/respawn at A with cargo→Rebel Leader→Act 1 complete; report+10 PNGs; cloud PASS 50953097031 |
 | T49 | Performance + Android sanity | TODO | FPS at each photo spot, art LODs, sensible code-set Android quality; no spot under 30 FPS; Android cloud PASS |
 
 ---

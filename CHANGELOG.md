@@ -8,6 +8,9 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
+2026-12-22 | opencode | T48 | -playtest bot drives real game 10/10 PASS in one run + report/10 shots | cloud PASS | DONE
+2026-12-22 | opencode | T47 | smooth accel/turn, anim blends, camera FOV speed feel, look-while-moving, board gap 0, slide spray | cloud PASS | DONE
+2026-12-22 | opencode | T46 | oasis pool blue surface, rock clusters + safe edge, scatter, home yard, camp props; grounding PASS | cloud PASS | DONE
 2026-12-22 | opencode | T45 | sky tint scattering fix, dawn/noon/dusk/night palettes, ACES/bloom/warm grade, SSAO report, two sand layers, 69-photo tour PASS | cloud PASS | DONE
 2026-12-21 | opencode | T44 | data-driven plateau city, 170 m wall ring, gate to home, 56 houses, 4 stalls, guild, city photo tour | cloud PASS | DONE
 2026-12-21 | opencode | T43 | fix T42 review: occlusion maps off, grounding, sand patches, loop clips, board stance, jump, guild room, terrain 1025, mouse look, photo-tour text | cloud PASS | DONE
