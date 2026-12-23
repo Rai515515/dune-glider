@@ -64,8 +64,8 @@ namespace DuneGlider.UI
                 Bar(40f, "Water", meters.Water, new Color(0.25f, 0.55f, 0.95f));
                 Bar(62f, "Food", meters.Food, new Color(0.95f, 0.6f, 0.2f));
                 Bar(84f, "Health", health.Current, new Color(0.85f, 0.2f, 0.2f));
-                string warning = meters.IsWaterLow ? "Thirsty" : meters.IsFoodLow ? "Hungry" : null;
-                if (warning != null) GUI.Label(new Rect(16f, 108f, 200f, 30f), warning, label);
+                string warning = meters.Freezing ? "Freezing: find a tent, camp or city" : meters.IsWaterLow ? "Thirsty" : meters.IsFoodLow ? "Hungry" : null;
+                if (warning != null) GUI.Label(new Rect(16f, 108f, 420f, 30f), warning, label);
             }
 
             if (courier != null)
@@ -78,6 +78,9 @@ namespace DuneGlider.UI
                         ", due " + DayClock.Format(job.dueHour);
                     GUI.Label(new Rect(16f, 152f, 640f, 28f), cargo, label);
                 }
+                else GUI.Label(new Rect(16f, 152f, 640f, 28f), courier.Data.Goal(), label);
+                if (!PlayerInputReader.TouchMode)
+                    GUI.Label(new Rect(16f, 176f, 300f, 28f), "[M] map   [B] bag", label);
             }
 
             if (Time.frameCount - promptFrame <= 1)
@@ -97,7 +100,7 @@ namespace DuneGlider.UI
                 GUI.color = new Color(0f, 0f, 0f, 0.45f);
                 GUI.DrawTexture(new Rect(width - 236f, 10f, 222f, 56f), Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(width - 226f, 12f, 202f, 26f), DayClock.Format(hour), right);
+                GUI.Label(new Rect(width - 226f, 12f, 202f, 26f), "Day " + DayClock.DayNumber(dayNight.realSeconds) + "   " + DayClock.Format(hour), right);
                 if (night) GUI.color = new Color(1f, 0.3f, 0.25f);
                 GUI.Label(new Rect(width - 226f, 36f, 202f, 26f), line2, right);
                 GUI.color = Color.white;

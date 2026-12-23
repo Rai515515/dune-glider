@@ -1,0 +1,76 @@
+// T66: a person who hands out and receives deliveries after Act 1 (Rebel Leader, Oasis Elder, Hessa).
+using System.Collections.Generic;
+using DuneGlider.Courier;
+using DuneGlider.UI;
+using UnityEngine;
+
+namespace DuneGlider.World
+{
+    [RequireComponent(typeof(Interactable))]
+    public class ClientTalk : MonoBehaviour
+    {
+        public string id = JobBook.Hessa;
+        public string speaker = "Hessa";
+        public string[] strangerLines;    // before Act 1 is done (empty = another script talks then)
+        public string[] idleLines;        // nothing to hand over
+
+        CourierState courier;
+        DayNightCycle dayNight;
+
+        void Start()
+        {
+            courier = FindAnyObjectByType<CourierState>();
+            dayNight = FindAnyObjectByType<DayNightCycle>();
+            GetComponent<Interactable>().Used += OnUsed;
+        }
+
+        void OnUsed(GameObject who)
+        {
+            if (DialogueBox.IsOpen || courier == null) return;
+            if (!courier.Act1Done)
+            {
+                if (strangerLines != null && strangerLines.Length > 0)
+                    DialogueBox.Show(speaker, strangerLines, null, gameObject);
+                return;
+            }
+            if (courier.HasCargo && courier.CurrentJob.targetId == id) { Receive(); return; }
+            var offers = JobBook.OffersFrom(courier.Data, id);
+            if (offers.Count > 0 && !courier.HasCargo) { Offer(courier, speaker, offers[0], gameObject); return; }
+            DialogueBox.Show(speaker, idleLines, null, gameObject);
+        }
+
+        void Receive()
+        {
+            var job = courier.CurrentJob;
+            bool ending = job.id == JobBook.FinalId;
+            DialogueBox.Show(speaker, job.doneLines, () =>
+            {
+                int before = courier.Data.Chapter;
+                int earned = courier.CompleteJob(dayNight != null ? dayNight.Hour : 12f);
+                if (ending) { ActCard.Story(JobBook.Ending, 5.5f); return; }
+                string text = "+" + earned + " coins";
+                if (job.trustGroup >= 0) text += "\n" + Progress.GroupNames[job.trustGroup] + " trust you more";
+                if (before == 2 && courier.Data.Chapter == 3) text = "ALL THREE TRUST YOU\nThe Guild Master is waiting";
+                ActCard.Show(text, 4f);
+            }, gameObject);
+        }
+
+        // Lines first, then a clear yes or no. Also used by the guild board.
+        public static void Offer(CourierState courier, string speaker, DeliveryJob job, GameObject owner)
+        {
+            DialogueBox.Show(speaker, job.offerLines, () => ChoiceMenu.Show(
+                job.cargoName + " to " + job.targetName, Terms(courier, job), new List<ChoiceMenu.Row>
+                {
+                    new ChoiceMenu.Row("Take it", null, "Late work pays half.", true, () => courier.TakeJob(job)),
+                    new ChoiceMenu.Row("Not now", null, "The offer stays open.", true, null)
+                }), owner);
+        }
+
+        public static string Terms(CourierState courier, DeliveryJob job)
+        {
+            return "Pays " + courier.Data.PayFor(job) + " coins. Due " + DayClock.Format(job.dueHour) + ". " +
+                   (job.wormPull > 1f ? "Worms smell this from far away." :
+                    job.wormPull > 0f ? "Worms smell this cargo." : "Ordinary cargo: worms only hear you.");
+        }
+    }
+}

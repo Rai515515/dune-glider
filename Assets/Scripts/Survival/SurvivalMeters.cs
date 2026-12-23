@@ -20,6 +20,7 @@ namespace DuneGlider.Survival
 
         public float Water { get; private set; } = SurvivalMath.Max;
         public float Food { get; private set; } = SurvivalMath.Max;
+        public bool Freezing { get; set; }       // T70: set by NightCold; the cold stops healing
         public bool IsWaterLow => SurvivalMath.IsLow(Water);
         public bool IsFoodLow => SurvivalMath.IsLow(Food);
 
@@ -55,7 +56,7 @@ namespace DuneGlider.Survival
                 SurvivalMath.StarvationDamagePerSecond(Water, waterZeroSeconds, graceSeconds, starveDamagePerSecond),
                 SurvivalMath.StarvationDamagePerSecond(Food, foodZeroSeconds, graceSeconds, starveDamagePerSecond));
             if (damage > 0f) health.TakeDamage(damage * dt);
-            else if (!IsWaterLow && !IsFoodLow) health.Heal(healPerSecond * dt);
+            else if (!IsWaterLow && !IsFoodLow && !Freezing) health.Heal(healPerSecond * dt);
         }
     }
 }

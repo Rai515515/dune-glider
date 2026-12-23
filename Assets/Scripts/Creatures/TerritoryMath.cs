@@ -40,17 +40,23 @@ namespace DuneGlider.Creatures
             return Mathf.Clamp01(1f - distance / radius);
         }
 
-        // Alert rises inside the territory (faster with noise and cargo) and drains outside or on rock.
-        public static float AlertStep(float alert, float noise, bool carrying, float depth01, bool onRock, float dt)
+        // T66: cargoPull 0 = ordinary cargo or none, 1 = Powder of Petals, more = a bigger load.
+        public static float AlertStep(float alert, float noise, float cargoPull, float depth01, bool onRock, float dt)
         {
             float depth = Mathf.Clamp01(depth01);
             if (onRock)
                 alert -= 0.3f * dt;
             else if (depth > 0f)
-                alert += (noise * 0.06f + (carrying ? 0.12f : 0f)) * (0.5f + depth) * dt;
+                alert += (noise * 0.06f + Mathf.Max(0f, cargoPull) * 0.12f) * (0.5f + depth) * dt;
             else
                 alert -= 0.08f * dt;
             return Mathf.Clamp01(alert);
+        }
+
+        // Alert rises inside the territory (faster with noise and cargo) and drains outside or on rock.
+        public static float AlertStep(float alert, float noise, bool carrying, float depth01, bool onRock, float dt)
+        {
+            return AlertStep(alert, noise, carrying ? 1f : 0f, depth01, onRock, dt);
         }
 
         // 0 quiet, 1 sand, 2 rumble, 3 birds, 4 spray.

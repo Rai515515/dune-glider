@@ -121,10 +121,13 @@ namespace DuneGlider.Creatures
             Vector3 player = input.transform.position;
             Vector2 flat = new Vector2(player.x, player.z);
             bool onSafe = SafeZoneQuery.OnSafeRock(player);
-            bool carrying = courier != null && courier.HasCargo;
+            // T66/T67: only the powder draws worms; the sealed case and quiet wraps help.
+            float pull = courier != null && courier.HasCargo
+                ? courier.CurrentJob.wormPull * ItemBook.CargoScale(courier.Data) : 0f;
             bool sliding = slide != null && slide.IsSliding;
             float speed = sliding ? slide.SlideSpeed : (motor != null ? motor.CurrentSpeed : 0f);
-            float noise = WormMath.PlayerNoise(sliding, input.SprintHeld, speed);
+            float noise = WormMath.PlayerNoise(sliding, input.SprintHeld, speed) *
+                (courier != null ? ItemBook.NoiseScale(courier.Data) : 1f);
             float depth = TerritoryMath.Depth01(flat, territoryCenter, territoryRadius);
 
             // Night makes the alert rise 1.5x faster.
@@ -134,7 +137,7 @@ namespace DuneGlider.Creatures
             if (finalTimer <= 0f)
             {
                 float before = alert;
-                alert = TerritoryMath.AlertStep(alert, noise, carrying, depth, onSafe, dt);
+                alert = TerritoryMath.AlertStep(alert, noise, pull, depth, onSafe, dt);
                 if (gain > 1f && alert > before)
                     alert = Mathf.Clamp01(before + (alert - before) * gain);
             }

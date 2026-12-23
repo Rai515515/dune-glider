@@ -44,6 +44,8 @@ namespace DuneTools
             camp.transform.position = spawn;
             player.AddComponent<RespawnManager>().camp = camp.transform;
 
+            ProgressionBuilder.Build(terrain, player); // T66-T71: clients, shops, beds, camp, map, saving
+
             // T46: the oasis water/art is built by SurroundingsBuilder in WorldPlacesBuilder.Build.
 
             BuildBurrower(terrain);

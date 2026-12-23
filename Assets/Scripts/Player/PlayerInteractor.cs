@@ -26,7 +26,8 @@ namespace DuneGlider.Player
         void OnSceneLoaded(Scene scene, LoadSceneMode mode) { Refresh(); }
 
         // Cache every interactable once rather than searching every frame.
-        void Refresh()
+        // T69: public, because a camp pitched during play adds a new one.
+        public void Refresh()
         {
             interactables.Clear();
             interactables.AddRange(FindObjectsByType<Interactable>(FindObjectsSortMode.None));
@@ -35,7 +36,7 @@ namespace DuneGlider.Player
 
         void Update()
         {
-            if (DialogueBox.IsOpen) { nearest = null; return; }
+            if (DialogueBox.IsOpen || DialogueBox.ClosedFrame == Time.frameCount) { nearest = null; return; }
             if (Time.time >= nextCheck)
             {
                 nextCheck = Time.time + checkInterval;

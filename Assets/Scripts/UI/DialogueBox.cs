@@ -19,7 +19,11 @@ namespace DuneGlider.UI
         PlayerInputReader input;
         GUIStyle speakerStyle, lineStyle, hintStyle;
 
-        public static bool IsOpen => instance != null && instance.open;
+        // True while anything that needs the player's hands is open: talking, a menu (T66) or the map (T71).
+        public static bool IsOpen => (instance != null && instance.open) || ChoiceMenu.IsOpen || MapScreen.IsOpen;
+
+        // T66: the press that closed a box or menu must not use the thing in front of Sora again.
+        public static int ClosedFrame = -1;
 
         // The GameObject whose dialogue is open (used by NpcAnimator to play the talk clip).
         public static GameObject Owner => instance != null && instance.open ? instance.owner : null;
@@ -70,6 +74,7 @@ namespace DuneGlider.UI
             index++;
             if (index < lines.Length) return;
             open = false;
+            ClosedFrame = Time.frameCount;
             var done = onDone;
             onDone = null;
             lines = null;

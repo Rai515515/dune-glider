@@ -11,13 +11,14 @@ namespace DuneGlider.Player
         public float mouseLookScale = 0.1f;      // degrees per mouse pixel
         public float gamepadLookSpeed = 180f;    // degrees per second at full stick
 
-        InputAction move, mouseLook, padLook, jump, sprint, slide, interact;
+        InputAction move, mouseLook, padLook, jump, sprint, slide, interact, map, bag;
 
         // Set every frame by TouchControls on phones.
         public static bool TouchMode;
         [System.NonSerialized] public Vector2 touchMove, touchLook;
         [System.NonSerialized] public bool touchSprint, touchSlide;
         [System.NonSerialized] public int touchJumpFrame = -1, touchInteractFrame = -1;
+        [System.NonSerialized] public int touchMapFrame = -1, touchBagFrame = -1;
 
         public Vector2 Move => Vector2.ClampMagnitude(move.ReadValue<Vector2>() + touchMove, 1f);
         // Phones also report fake mouse movement, so phones ignore the mouse; on desktop the mouse
@@ -37,6 +38,8 @@ namespace DuneGlider.Player
         public bool SlideHeld => slide.IsPressed() || touchSlide;
         public bool JumpPressed => jump.WasPressedThisFrame() || touchJumpFrame == Time.frameCount;
         public bool InteractPressed => interact.WasPressedThisFrame() || touchInteractFrame == Time.frameCount;
+        public bool MapPressed => map.WasPressedThisFrame() || touchMapFrame == Time.frameCount;
+        public bool BagPressed => bag.WasPressedThisFrame() || touchBagFrame == Time.frameCount;
 
         void Awake()
         {
@@ -51,6 +54,8 @@ namespace DuneGlider.Player
             sprint = Button("Sprint", "<Keyboard>/leftShift", "<Gamepad>/leftStickPress");
             slide = Button("Slide", "<Keyboard>/leftCtrl", "<Keyboard>/c", "<Gamepad>/buttonEast");
             interact = Button("Interact", "<Keyboard>/e", "<Gamepad>/buttonWest");
+            map = Button("Map", "<Keyboard>/m", "<Gamepad>/select");
+            bag = Button("Bag", "<Keyboard>/b", "<Gamepad>/buttonNorth");
         }
 
         static InputAction Button(string name, params string[] paths)
@@ -60,7 +65,7 @@ namespace DuneGlider.Player
             return action;
         }
 
-        InputAction[] All => new[] { move, mouseLook, padLook, jump, sprint, slide, interact };
+        InputAction[] All => new[] { move, mouseLook, padLook, jump, sprint, slide, interact, map, bag };
 
         void OnEnable() { foreach (var a in All) a.Enable(); }
         void OnDisable() { foreach (var a in All) a.Disable(); }
@@ -78,7 +83,7 @@ namespace DuneGlider.Player
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
             // Clicking the view locks the cursor again (web/desktop); mouse look stays independent of WASD.
             var mouse = Mouse.current;
-            if (!TouchMode && mouse != null && mouse.leftButton.wasPressedThisFrame &&
+            if (!TouchMode && !DuneGlider.UI.ChoiceMenu.IsOpen && mouse != null && mouse.leftButton.wasPressedThisFrame &&
                 Cursor.lockState != CursorLockMode.Locked)
                 Cursor.lockState = CursorLockMode.Locked;
         }

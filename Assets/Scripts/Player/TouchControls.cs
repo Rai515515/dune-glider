@@ -16,7 +16,9 @@ namespace DuneGlider.Player
         public float buttonSize = 132f;      // screen units: about half an inch on a 6-inch phone
         public float lookDegrees = 0.25f;    // camera degrees per screen unit dragged
 
-        enum Role { Stick, Look, Jump, Slide, Use }
+        public float smallButton = 84f;      // MAP and BAG (T71)
+
+        enum Role { Stick, Look, Jump, Slide, Use, Map, Bag }
 
         readonly Dictionary<int, Role> fingers = new Dictionary<int, Role>();
         PlayerInputReader input;
@@ -38,15 +40,18 @@ namespace DuneGlider.Player
                 case Role.Jump: return new Vector2(w - 90f, 600f);
                 case Role.Slide: return new Vector2(w - 230f, 630f);
                 case Role.Use: return new Vector2(w - 90f, 450f);
+                case Role.Map: return new Vector2(w - 60f, 122f);
+                case Role.Bag: return new Vector2(w - 156f, 122f);
                 default: return new Vector2(w - 370f, 610f);
             }
         }
 
+        float SizeOf(Role role) { return role == Role.Map || role == Role.Bag ? smallButton : buttonSize; }
+
         Role Pick(Vector2 p)
         {
-            float radius = buttonSize * 0.6f;
-            for (Role r = Role.Jump; r <= Role.Use; r++)
-                if (Vector2.Distance(p, Button(r)) < radius) return r;
+            for (Role r = Role.Jump; r <= Role.Bag; r++)
+                if (Vector2.Distance(p, Button(r)) < SizeOf(r) * 0.6f) return r;
             return p.x < Width * 0.4f ? Role.Stick : Role.Look;
         }
 
@@ -55,6 +60,11 @@ namespace DuneGlider.Player
             input.touchMove = Vector2.zero;
             input.touchLook = Vector2.zero;
             input.touchSprint = input.touchSlide = false;
+
+            // The map closes with any tap (T71).
+            if (MapScreen.IsOpen && Touch.activeTouches.Count > 0 &&
+                Touch.activeTouches[0].phase == TouchPhase.Began)
+                input.touchMapFrame = Time.frameCount;
 
             // While talking, the DialogueBox itself takes taps to advance lines.
             if (DialogueBox.IsOpen)
@@ -77,8 +87,11 @@ namespace DuneGlider.Player
                     role = Pick(p);
                     fingers[id] = role;
                     if (role == Role.Stick) stickCentre = stickKnob = p;
-                    if (role == Role.Jump) input.touchJumpFrame = Time.frameCount;
-                    if (role == Role.Use) input.touchInteractFrame = Time.frameCount;
+                    bool began = touch.phase == TouchPhase.Began;   // a finger still down from a menu must not press again
+                    if (began && role == Role.Jump) input.touchJumpFrame = Time.frameCount;
+                    if (began && role == Role.Use) input.touchInteractFrame = Time.frameCount;
+                    if (began && role == Role.Map) input.touchMapFrame = Time.frameCount;
+                    if (began && role == Role.Bag) input.touchBagFrame = Time.frameCount;
                 }
 
                 if (role == Role.Stick)
@@ -109,8 +122,9 @@ namespace DuneGlider.Player
             if (Screen.height > Screen.width)
                 GUI.Box(new Rect(Width / 2f - 180f, 300f, 360f, 50f), "Turn your phone sideways", label);
 
-            for (Role r = Role.Jump; r <= Role.Use; r++)
-                Box(Button(r), buttonSize, r.ToString().ToUpperInvariant());
+            if (DialogueBox.IsOpen) return;
+            for (Role r = Role.Jump; r <= Role.Bag; r++)
+                Box(Button(r), SizeOf(r), r.ToString().ToUpperInvariant());
 
             bool held = fingers.ContainsValue(Role.Stick);
             Vector2 centre = held ? stickCentre : new Vector2(150f, 570f);

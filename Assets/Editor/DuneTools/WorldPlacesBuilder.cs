@@ -95,7 +95,7 @@ namespace DuneTools
             };
         }
 
-        static GameObject SpawnNpc(Terrain terrain, string path, Color colour, string name, float x, float z,
+        internal static GameObject SpawnNpc(Terrain terrain, string path, Color colour, string name, float x, float z,
             float yaw, string speaker, string[] lines, bool talk)
         {
             return SpawnNpcAt(path, colour, name, x, Ground(terrain, x, z), z, yaw, speaker, lines, talk);
@@ -214,7 +214,7 @@ namespace DuneTools
                 {
                     "Welcome to the guild, Courier.",
                     "An urgent parcel: Powder of Petals for the Rebel Leader at the eastern camp.",
-                    "Have it in his hands by 20:00. Late work pays half."
+                    "Have it in her hands by 20:00. Late work pays half."
                 }, true);
             master.AddComponent<GuildJobGiver>();
             master.GetComponent<Interactable>().range = 4.5f; // the prompt shows on arrival
@@ -281,6 +281,8 @@ namespace DuneTools
             MakeSafeZone(terrain, "CheckpointA", tentA.transform.position.x, tentA.transform.position.z, 20f, 20f);
             MakeSafeZone(terrain, "CheckpointB", tentB.transform.position.x, tentB.transform.position.z, 20f, 20f);
             MakeSafeZone(terrain, "RebelCamp", 1250f, 1250f, 60f, 60f);
+            // T66: the oasis is a delivery place in the middle of worm ground, so its wet soil is safe.
+            MakeSafeZone(terrain, "Oasis", DesertTerrainBuilder.Oasis.x, DesertTerrainBuilder.Oasis.y, 38f, 38f);
             // T46: safe rock cluster just outside the worm territory edge (~232 m from 850,850).
             MakeSafeZone(terrain, "RockEdge", 686f, 686f, 26f, 26f);
         }

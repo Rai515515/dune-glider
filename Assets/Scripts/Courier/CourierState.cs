@@ -1,23 +1,43 @@
-// What the Courier is carrying right now, how much money they have, and story flags.
+// What the Courier is carrying right now, and the saved progress (money, trust, items, story).
 using System;
+using DuneGlider.World;
 using UnityEngine;
 
 namespace DuneGlider.Courier
 {
     public class CourierState : MonoBehaviour
     {
-        public DeliveryJob CurrentJob { get; private set; }
-        public int Money { get; private set; }
-        public bool Act1Done { get; set; }
-        public bool HasCargo => CurrentJob != null;
+        // T66: everything that is saved lives here; the rules are in Progress and JobBook.
+        public Progress Data { get; private set; } = new Progress();
+        public DeliveryJob CurrentJob => Data.hasJob ? Data.job : null;
+        public int Money => Data.money;
+        public bool HasCargo => Data.hasJob;
 
-        // Fires whenever cargo or money changes so the HUD can refresh.
+        public bool Act1Done
+        {
+            get => Data.act1Done;
+            set { Data.act1Done = value; Changed?.Invoke(); }
+        }
+
+        // Fires whenever cargo, money, items or story change so the HUD, gear and save can refresh.
         public event Action Changed;
+
+        DayNightCycle clock;
+
+        DayNightCycle Clock
+        {
+            get
+            {
+                if (clock == null) clock = FindAnyObjectByType<DayNightCycle>();
+                return clock;
+            }
+        }
 
         public void TakeJob(DeliveryJob job)
         {
             if (job == null || HasCargo) return;
-            CurrentJob = job;
+            if (Clock != null) job.dueReal = CourierMath.DueReal(Clock.realSeconds, job.dueHour);
+            Data.Take(job);
             Changed?.Invoke();
         }
 
@@ -26,12 +46,34 @@ namespace DuneGlider.Courier
         {
             if (CurrentJob == null) return 0;
             var job = CurrentJob;
-            bool late = CourierMath.IsLate(hourNow, job.dueHour);
-            int earned = CourierMath.Payout(job.payout, late);
-            Money += earned;
-            CurrentJob = null;
+            bool late = job.dueReal > 0f && Clock != null
+                ? Clock.realSeconds >= job.dueReal
+                : CourierMath.IsLate(hourNow, job.dueHour);
+            int earned = Data.Complete(late);
             Changed?.Invoke();
             return earned;
+        }
+
+        public bool Buy(Item item)
+        {
+            if (!Data.Buy(item)) return false;
+            Changed?.Invoke();
+            return true;
+        }
+
+        public bool UseUp(string itemId)
+        {
+            if (!Data.UseUp(itemId)) return false;
+            Changed?.Invoke();
+            return true;
+        }
+
+        // T68: puts a saved game back.
+        public void Restore(Progress saved)
+        {
+            Data = saved ?? new Progress();
+            Data.Repair();
+            Changed?.Invoke();
         }
     }
 }

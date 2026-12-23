@@ -66,7 +66,7 @@ namespace DuneGlider.CameraRig
         void LateUpdate()
         {
             if (target == null) return;
-            if (input != null)
+            if (input != null && !DuneGlider.UI.ChoiceMenu.IsOpen && !DuneGlider.UI.MapScreen.IsOpen)
             {
                 Vector2 look = input.Look;
                 yaw += look.x;

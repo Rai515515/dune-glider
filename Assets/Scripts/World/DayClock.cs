@@ -37,6 +37,12 @@ namespace DuneGlider.World
             return Mathf.Repeat(target - now, CycleSeconds);
         }
 
+        // T66: 1 on the first day. A day starts at 06:00.
+        public static int DayNumber(float realSeconds)
+        {
+            return Mathf.FloorToInt(Mathf.Max(0f, realSeconds) / CycleSeconds) + 1;
+        }
+
         public static bool IsNight(float hour)
         {
             float h = Mathf.Repeat(hour, 24f);

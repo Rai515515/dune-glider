@@ -9,6 +9,9 @@ namespace DuneGlider.UI
 
         string text;
         float endTime;
+        string[] pages;          // T66: more cards after this one, on a black screen
+        int page;
+        float pageSeconds;
         GUIStyle style;
 
         // T48: text currently on the card (used by the playtest bot report).
@@ -18,13 +21,32 @@ namespace DuneGlider.UI
         {
             if (instance == null)
                 instance = new GameObject("ActCard").AddComponent<ActCard>();
+            instance.pages = null;
             instance.text = message;
             instance.endTime = Time.time + Mathf.Max(0.1f, seconds);
         }
 
+        // T66: story cards one after the other on a black screen (the ending, "Day 3" after sleeping).
+        public static void Story(string[] messages, float secondsEach)
+        {
+            if (messages == null || messages.Length == 0) return;
+            Show(messages[0], secondsEach);
+            instance.pages = messages;
+            instance.page = 0;
+            instance.pageSeconds = Mathf.Max(0.1f, secondsEach);
+        }
+
         void Update()
         {
-            if (Time.time >= endTime) Destroy(gameObject);
+            if (Time.time < endTime) return;
+            if (pages != null && page + 1 < pages.Length)
+            {
+                text = pages[++page];
+                endTime = Time.time + pageSeconds;
+                return;
+            }
+            if (instance == this) instance = null;   // a new card may be shown before this one is gone
+            Destroy(gameObject);
         }
 
         void OnGUI()
@@ -47,6 +69,12 @@ namespace DuneGlider.UI
                 style.normal.textColor = Color.white;
             }
 
+            GUI.depth = -10;
+            if (pages != null)
+            {
+                GUI.color = Color.black;
+                GUI.DrawTexture(new Rect(0f, 0f, width, 720f), Texture2D.whiteTexture);
+            }
             GUI.color = new Color(0.04f, 0.03f, 0.02f, 0.78f);
             GUI.DrawTexture(new Rect(0f, 270f, width, 180f), Texture2D.whiteTexture);
             GUI.color = Color.white;

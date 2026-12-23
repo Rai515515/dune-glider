@@ -1,4 +1,4 @@
-// The Rebel Leader: takes the cargo if the Courier has it, pays out, and ends Act 1.
+// The Rebel Leader in Act 1: takes the first powder, pays out, and ends the act. After that ClientTalk takes over (T66).
 using DuneGlider.Courier;
 using DuneGlider.UI;
 using UnityEngine;
@@ -29,6 +29,7 @@ namespace DuneGlider.World
         void OnUsed(GameObject who)
         {
             if (DialogueBox.IsOpen || busy) return;
+            if (courier != null && courier.Act1Done) return;
             if (courier != null && courier.HasCargo)
             {
                 busy = true;
