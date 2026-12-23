@@ -8,6 +8,7 @@ using UnityEditor;
 using UnityEngine;
 using System.IO;
 using System.Linq;
+using DuneGlider.World;
 
 public class ArtV3Import : AssetPostprocessor
 {
@@ -24,18 +25,34 @@ public class ArtV3Import : AssetPostprocessor
         return p.Contains("/sora/") || p.Contains("/npc_");
     }
 
+    // T50: bumping this makes a cached cloud Library reimport the art with the new rules.
+    public override uint GetVersion() { return 2; }
+
     void OnPreprocessModel()
     {
         var name = Path.GetFileNameWithoutExtension(assetPath);
         if (!IsArtV3(assetPath)) return;
         var mi = (ModelImporter)assetImporter;
         mi.materialImportMode = ModelImporterMaterialImportMode.None;
-        if (IsCharacterModel(assetPath) || name.StartsWith("Sora") || name.StartsWith("NPC_"))
+        if (ArtRules.IsCreatureOrFx(assetPath))
+        {
+            mi.animationType = ModelImporterAnimationType.Generic;
+        }
+        else if (IsCharacterModel(assetPath) || name.StartsWith("Sora") || name.StartsWith("NPC_"))
         {
             mi.animationType = ModelImporterAnimationType.Human;
             mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             mi.importBlendShapes = true;
         }
+    }
+
+    void OnPreprocessAnimation()
+    {
+        if (!IsArtV3(assetPath) || !ArtRules.IsCreatureOrFx(assetPath)) return;
+        var mi = (ModelImporter)assetImporter;
+        var clips = mi.defaultClipAnimations;
+        foreach (var clip in clips) clip.loopTime = ArtRules.IsLoopClip(clip.name);
+        mi.clipAnimations = clips;
     }
 
     void OnPreprocessTexture()
@@ -47,6 +64,12 @@ public class ArtV3Import : AssetPostprocessor
         if (n.EndsWith("_MetallicSmoothness") || n.EndsWith("_Occlusion") || n.EndsWith("_Normal")) ti.sRGBTexture = false;
         if (n.EndsWith("_Albedo")) ti.alphaIsTransparency = n.Contains("Hair");
         ti.maxTextureSize = 2048;
+        // T50: keep hair cards from thinning out at distance.
+        if (n.Contains("Hair") && n.EndsWith("_Albedo"))
+        {
+            ti.mipMapsPreserveCoverage = true;
+            ti.alphaTestReferenceValue = 0.4f;
+        }
     }
 
     // Applies and reimports all character models so a cached Library cannot keep an old Generic rig.

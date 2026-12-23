@@ -2,6 +2,7 @@
 // T41: assigns the generated M_<Prefix> materials to every renderer of a spawned art model.
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using DuneGlider.World;
 using UnityEditor;
 using UnityEngine;
 
@@ -70,6 +71,7 @@ namespace DuneTools
                 art.name = name;
                 ApplyArtMaterials(art, artPath);
                 EnsureLods(art);
+                AddColliderModel(art, artPath);
                 Debug.Log("[ArtLookup] ART " + artPath);
                 return art;
             }
@@ -106,6 +108,16 @@ namespace DuneTools
                 var mat = AssetDatabase.LoadAssetAtPath<Material>(mp);
                 if (mat != null) mats[System.IO.Path.GetFileNameWithoutExtension(mp)] = mat;
             }
+            // T50: a model may use a shared set that lives in another folder (e.g. guild pieces).
+            foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { ArtV3Import.ArtRoot }))
+            {
+                string mp = AssetDatabase.GUIDToAssetPath(guid).Replace('\\', '/');
+                string key = System.IO.Path.GetFileNameWithoutExtension(mp);
+                if (mats.ContainsKey(key) || !key.StartsWith("M_") || ArtRules.SharedSetOf(key.Substring(2)) != key.Substring(2))
+                    continue;
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(mp);
+                if (mat != null) mats[key] = mat;
+            }
 
             int renderers = 0, assigned = 0;
             foreach (var r in root.GetComponentsInChildren<Renderer>(true))
@@ -119,10 +131,9 @@ namespace DuneTools
                     var mf = r.GetComponent<MeshFilter>();
                     if (mf != null) mesh = mf.sharedMesh;
                 }
-                string meshBase = mesh != null
-                    ? Regex.Replace(mesh.name, @"_LOD\d+$", "")
-                    : r.name;
-                Material mat = PickMaterial(mats, fbxBase, meshBase);
+                string meshBase = ArtRules.StripLod(mesh != null ? mesh.name : r.name);
+                string picked = ArtRules.PickMaterial(mats.Keys, fbxBase, meshBase);
+                Material mat = picked != null ? mats[picked] : null;
                 if (mat == null)
                 {
                     Debug.LogWarning("[ArtLookup] NO MATERIAL " + artPath + " renderer=" + r.name +
@@ -161,33 +172,30 @@ namespace DuneTools
                 levels.Add(int.Parse(m.Groups[1].Value));
             }
             if (list.Count == 0 || levels.Count < 2) return;
-            var lod = root.AddComponent<DuneGlider.World.ArtLod>();
+            var lod = root.AddComponent<ArtLod>();
             lod.renderers = list.ToArray();
             Debug.Log("[ArtLookup] T49 ArtLod " + root.name + " renderers=" + list.Count +
                       " levels=" + levels.Count);
         }
 
-        static Material PickMaterial(Dictionary<string, Material> mats, string fbxBase, string meshBase)
+        // T50: <Name>_Collider.fbx next to a model becomes an invisible MeshCollider on it.
+        static void AddColliderModel(GameObject root, string artPath)
         {
-            string fbxKey = "M_" + fbxBase;
-            if (mats.TryGetValue(fbxKey, out var byFbx)) return byFbx;
-            string meshKey = "M_" + meshBase;
-            if (mats.TryGetValue(meshKey, out var byMesh)) return byMesh;
-            string stripped = meshBase;
-            if (stripped.EndsWith("_L") || stripped.EndsWith("_R")) stripped = stripped.Substring(0, stripped.Length - 2);
-            if (mats.TryGetValue("M_" + stripped, out var byStrip)) return byStrip;
-            Material best = null;
-            string bestPrefix = "";
-            foreach (var kv in mats)
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ArtRules.ColliderPath(artPath));
+            if (asset == null) return;
+            var col = Object.Instantiate(asset, root.transform, false);
+            col.name = root.name + ArtRules.ColliderSuffix;
+            int added = 0;
+            foreach (var mf in col.GetComponentsInChildren<MeshFilter>(true))
             {
-                string prefix = kv.Key.StartsWith("M_") ? kv.Key.Substring(2) : kv.Key;
-                if (prefix.Length > bestPrefix.Length && meshBase.StartsWith(prefix))
-                {
-                    best = kv.Value;
-                    bestPrefix = prefix;
-                }
+                var renderer = mf.GetComponent<MeshRenderer>();
+                if (renderer != null) Object.DestroyImmediate(renderer);
+                if (mf.sharedMesh == null) continue;
+                mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                Object.DestroyImmediate(mf);
+                added++;
             }
-            return best;
+            Debug.Log("[ArtLookup] collider " + artPath + " meshes=" + added);
         }
     }
 }

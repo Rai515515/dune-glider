@@ -1,6 +1,7 @@
 // T43 item 2/3: places world pieces on real renderer bounds, flattens/smooths terrain under each
 // footprint, keeps the model's original rotation plus yaw, and logs bottom/ground gaps and up direction.
 using System.Collections.Generic;
+using DuneGlider.World;
 using UnityEngine;
 
 namespace DuneTools
@@ -45,7 +46,8 @@ namespace DuneTools
             float target = SampleFootprintGround(terrain, go.transform, local);
 
             float minOffsetY = WorldBounds(go).min.y; // root y is 0 here
-            go.transform.position = new Vector3(x, target - minOffsetY + GroundOffset, z);
+            bool pivot = HasSharedSetMesh(go);
+            go.transform.position = new Vector3(x, ArtRules.RootY(pivot, target, minOffsetY, GroundOffset), z);
 
             Bounds b = WorldBounds(go);
             float ground = Ground(terrain, b.center.x, b.center.z);
@@ -160,11 +162,14 @@ namespace DuneTools
                 if (!LocalBounds(entry.go, out local)) continue;
                 float target = SampleFootprintGround(terrain, t, local);
                 float minOffsetY = WorldBounds(entry.go).min.y - t.position.y;
-                t.position = new Vector3(t.position.x, target - minOffsetY + GroundOffset, t.position.z);
+                bool pivot = HasSharedSetMesh(entry.go);
+                t.position = new Vector3(t.position.x,
+                    ArtRules.RootY(pivot, target, minOffsetY, GroundOffset), t.position.z);
 
                 Bounds b = WorldBounds(entry.go);
                 float ground = Ground(terrain, b.center.x, b.center.z);
-                float diff = b.min.y - ground;
+                // T50: shared-set models sink below their pivot on purpose, so check the pivot instead.
+                float diff = (pivot ? t.position.y : b.min.y) - ground;
                 float abs = Mathf.Abs(diff);
                 if (abs > maxAbs) maxAbs = abs;
                 Vector3 up = t.up;
@@ -181,6 +186,13 @@ namespace DuneTools
             }
             Debug.Log("[DuneTools] placement ground check: pieces=" + placed.Count + " warnings=" + warnings +
                       " maxAbsDiff=" + maxAbs.ToString("0.000") + "m");
+        }
+
+        static bool HasSharedSetMesh(GameObject go)
+        {
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+                if (mf.sharedMesh != null && ArtRules.SharedSetOf(mf.sharedMesh.name) != null) return true;
+            return false;
         }
 
         static long OriginKey(Vector3 p)
