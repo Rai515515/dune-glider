@@ -40,7 +40,7 @@ namespace DuneTools
                 {
                     Place(terrain, walls[ArtRules.VariantIndex(i, walls.Count)], new Vector3(15.2f, 6.7f, 2.2f),
                         new Color(0.62f, 0.52f, 0.4f), "CityWall_" + i, p.x, p.y,
-                        CityLayout.WallYaw(i), new Vector3(CityLayout.WallScaleX, 1f, 1f));
+                        CityLayout.WallYaw(i), new Vector3(CityLayout.WallScaleX * 1.04f, 1f, 1f)); // T57: small overlap, no light gaps
                 }
             }
         }
@@ -160,6 +160,7 @@ namespace DuneTools
             bool art = AssetDatabase.LoadAssetAtPath<GameObject>(path) != null;
             var go = ArtLookup.Spawn(path, PrimitiveType.Cube, fallbackSize, colour, name);
             if (art) go.transform.localScale = artScale == default(Vector3) ? Vector3.one : artScale;
+            if (art) SolidArt.Add(go); // T57: walls, gate, houses, stalls and guild hall are solid
             return PlacementHelper.PlaceOnTerrain(terrain, go, x, z, yaw);
         }
 

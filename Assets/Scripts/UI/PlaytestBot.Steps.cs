@@ -81,7 +81,7 @@ namespace DuneGlider.UI
             yield return GoTo(new Vector3(center.x, 0f, center.y), 2f, 35f);
             yield return GoTo(new Vector3(gate.x, 0f, gate.y), 2f, 45f);
             Vector2 outDir = (gate - center).normalized;
-            Vector2 outside = center + outDir * 130f;
+            Vector2 outside = center + outDir * 100f; // 130 m is inside the home dome, which is solid since T57
             yield return GoTo(new Vector3(outside.x, 0f, outside.y), 3f, 30f);
             Transform tentA = FindTransform("CheckpointTent_A");
             Vector3 tentPos = tentA != null ? tentA.position : new Vector3(650f, 0f, 650f);

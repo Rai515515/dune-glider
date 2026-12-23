@@ -43,7 +43,7 @@ namespace DuneTools
             // Same origin and foot so the dome and its yard sit together.
             float yaw = YawTo(420f, 260f, CityLayout.CenterX, CityLayout.CenterZ);
             Place(terrain, ArtLookup.HomeDome, new Vector3(6f, 3.7f, 7.4f),
-                new Color(0.72f, 0.58f, 0.42f), "HomeDome", 420f, 260f, yaw, 8f);
+                new Color(0.72f, 0.58f, 0.42f), "HomeDome", 420f, 260f, yaw, 8f).AddSolid();
             Place(terrain, ArtLookup.BoardRack, new Vector3(7.2f, 2.4f, 5.1f),
                 new Color(0.6f, 0.45f, 0.3f), "HomeYard", 420f, 260f, yaw, 8f);
         }

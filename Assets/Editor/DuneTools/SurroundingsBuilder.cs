@@ -246,6 +246,7 @@ namespace DuneTools
             bool art = AssetDatabase.LoadAssetAtPath<GameObject>(path) != null;
             var go = ArtLookup.Spawn(path, PrimitiveType.Cube, fallbackSize, colour, name);
             if (art) go.transform.localScale = scale;
+            if (art && name.StartsWith("RockCluster_")) SolidArt.Add(go); // T57: rocks are solid
             return PlacementHelper.PlaceOnTerrain(terrain, go, x, z, yaw);
         }
     }
