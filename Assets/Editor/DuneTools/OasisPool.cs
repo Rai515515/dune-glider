@@ -6,9 +6,17 @@ namespace DuneTools
 {
     public static class OasisPool
     {
-        const float Rim = 0.08f;        // m the rim stands above the sand
+        const float Rim = 0.04f;        // m the rim stands above the sand
         const float HoleDepth = 1.8f;   // m; deeper than the pool floor so no sand shows inside
-        const float EdgeInside = 1.6f; // m the hole stays inside the rim (one terrain cell), so no gap shows
+        const float DeepInside = 1.9f;  // m inside the rim where the deep hole starts (more than one terrain cell)
+        const float ShallowInside = 0.9f; // m inside the rim where the sand only dips a little
+        const float Dip = 0.3f;         // m
+
+        static bool Within(Vector3 p, float a, float b)
+        {
+            float x = p.x / Mathf.Max(0.5f, a), z = p.z / Mathf.Max(0.5f, b);
+            return x * x + z * z <= 1f;
+        }
 
         public static void Dig(Terrain terrain)
         {
@@ -20,12 +28,14 @@ namespace DuneTools
 
             Bounds local = new Bounds();
             bool any = false;
+            Vector3 middle = at;
             foreach (var mf in bank.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null || !mf.sharedMesh.name.EndsWith("_LOD0") ||
                     mf.sharedMesh.name.Contains("Water")) continue;
                 if (!any) local = mf.sharedMesh.bounds; else local.Encapsulate(mf.sharedMesh.bounds);
                 any = true;
+                middle = mf.transform.TransformPoint(local.center);   // the outline is not centred on the pivot
                 mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;   // wade in, not through
             }
             if (!any) { Debug.LogWarning("[DuneTools] oasis bank mesh not found, pool not dug"); return; }
@@ -52,10 +62,11 @@ namespace DuneTools
                 {
                     var world = new Vector3(terrain.transform.position.x + ix * step, at.y,
                         terrain.transform.position.z + iz * step);
-                    Vector3 p = Quaternion.Inverse(bank.transform.rotation) * (world - at);
-                    float ex = p.x / Mathf.Max(0.5f, a - EdgeInside), ez = p.z / Mathf.Max(0.5f, b - EdgeInside);
-                    if (ex * ex + ez * ez > 1f) continue;
-                    h[iz, ix] = Mathf.Max(0f, h[iz, ix] - HoleDepth / data.size.y);
+                    Vector3 p = Quaternion.Inverse(bank.transform.rotation) * (world - new Vector3(middle.x, at.y, middle.z));
+                    float down = Within(p, a - DeepInside, b - DeepInside) ? HoleDepth
+                        : Within(p, a - ShallowInside, b - ShallowInside) ? Dip : 0f;
+                    if (down <= 0f) continue;
+                    h[iz, ix] = Mathf.Max(0f, h[iz, ix] - down / data.size.y);
                     dug++;
                 }
             data.SetHeights(0, 0, h);

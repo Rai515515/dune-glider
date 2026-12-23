@@ -36,9 +36,11 @@ namespace DuneTools
                 new Vector3(11f, 0.1f, 6.5f), WaterColour, "OasisWater");
             // Child of the bank: same origin/yaw (water plane sits below the bank rim) and it
             // follows the bank when FlattenAndGround() settles the pad height.
+            Quaternion waterTurn = water.transform.rotation;
             water.transform.SetParent(bank.transform, false);
             water.transform.position = bank.transform.position;
-            water.transform.rotation = bank.transform.rotation;
+            // T73: keep the model's own rotation, otherwise the sheet stands up like a wall.
+            water.transform.rotation = bank.transform.rotation * waterTurn;
             if (!waterArt) water.transform.localScale = new Vector3(11f, 0.1f, 6.5f);
             // The art water material is very dark; give the pool a readable blue surface.
             var waterMat = SceneCommon.Lit(DesertTerrainBuilder.Folder, "OasisWaterMat",
@@ -48,21 +50,9 @@ namespace DuneTools
             waterMat.EnableKeyword("_EMISSION");
             waterMat.SetColor("_EmissionColor", new Color(0.02f, 0.09f, 0.12f));
             foreach (var r in water.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = waterMat;
-            // T46 polish: the art water plane can be hidden under the bank rim; a flat blue surface
-            // just below the rim guarantees the pool reads as water from every angle.
-            var bankBounds = new Bounds(bank.transform.position, Vector3.zero);
-            bool bankAny = false;
-            foreach (var br in bank.GetComponentsInChildren<Renderer>(true))
-            {
-                if (!bankAny) { bankBounds = br.bounds; bankAny = true; }
-                else bankBounds.Encapsulate(br.bounds);
-            }
-            float surfaceY = bankBounds.min.y + bankBounds.size.y * 0.88f;
-            var surface = SceneCommon.Shape(PrimitiveType.Cylinder, "OasisPoolSurface", waterMat, false);
-            surface.transform.position = new Vector3(bankBounds.center.x, surfaceY, bankBounds.center.z);
-            surface.transform.rotation = Quaternion.Euler(0f, 18f, 0f);
-            surface.transform.localScale = new Vector3(9.6f, 0.02f, 5.7f);
-            surface.transform.SetParent(bank.transform, true); // T73: moves with the bank
+            // T73: the stand-in disc is gone; the real water sheet lies in the basin and shows from both sides.
+            waterMat.SetFloat("_Cull", 0f);
+            waterMat.doubleSidedGI = true;
             var drink = water.AddComponent<Interactable>();
             drink.prompt = "Drink water";
             drink.range = 8f;
