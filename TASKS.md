@@ -58,6 +58,14 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T61 | New dune shape: climbable ridges, sharp crests, small dunes, level ground for camps | DONE | Claude played the web build: Sora stuck behind her home on a 50+ degree sand wall |
 | T62 | Models stand at their own ground level | DONE | Claude played the web build: guild hall floated 2 m above the sand |
 | T63 | Guild room dressed (stone, pillars, beams, desk, shelves, lamps) | DONE | Claude played the web build: huge bare orange box; Duet's room still wins when its file exists |
+| T64 | Install Duet's 7 new people | DOING | checksums good, same 55 body bones as the old models, 24-38% fewer triangles |
+| T65 | Small textures for web and Android | DOING | web/Android half size + packed; PC unchanged; web page was 313 MB |
+| T66 | Jobs, trust, chapters 2-3, ending | DOING | Rahul 2026-12-23: start the rest of the game now. JobBook.cs = all jobs and words |
+| T67 | Shops, items, bag (B) | DOING | ItemBook.cs = prices and effects |
+| T68 | Save and load | DOING | saves by itself; "Start the game over" at the home bed |
+| T69 | Sleeping + own camp | DOING | beds at home and tents; camp kit from Tavi |
+| T70 | Night cold | DOING | cloak or shelter needed; lantern light |
+| T71 | Map (M) + target marker | DOING | worm grounds never shown |
 
 ---
 
@@ -285,3 +293,12 @@ Golden rule for T52-T55: use a new file if it exists; if not, the game works exa
 - **T54** `env_saferock/fbx/SafeRockShelf` replaces the 3 grey boxes (SafeZone kept). `env_guild` GuildRoom, GuildStair, GuildHatch, GuildDesk, GuildChair, HangingLamp replace the box room (teleporters, collision, Guild Master kept). `env_city` HouseSmallB/C, HouseTallB/C, WallSegmentB/C mixed in a fixed pattern.
 - **T55** If `sora/fbx/Sora_BoardClips.fbx` exists: blend Board_Ride_Loop, Board_CarveLeft_Loop, Board_CarveRight_Loop, Board_Tuck_Loop, Board_Air_Loop, Board_Land by lean and speed.
 - **T56** `tools/install_art.sh <ready folder>`: copies checked models into `Assets/Art/ArtV3` without `.blend` files, lists files named under "DELETE OLD FILES" in NOTES.md and shows the list before anything is removed.
+
+## T64-T71 - rest of the game, first playable pass (Rahul's go-ahead, 2026-12-23)
+Rahul: do not wait for the play test of Slice 1; build the progression of the whole game first, then tune the fun everywhere at once.
+- **Chapter 2:** Hessa (outside the gate), the Oasis Elder and the Rebel Leader each want 2 deliveries. First an ordinary run, then powder from the guild.
+- **Chapter 3:** one last shipment (400 coins, worms notice it faster), then the rebel ending as text cards, then free roam.
+- The guild board has 3 extra jobs each day. Trust pays 10% more per level, 5 levels.
+- Only powder draws worms by smell. Ordinary cargo does not.
+- Tune words and pay in `Courier/JobBook.cs`, prices and effects in `Courier/ItemBook.cs`, cold in `Survival/ColdMath.cs`.
+- Still open: real story scenes, more side stories, animals + knife, sound pass, the Elder's own model (Duet 8.3).

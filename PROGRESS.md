@@ -4,16 +4,16 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-T44-T48 and T50-T56 DONE (cloud PASS 51252827524). New HouseSmall and the sandworm are in the game. T49 still open: FPS list on the laptop.
+T64-T71 written (new people, smaller web textures, chapters 2-3, shops, items, saving, camping, night cold, map). Cloud result: see CHANGELOG. T49 still open: FPS list on the laptop.
 
 ## Last session
 - Date: 2026-12-23
 - Tool: claude (cloud chat; the laptop was off)
-- Task: T51-T55
-- What was done: installed HouseSmall + 6 City sets and Sandworm; FaceLife, SwingBones, WormStrike, BirdFlock; Art2/WormArt/GuildArt/BoardClipBuilder use new files when they exist and log "[Art2] using/missing". Cloud PASS. Not checked: how it looks in the running game.
+- Task: T64-T71
+- What was done: see TASKS.md "T64-T71". Not checked: how any of it looks or feels in the running game.
 
 ## Next step
-T49 on the laptop: `git pull --ff-only origin main`, `tools/ai.sh fetch-linux`, `tools/phototour.sh`, FPS list. Look at: house walls and awnings, blinking, the worm strike (Breach then Dive).
+Play the whole story in a real build (guild board, 6 trust jobs, last shipment, ending), then tune pay, distances and worm speed. Then T49.
 New art: join + sha256-check the zips, then `tools/install_art.sh <ready folder> <pack>`. Skip dune_old_* packs.
 - APK: artifact `Build-Android` of run 50580564998 (kept 14 days from 2026-12-20).
 - Web: https://rai515515.github.io/dune-glider/
