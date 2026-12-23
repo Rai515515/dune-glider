@@ -53,11 +53,11 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T56 | tools/install_art.sh | DONE | tools/install_art.sh used for T51 and T53 |
 | T57 | Solid walls, houses and rocks | DONE | Claude played the web build: Sora walked through the city wall and houses; light gaps between wall pieces |
 | T58 | Worm strike is seen; soft sand patches, puffs and birds | DONE | Claude played the web build: screen went black 1 s after the kill (strike lasts 3.7 s); hard square patches and particles |
-| T59 | Fuller city, trodden streets, trapdoor instead of the brown box, natural safe rocks | DOING | Claude played the web build: empty city, box at the guild door, cake-shaped hills |
-| T60 | Real riding stance on the board + riding camera | DOING | Claude played the web build: deep squat, one foot in the air, body floated above the board |
-| T61 | New dune shape: climbable ridges, sharp crests, small dunes, level ground for camps | DOING | Claude played the web build: Sora stuck behind her home on a 50+ degree sand wall |
-| T62 | Models stand at their own ground level | DOING | Claude played the web build: guild hall floated 2 m above the sand |
-| T63 | Guild room dressed (stone, pillars, beams, desk, shelves, lamps) | DOING | Claude played the web build: huge bare orange box; Duet's room still wins when its file exists |
+| T59 | Fuller city, trodden streets, trapdoor instead of the brown box, natural safe rocks | DONE | Claude played the web build: empty city, box at the guild door, cake-shaped hills |
+| T60 | Real riding stance on the board + riding camera | DONE | Claude played the web build: deep squat, one foot in the air, body floated above the board |
+| T61 | New dune shape: climbable ridges, sharp crests, small dunes, level ground for camps | DONE | Claude played the web build: Sora stuck behind her home on a 50+ degree sand wall |
+| T62 | Models stand at their own ground level | DONE | Claude played the web build: guild hall floated 2 m above the sand |
+| T63 | Guild room dressed (stone, pillars, beams, desk, shelves, lamps) | DONE | Claude played the web build: huge bare orange box; Duet's room still wins when its file exists |
 
 ---
 
