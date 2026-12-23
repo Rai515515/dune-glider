@@ -1,4 +1,4 @@
-// Builds the 1.5 km desert terrain from code: dunes, three rock plateaus and the oasis dip.
+// Builds the 1.5 km desert terrain from code: ground textures and blend here, the shape in DesertHeights.
 using System.IO;
 using DuneGlider.World;
 using UnityEditor;
@@ -28,14 +28,13 @@ namespace DuneTools
 
         public static readonly Vector2[] Rocks =
             { new Vector2(400f, 400f), new Vector2(1100f, 600f), new Vector2(700f, 1150f) };
-        const float RockFlat = 24f;       // m: level ground under the rock shelf
         public static readonly Vector2 Oasis = new Vector2(760f, 760f);
 
         [MenuItem("DuneTools/Build Desert Terrain")]
         public static void Build()
         {
             TestSceneBuilder.EnsureFolder(Folder);
-            var heights = BuildHeights();
+            var heights = DesertHeights.Build(Resolution, Size, Height, Seed);
 
             foreach (var path in new[]
             {
@@ -64,117 +63,6 @@ namespace DuneTools
             EditorUtility.SetDirty(data);
             AssetDatabase.SaveAssets();
             Debug.Log("[DuneTools] DESERT TERRAIN OK layers=3 detailTile=" + DetailTile + " macroTile=" + MacroTile);
-        }
-
-        // heights[z, x], each 0..1 of the terrain height.
-        static float[,] BuildHeights()
-        {
-            var h = new float[Resolution, Resolution];
-            float step = Size / (Resolution - 1);
-            for (int iz = 0; iz < Resolution; iz++)
-                for (int ix = 0; ix < Resolution; ix++)
-                    h[iz, ix] = DuneNoise.Height01(ix * step, iz * step, Seed) * 0.6f + 0.1f;
-            SmoothHeights(h);
-            foreach (var rock in Rocks) RaiseRockHill(h, step, rock);
-            FlattenCity(h, step);
-
-            ForCircle(Oasis, 30f, step, (ix, iz, d) =>
-                h[iz, ix] = Mathf.Max(0f, h[iz, ix] - 8f / Height * Mathf.SmoothStep(1f, 0f, d / 30f)));
-            return h;
-        }
-
-        // T59: a broad uneven rise under each safe rock (it used to be a round, steep, flat-topped "cake").
-        static void RaiseRockHill(float[,] h, float step, Vector2 rock)
-        {
-            float sum = 0f;
-            int count = 0;
-            ForCircle(rock, RockFlat, step, (ix, iz, d) => { sum += h[iz, ix]; count++; });
-            float top = sum / Mathf.Max(1, count) + 3f / Height;
-            ForCircle(rock, 92f, step, (ix, iz, d) =>
-            {
-                Vector2 dir = d > 0.01f ? (new Vector2(ix * step, iz * step) - rock) / d : Vector2.right;
-                float foot = 62f + 30f * Mathf.PerlinNoise(rock.x + dir.x * 1.4f + 5f, rock.y + dir.y * 1.4f + 5f);
-                float w = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(RockFlat, foot, d));
-                h[iz, ix] = Mathf.Lerp(h[iz, ix], top, w);
-            });
-        }
-
-        // T44: one level plateau under the whole walled city with smooth blended edges.
-        static void FlattenCity(float[,] h, float step)
-        {
-            const float flatRadius = 89f;    // m: wall ring (85 m) and gate footprints sit on dead-flat ground
-            const float blendRadius = 112f;  // m: smooth blend back to the natural dunes
-            float cx = CityLayout.CenterX, cz = CityLayout.CenterZ;
-            float sum = 0f;
-            int count = 0;
-            for (int iz = 0; iz < Resolution; iz++)
-                for (int ix = 0; ix < Resolution; ix++)
-                {
-                    float dx = ix * step - cx, dz = iz * step - cz;
-                    if (dx * dx + dz * dz <= flatRadius * flatRadius) { sum += h[iz, ix]; count++; }
-                }
-            if (count == 0) return;
-            float level = sum / count;
-
-            int minX = Mathf.Max(0, Mathf.FloorToInt((cx - blendRadius) / step));
-            int maxX = Mathf.Min(Resolution - 1, Mathf.CeilToInt((cx + blendRadius) / step));
-            int minZ = Mathf.Max(0, Mathf.FloorToInt((cz - blendRadius) / step));
-            int maxZ = Mathf.Min(Resolution - 1, Mathf.CeilToInt((cz + blendRadius) / step));
-            for (int iz = minZ; iz <= maxZ; iz++)
-                for (int ix = minX; ix <= maxX; ix++)
-                {
-                    float dx = ix * step - cx, dz = iz * step - cz;
-                    float d = Mathf.Sqrt(dx * dx + dz * dz);
-                    if (d <= flatRadius) h[iz, ix] = level;
-                    else if (d < blendRadius)
-                    {
-                        float t = (d - flatRadius) / (blendRadius - flatRadius);
-                        float w = 1f - Mathf.SmoothStep(0f, 1f, t);
-                        h[iz, ix] = Mathf.Lerp(h[iz, ix], level, w);
-                    }
-                }
-            Debug.Log("[DuneTools] city plateau flatRadius=" + flatRadius + " blendRadius=" + blendRadius +
-                      " level=" + (level * Height).ToString("0.00") + "m");
-        }
-
-        // T43 item 8: one 3x3 weighted smoothing pass on the raw dune noise (before rock/oasis carving)
-        // removes the small ridge steps while keeping the same dune shapes and places.
-        static void SmoothHeights(float[,] h)
-        {
-            int n = h.GetLength(0);
-            var tmp = new float[n, n];
-            for (int iz = 0; iz < n; iz++)
-                for (int ix = 0; ix < n; ix++)
-                {
-                    float sum = 0f, wsum = 0f;
-                    for (int dz = -1; dz <= 1; dz++)
-                        for (int dx = -1; dx <= 1; dx++)
-                        {
-                            int x = Mathf.Clamp(ix + dx, 0, n - 1);
-                            int z = Mathf.Clamp(iz + dz, 0, n - 1);
-                            float w = (dx == 0 ? 2f : 1f) * (dz == 0 ? 2f : 1f);
-                            sum += h[z, x] * w;
-                            wsum += w;
-                        }
-                    tmp[iz, ix] = sum / wsum;
-                }
-            for (int iz = 0; iz < n; iz++)
-                for (int ix = 0; ix < n; ix++)
-                    h[iz, ix] = tmp[iz, ix];
-        }
-
-        static void ForCircle(Vector2 centre, float radius, float step, System.Action<int, int, float> action)
-        {
-            int minX = Mathf.Max(0, Mathf.FloorToInt((centre.x - radius) / step));
-            int maxX = Mathf.Min(Resolution - 1, Mathf.CeilToInt((centre.x + radius) / step));
-            int minZ = Mathf.Max(0, Mathf.FloorToInt((centre.y - radius) / step));
-            int maxZ = Mathf.Min(Resolution - 1, Mathf.CeilToInt((centre.y + radius) / step));
-            for (int iz = minZ; iz <= maxZ; iz++)
-                for (int ix = minX; ix <= maxX; ix++)
-                {
-                    float d = Vector2.Distance(new Vector2(ix * step, iz * step), centre);
-                    if (d <= radius) action(ix, iz, d);
-                }
         }
 
         // T45 layer 0: fine sand with irregular (warped) wind ripples + grain, seamless tile at 9 m.
