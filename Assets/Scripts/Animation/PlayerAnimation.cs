@@ -16,6 +16,9 @@ namespace DuneGlider.Animation
         static readonly int AirborneId = Animator.StringToHash("Airborne");
         static readonly int VerticalId = Animator.StringToHash("VerticalSpeed");
         static readonly int SlidingId = Animator.StringToHash("Sliding");
+        static readonly int LeanId = Animator.StringToHash("Lean");
+        static readonly int BoardSpeedId = Animator.StringToHash("BoardSpeed");
+        static readonly int BoardAirId = Animator.StringToHash("BoardAir");
 
         void Awake()
         {
@@ -53,6 +56,11 @@ namespace DuneGlider.Animation
             if (sliding) speed = slide.SlideSpeed;
             animator.SetFloat(SpeedId, CharacterAnimMath.Speed01(speed, motor.walkSpeed, motor.runSpeed));
             animator.SetBool(SlidingId, sliding);
+            // T55: used by the riding clips (no effect with the old crouch).
+            float lean = sliding ? Mathf.Clamp(slide.LeanDegrees / 25f, -1f, 1f) : 0f;
+            animator.SetFloat(LeanId, lean, 0.12f, Time.deltaTime);
+            animator.SetFloat(BoardSpeedId, sliding ? Mathf.Clamp01(slide.SlideSpeed / slide.maxSpeed) : 0f, 0.2f, Time.deltaTime);
+            animator.SetBool(BoardAirId, sliding && slide.InAir);
             animator.SetBool(AirborneId, airborne);
             animator.SetFloat(VerticalId, dialogue ? 0f : motor.Velocity.y);
         }

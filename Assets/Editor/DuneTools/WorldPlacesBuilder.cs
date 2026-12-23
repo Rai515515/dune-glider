@@ -250,6 +250,7 @@ namespace DuneTools
             upInteract.range = 2.2f;
             var upTele = upGo.AddComponent<Teleporter>();
             upTele.target = upMarker.transform;
+            GuildArt.Apply(room.transform, downGo, upGo, lampSpots, height);
         }
 
         static void MakeRoomWall(Transform parent, string name, Material material, Vector3 pos, Vector3 scale)

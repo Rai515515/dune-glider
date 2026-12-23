@@ -12,7 +12,8 @@ namespace DuneGlider.World
         public static readonly string[] SharedSets =
         {
             "CityPlasterA", "CityPlasterB", "CityPlasterC", "CityWood", "CityCloth", "CityProps",
-            "CampCloth", "CampProps", "RockStrata", "PalmBark", "PalmHair"
+            "CampCloth", "CampProps", "RockStrata", "RockTop", "PalmBark", "PalmHair", "SandGround",
+            "OasisProps", "HomePlaster", "HomeProps", "HomeCloth"
         };
 
         public const string ColliderSuffix = "_Collider";
@@ -68,6 +69,14 @@ namespace DuneGlider.World
             string n = clipName.Substring(clipName.LastIndexOf('|') + 1);
             return n.EndsWith("_Loop", StringComparison.Ordinal) ||
                    n == "Idle" || n == "Walk" || n == "Trot" || n == "Run";
+        }
+
+        // Fixed, uneven-looking mix of model versions: the same slot always gets the same version.
+        public static int VariantIndex(int slot, int count)
+        {
+            if (count <= 1) return 0;
+            uint h = (uint)slot * 2654435761u;
+            return (int)((h >> 16) % (uint)count);
         }
 
         public static bool IsCreatureOrFx(string path)

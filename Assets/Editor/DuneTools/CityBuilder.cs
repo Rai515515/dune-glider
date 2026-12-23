@@ -25,6 +25,7 @@ namespace DuneTools
 
         static void BuildWalls(Terrain terrain)
         {
+            var walls = Art2.Variants(ArtLookup.CityWall); // T54: plus WallSegmentB/C when they exist
             for (int i = 0; i < CityLayout.WallSegments; i++)
             {
                 float angleOffset = i * CityLayout.WallStepDeg;
@@ -37,7 +38,7 @@ namespace DuneTools
                 }
                 else
                 {
-                    Place(terrain, ArtLookup.CityWall, new Vector3(15.2f, 6.7f, 2.2f),
+                    Place(terrain, walls[ArtRules.VariantIndex(i, walls.Count)], new Vector3(15.2f, 6.7f, 2.2f),
                         new Color(0.62f, 0.52f, 0.4f), "CityWall_" + i, p.x, p.y,
                         CityLayout.WallYaw(i), new Vector3(CityLayout.WallScaleX, 1f, 1f));
                 }
@@ -65,18 +66,20 @@ namespace DuneTools
         static void BuildHouses(Terrain terrain, System.Collections.Generic.List<CityLayout.HouseSlot> slots)
         {
             int small = 0, tall = 0;
+            var smallArt = Art2.Variants(ArtLookup.CityHouse); // T54: plus HouseSmallB/C, HouseTallB/C
+            var tallArt = Art2.Variants(ArtLookup.CityHouseTwoStorey);
             foreach (var s in slots)
             {
                 if (s.Tall)
                 {
                     tall++;
-                    Place(terrain, ArtLookup.CityHouseTwoStorey, new Vector3(6.9f, 8.3f, 5f),
+                    Place(terrain, tallArt[ArtRules.VariantIndex(tall, tallArt.Count)], new Vector3(6.9f, 8.3f, 5f),
                         new Color(0.72f, 0.58f, 0.42f), "HouseTall_" + tall, s.X, s.Z, s.Yaw);
                 }
                 else
                 {
                     small++;
-                    Place(terrain, ArtLookup.CityHouse, new Vector3(4.2f, 3.6f, 5.4f),
+                    Place(terrain, smallArt[ArtRules.VariantIndex(small, smallArt.Count)], new Vector3(4.2f, 3.6f, 5.4f),
                         new Color(0.78f, 0.64f, 0.46f), "HouseSmall_" + small, s.X, s.Z, s.Yaw);
                 }
             }

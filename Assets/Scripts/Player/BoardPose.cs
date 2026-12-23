@@ -12,6 +12,7 @@ namespace DuneGlider.Player
         public float crouchDrop = 0.25f;     // m the visual lowers at full crouch
         public float stanceYaw = 70f;        // degrees the visual turns sideways on the board
         public float footToBoard = 0.10f;    // m from ankle bone to the sole / board top
+        public float bodyLeanScale = 1f;     // how much of the lean tilts the body (less when riding clips already lean)
         public float boardThickness = 0.04f; // m from the board base (origin) to its top face
 
         // T43 item 5: chosen stance clip + the 3 candidates listed in the photo-tour report.
@@ -66,7 +67,7 @@ namespace DuneGlider.Player
             visual.localPosition = basePosition + Vector3.down * (crouch * crouchDrop);
             visual.localRotation = baseRotation
                 * Quaternion.Euler(0f, stance * stanceYaw, 0f)
-                * Quaternion.Euler(0f, 0f, -lean);
+                * Quaternion.Euler(0f, 0f, -lean * bodyLeanScale);
 
             if (board != null)
             {

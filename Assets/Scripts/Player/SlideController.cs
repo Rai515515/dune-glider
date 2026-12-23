@@ -29,6 +29,7 @@ namespace DuneGlider.Player
         public bool IsSliding { get; private set; }
         public float SlideSpeed { get; private set; }
         public float LeanDegrees { get; private set; }
+        public bool InAir { get; private set; }
         public float Crouch01 { get; private set; }
 
         void Awake()
@@ -150,6 +151,7 @@ namespace DuneGlider.Player
 
             LeanDegrees = SlideMath.Lean(steer, SlideSpeed, maxLeanDeg);
             bool inAir = !onGround || verticalSpeed > 0f;
+            InAir = inAir;
             float crouchTarget = (SlideSpeed > crouchSpeedThreshold || inAir) ? 1f : 0f;
             Crouch01 = Mathf.MoveTowards(Crouch01, crouchTarget, crouchLerpSpeed * dt);
             transform.rotation = Quaternion.RotateTowards(transform.rotation,
@@ -163,6 +165,7 @@ namespace DuneGlider.Player
         {
             if (!IsSliding) return;
             IsSliding = false;
+            InAir = false;
             motor.SetVelocity(direction * SlideSpeed + Vector3.up * Mathf.Min(verticalSpeed, 8f));
             motor.externalControl = false;
             SlideSpeed = 0f;

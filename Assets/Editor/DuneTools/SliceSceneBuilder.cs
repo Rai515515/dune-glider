@@ -223,13 +223,28 @@ namespace DuneTools
             return new Vector3(x, y + above, z);
         }
 
+        // T54: the real rock shelf. SafeZone must sit on the objects that carry the colliders.
+        static void BuildRockShelf(Vector3 ground, int index)
+        {
+            var shelf = Art2.TrySpawn(Art2.SafeRock, "SafeRock_" + (index + 1), null);
+            shelf.transform.position = ground;
+            shelf.transform.rotation = Quaternion.Euler(0f, index * 120f, 0f) * shelf.transform.rotation;
+            if (shelf.GetComponentsInChildren<MeshCollider>(true).Length == 0)
+                foreach (var mf in shelf.GetComponentsInChildren<MeshFilter>(true))
+                    if (mf.name.EndsWith("_LOD0")) mf.gameObject.AddComponent<MeshCollider>();
+            foreach (var col in shelf.GetComponentsInChildren<MeshCollider>(true))
+                col.gameObject.AddComponent<SafeZone>();
+        }
+
         // Low flat rock slabs you can walk or slide onto.
         static void BuildRocks(Terrain terrain)
         {
             var grey = SceneCommon.Lit(Folder, "Rock", new Color(0.38f, 0.33f, 0.3f));
+            bool shelfArt = Art2.Has(Art2.SafeRock);
             for (int i = 0; i < DesertTerrainBuilder.Rocks.Length; i++)
             {
                 var c = DesertTerrainBuilder.Rocks[i];
+                if (shelfArt) { BuildRockShelf(OnGround(terrain, c.x, c.y, 0f), i); continue; }
                 var rock = SceneCommon.Shape(PrimitiveType.Cube, "SafeRock_" + (i + 1), grey, true);
                 rock.transform.localScale = new Vector3(56f, 2f, 56f);
                 rock.transform.position = OnGround(terrain, c.x, c.y, -0.7f);

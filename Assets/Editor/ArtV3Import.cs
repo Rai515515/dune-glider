@@ -26,7 +26,7 @@ public class ArtV3Import : AssetPostprocessor
     }
 
     // T50: bumping this makes a cached cloud Library reimport the art with the new rules.
-    public override uint GetVersion() { return 2; }
+    public override uint GetVersion() { return 3; }
 
     void OnPreprocessModel()
     {
@@ -48,7 +48,7 @@ public class ArtV3Import : AssetPostprocessor
 
     void OnPreprocessAnimation()
     {
-        if (!IsArtV3(assetPath) || !ArtRules.IsCreatureOrFx(assetPath)) return;
+        if (!IsArtV3(assetPath) || !(ArtRules.IsCreatureOrFx(assetPath) || assetPath.EndsWith("Sora_BoardClips.fbx"))) return;
         var mi = (ModelImporter)assetImporter;
         var clips = mi.defaultClipAnimations;
         foreach (var clip in clips) clip.loopTime = ArtRules.IsLoopClip(clip.name);

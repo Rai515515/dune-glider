@@ -90,6 +90,7 @@ namespace DuneTools
             ctrl.AddParameter("Airborne", AnimatorControllerParameterType.Bool);
             ctrl.AddParameter("VerticalSpeed", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Sliding", AnimatorControllerParameterType.Bool);
+            BoardClipBuilder.AddParameters(ctrl);
             var sm = ctrl.layers[0].stateMachine;
 
             var idle = ClipOrFallback(clips, IdleLoop);
@@ -160,6 +161,7 @@ namespace DuneTools
             var boardToLoco = board.AddTransition(loco);
             boardToLoco.hasExitTime = false; boardToLoco.duration = 0.25f; boardToLoco.hasFixedDuration = true;
             boardToLoco.AddCondition(AnimatorConditionMode.IfNot, 0f, "Sliding");
+            BoardClipBuilder.Apply(ctrl, board, loco); // T55: real riding clips when the file exists
 
             Debug.Log("[AnimationBuilder] Sora controller: blend Idle=" + idle.name + " Walk=" + walk.name +
                       " Jog=" + jog.name + " Sprint=" + sprint.name + " thresholds 0/0.5/0.75/1" +
