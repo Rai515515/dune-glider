@@ -225,7 +225,6 @@ namespace DuneTools
             var roomArrival = new GameObject("GuildRoomArrival");
             roomArrival.transform.SetParent(room.transform, false);
             roomArrival.transform.localPosition = new Vector3(0f, 1.1f, 11.2f);
-
             // Return-up marker on the square just in front of the guild hall entrance.
             var upMarker = new GameObject("GuildStairUpPoint");
             upMarker.transform.position = new Vector3(door.x, doorGround + 1.1f, door.y);

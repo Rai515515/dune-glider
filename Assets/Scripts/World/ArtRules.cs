@@ -16,6 +16,8 @@ namespace DuneGlider.World
             "OasisProps", "HomePlaster", "HomeProps", "HomeCloth"
         };
 
+        static readonly int[] VariantMix = { 0, 1, 2, 0, 2, 1, 2, 0, 1, 0, 1, 2, 1, 0, 2 };
+
         public const string ColliderSuffix = "_Collider";
 
         public static string StripLod(string meshName)
@@ -74,9 +76,7 @@ namespace DuneGlider.World
         // Fixed, uneven-looking mix of model versions: the same slot always gets the same version.
         public static int VariantIndex(int slot, int count)
         {
-            if (count <= 1) return 0;
-            uint h = (uint)slot * 2654435761u;
-            return (int)((h >> 16) % (uint)count);
+            return count <= 1 ? 0 : VariantMix[Math.Abs(slot) % VariantMix.Length] % count;
         }
 
         public static bool IsCreatureOrFx(string path)
