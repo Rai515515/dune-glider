@@ -48,8 +48,8 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T51 | First new model in the game (HouseSmall + 6 City sets) | DONE | cloud PASS, 34 houses on the ground (log); looks in the real game not checked yet |
 | T52 | SwingBones + FaceLife code | DONE | cloud PASS; cloth waits for models with Swing_ bones; mouth waits for MouthOpen shape |
 | T53 | Sandworm strike/dive clips; SandBurst/SandRidge/DesertBird slots | DONE | cloud PASS; worm installed (Breach 3.7 s, Dive 3 s), SandFall sheets hidden; not seen in the game yet |
-| T54 | Art slots: safe rock, guild room, house/wall variants | TODO | |
-| T55 | Board clip blending (if Sora_BoardClips.fbx exists) | TODO | |
+| T54 | Art slots: safe rock, guild room, house/wall variants | DONE | cloud PASS; every new file still missing, so the game is unchanged |
+| T55 | Board clip blending (if Sora_BoardClips.fbx exists) | DONE | cloud PASS; file still missing, old crouch stays |
 | T56 | tools/install_art.sh | DONE | tools/install_art.sh used for T51 and T53 |
 
 ---
