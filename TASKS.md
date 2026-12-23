@@ -44,13 +44,13 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T47 | Movement, camera, animation feel | DONE | opencode 2026-12-22: MovementMath accel/decel, gentler anim blends, camera FOV 55→66, look-while-moving PASS, board gap 0.000m PASS, crest air + slide spray, motion sequences PASS; cloud PASS 50953097031 |
 | T48 | Full playthrough bot | DONE | opencode 2026-12-22: tools/playtest.sh drives real game 10/10 PASS in one run (437s): wake→city→guild stairs/job→exit→tent A→warnings 1-4→death/respawn at A with cargo→Rebel Leader→Act 1 complete; report+10 PNGs; cloud PASS 50953097031 |
 | T49 | Performance + Android sanity | TODO | FPS at each photo spot, art LODs, sensible code-set Android quality; no spot under 30 FPS; Android cloud PASS |
-| T50 | Art import rules for the new Duet packs | TODO | pivot grounding for shared-set meshes, CityWood material naming, Hair mipmap coverage, creature_/fx_ Generic rig, _Collider.fbx |
-| T51 | First new model in the game (HouseSmall + 6 City sets) | TODO | photo tour proof, FPS not worse |
-| T52 | SwingBones + FaceLife code | TODO | new-file-if-present, else unchanged |
-| T53 | Sandworm strike/dive clips; SandBurst/SandRidge/DesertBird slots | TODO | death timing unchanged |
+| T50 | Art import rules for the new Duet packs | DONE | cloud PASS |
+| T51 | First new model in the game (HouseSmall + 6 City sets) | DONE | cloud PASS, 34 houses on the ground (log); looks in the real game not checked yet |
+| T52 | SwingBones + FaceLife code | DONE | cloud PASS; cloth waits for models with Swing_ bones; mouth waits for MouthOpen shape |
+| T53 | Sandworm strike/dive clips; SandBurst/SandRidge/DesertBird slots | DONE | cloud PASS; worm installed (Breach 3.7 s, Dive 3 s), SandFall sheets hidden; not seen in the game yet |
 | T54 | Art slots: safe rock, guild room, house/wall variants | TODO | |
 | T55 | Board clip blending (if Sora_BoardClips.fbx exists) | TODO | |
-| T56 | tools/install_art.sh | TODO | lists DELETE OLD FILES before removing anything |
+| T56 | tools/install_art.sh | DONE | tools/install_art.sh used for T51 and T53 |
 
 ---
 

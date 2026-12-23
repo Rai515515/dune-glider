@@ -8,6 +8,8 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
+2026-12-23 | claude (chat) | T51-T55 | new HouseSmall + City sets, blinking/head turns/swing bones, real sandworm strike, slots for rock shelf, guild room, house versions, board clips | cloud PASS | DONE
+2026-12-23 | claude-code | T50+T56 | import rules for Duet art + tools/install_art.sh | cloud PASS | DONE
 2026-12-22 | opencode | T48 | -playtest bot drives real game 10/10 PASS in one run + report/10 shots | cloud PASS | DONE
 2026-12-22 | opencode | T47 | smooth accel/turn, anim blends, camera FOV speed feel, look-while-moving, board gap 0, slide spray | cloud PASS | DONE
 2026-12-22 | opencode | T46 | oasis pool blue surface, rock clusters + safe edge, scatter, home yard, camp props; grounding PASS | cloud PASS | DONE

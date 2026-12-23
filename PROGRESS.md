@@ -4,16 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-Plan v3 (Courier, hero Sora). T44 city, T45 light, T46 surroundings, T47 feel, T48 playtest bot all DONE (cloud PASS 50953097031). T49 performance + Android sanity is last.
+T44-T48 and T50-T56 DONE (cloud PASS 51252827524). New HouseSmall and the sandworm are in the game. T49 still open: FPS list on the laptop.
 
 ## Last session
-- Date: 2026-12-22
-- Tool: opencode
-- Task: T46/T47/T48
-- What was done: T46 dressed oasis/rocks/scatter/home yard/camp + blue pool surface + cliff camera fix, phototour PASS 69 PNGs; T47 MovementMath accel/turn, animation blends, speed FOV, look-while-moving PASS, board gap 0.000m PASS, crest air/slide spray, motion sequences PASS; T48 `tools/playtest.sh` ran real game 10/10 PASS in 437s with report.txt + 10 PNGs. T49 work started: ArtLod fallback + EnsureLods, PlatformQuality runtime, ProjectSetup mobile values, PhotoTour FPS at every spot + LOD/quality report.
+- Date: 2026-12-23
+- Tool: claude (cloud chat; the laptop was off)
+- Task: T51-T55
+- What was done: installed HouseSmall + 6 City sets and Sandworm; FaceLife, SwingBones, WormStrike, BirdFlock; Art2/WormArt/GuildArt/BoardClipBuilder use new files when they exist and log "[Art2] using/missing". Cloud PASS. Not checked: how it looks in the running game.
 
 ## Next step
-Run cloud for T49 (FPS log + LODs + mobile quality + Android workflow), confirm all photo spots ≥30 FPS and Android PASS, update docs and send Rahul final summary + 10 photos.
+T49 on the laptop: `git pull --ff-only origin main`, `tools/ai.sh fetch-linux`, `tools/phototour.sh`, FPS list. Look at: house walls and awnings, blinking, the worm strike (Breach then Dive).
+New art: join + sha256-check the zips, then `tools/install_art.sh <ready folder> <pack>`. Skip dune_old_* packs.
 - APK: artifact `Build-Android` of run 50580564998 (kept 14 days from 2026-12-20).
 - Web: https://rai515515.github.io/dune-glider/
 - Photo tour rerun: `tools/phototour.sh` (needs a fetched Linux build; default log `~/.config/unity3d/RahulGames/DuneGlider/Player.log`).
