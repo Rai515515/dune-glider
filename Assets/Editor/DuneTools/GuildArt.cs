@@ -12,6 +12,7 @@ namespace DuneTools
             if (model != null)
                 foreach (var name in new[] { "GuildFloor", "GuildCeiling", "GuildWall_N", "GuildWall_S", "GuildWall_E", "GuildWall_W" })
                     HideLook(room.Find(name));
+            else GuildDressing.Build(room, lampSpots, height); // T63
 
             // Stair up: its foot stands in the doorway in the middle of the +Z wall.
             var up = Art2.TrySpawn(Art2.Guild + "GuildStair.fbx", "GuildStairModel", room);
