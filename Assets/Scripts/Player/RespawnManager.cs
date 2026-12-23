@@ -85,7 +85,26 @@ namespace DuneGlider.Player
                 }
                 if (deadTime >= hold + fadeSeconds) Respawn();
             }
-            else fade = Mathf.MoveTowards(fade, 0f, Time.deltaTime);
+            else
+            {
+                fade = Mathf.MoveTowards(fade, 0f, Time.deltaTime);
+                CatchFall();
+            }
+        }
+
+        // T73: safety net. Nobody falls out of the world for ever.
+        void CatchFall()
+        {
+            var terrain = Terrain.activeTerrain;
+            if (terrain == null) return;
+            float ground = terrain.SampleHeight(transform.position) + terrain.transform.position.y;
+            if (transform.position.y > ground - 60f) return;
+            var controller = GetComponent<CharacterController>();
+            controller.enabled = false;
+            transform.position = new Vector3(transform.position.x, ground + 1.1f, transform.position.z);
+            controller.enabled = true;
+            var motor = GetComponent<PlayerMotor>();
+            if (motor != null) motor.SetVelocity(Vector3.zero);
         }
 
         void Respawn()
@@ -103,7 +122,17 @@ namespace DuneGlider.Player
             Transform point = FindRespawnPoint();
             var controller = GetComponent<CharacterController>();
             controller.enabled = false;
-            if (point != null) transform.position = point.position;
+            if (point != null)
+            {
+                Vector3 p = point.position;
+                var terrain = Terrain.activeTerrain;
+                if (terrain != null) p.y = terrain.SampleHeight(p) + terrain.transform.position.y + 1.05f;
+                transform.position = p;
+                float yaw = point.eulerAngles.y;
+                transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+                var view = Camera.main != null ? Camera.main.GetComponent<ThirdPersonCamera>() : null;
+                if (view != null) view.Face(yaw);
+            }
             controller.enabled = true;
 
             health.Revive();

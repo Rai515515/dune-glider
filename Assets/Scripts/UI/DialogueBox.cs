@@ -101,7 +101,7 @@ namespace DuneGlider.UI
             float x = (width - w) / 2f;
             float y = 510f;
             float h = 180f;
-            GUI.color = new Color(0.05f, 0.04f, 0.03f, 0.82f);
+            GUI.color = new Color(0.05f, 0.04f, 0.03f, 0.95f);
             GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
             GUI.color = Color.white;
             GUI.Label(new Rect(x + 24f, y + 12f, w - 48f, 30f), speaker ?? "", speakerStyle);

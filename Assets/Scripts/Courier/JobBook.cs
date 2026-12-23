@@ -23,6 +23,12 @@ namespace DuneGlider.Courier
             }
         }
 
+        // "Seed jars to the Oasis Elder"
+        public static string Title(DeliveryJob job)
+        {
+            return char.ToUpperInvariant(job.cargoName[0]) + job.cargoName.Substring(1) + " to " + job.targetName;
+        }
+
         static DeliveryJob Job(string id, string from, string to, string cargo, int pay, int group, float pull,
             string after, string[] offer, string[] done)
         {

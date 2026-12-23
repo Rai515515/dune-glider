@@ -5,6 +5,7 @@ using DuneGlider.Courier;
 using DuneGlider.Player;
 using DuneGlider.Survival;
 using DuneGlider.UI;
+using DuneGlider.World;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -133,6 +134,14 @@ namespace DuneTools
             sora.transform.SetParent(player.transform, false);
             sora.transform.localPosition = soraArt ? new Vector3(0f, -1f, 0f) : Vector3.zero;
             sora.transform.localRotation = Quaternion.identity;
+            // T73: always the full-detail Sora; she is the one model you look at all the time.
+            foreach (var simple in sora.GetComponentsInChildren<ArtLod>(true)) simple.lod0Fraction = 0f;
+            foreach (var group in sora.GetComponentsInChildren<LODGroup>(true))
+            {
+                var levels = group.GetLODs();
+                for (int i = 0; i < levels.Length; i++) levels[i].screenRelativeTransitionHeight = 0.02f / (i + 1);
+                group.SetLODs(levels);
+            }
             if (!soraArt)
             {
                 // A dark "face" so you can see which way the capsule is looking.

@@ -62,6 +62,7 @@ namespace DuneTools
             surface.transform.position = new Vector3(bankBounds.center.x, surfaceY, bankBounds.center.z);
             surface.transform.rotation = Quaternion.Euler(0f, 18f, 0f);
             surface.transform.localScale = new Vector3(9.6f, 0.02f, 5.7f);
+            surface.transform.SetParent(bank.transform, true); // T73: moves with the bank
             var drink = water.AddComponent<Interactable>();
             drink.prompt = "Drink water";
             drink.range = 8f;

@@ -8,10 +8,10 @@ namespace DuneGlider.Animation
     [DefaultExecutionOrder(50)]
     public class SwingBones : MonoBehaviour
     {
-        public float gravity = 4f;        // m/s2, pulls the tips down
+        public float gravity = 0f;        // m/s2; the clothes are already modelled hanging, extra pull sank them into the body (T73)
         public float damping = 3.5f;      // 1/s, how fast the swinging calms down
         public float stiffness = 60f;     // 1/s2, pull back to the modelled shape
-        public float maxAngle = 50f;      // degrees away from the modelled shape
+        public float maxAngle = 35f;      // degrees away from the modelled shape
         public float maxDistance = 20f;   // m from the camera; further away it rests
 
         class Bone
@@ -60,6 +60,17 @@ namespace DuneGlider.Animation
             return t.InverseTransformPoint(t.position + offset);
         }
 
+        // T73: cloth may swing away from the body but never into it.
+        Vector3 KeepOut(Vector3 rest, Vector3 dir, Vector3 restTip)
+        {
+            Vector3 outward = restTip - transform.position;
+            outward.y = 0f;
+            if (outward.sqrMagnitude < 1e-4f) return dir;
+            outward.Normalize();
+            float inward = Vector3.Dot(dir - rest, outward);
+            return inward < 0f ? (dir - outward * inward).normalized : dir;
+        }
+
         void LateUpdate()
         {
             float dt = Mathf.Min(Time.deltaTime, 1f / 30f);
@@ -92,6 +103,7 @@ namespace DuneGlider.Animation
                 b.velocity += ((restTip - b.tip) * stiffness + Vector3.down * gravity) * dt;
                 b.velocity *= Mathf.Exp(-damping * dt);
                 Vector3 dir = LifeMath.LimitSwing(restDir, b.tip + b.velocity * dt - pivot, maxAngle);
+                dir = KeepOut(restDir / length, dir, restTip);
                 b.tip = pivot + dir * length;
                 b.velocity = Vector3.ClampMagnitude((b.tip - before) / dt, 12f);
                 b.t.rotation = Quaternion.FromToRotation(restDir, dir) * b.t.rotation;

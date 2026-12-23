@@ -8,6 +8,7 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
+2026-12-23 | claude (chat) | T72+T73 | test helper; played the web build from first job to ending; fixed pool, cape, spray, sand patches, respawn spot, menus, map, text, lantern | cloud RUNNING | PARTIAL
 2026-12-23 | claude (chat) | T64-T71 | Duet's 7 new people, half-size web/Android textures, jobs + trust + chapters 2-3 + ending, shops, items, bag, saving, sleeping, camp, night cold, map | cloud PASS, not yet seen in the running game | DONE
 2026-12-23 | claude (chat) | T59-T63 | fuller city, trapdoor, real safe rocks, riding stance, climbable dunes, models at ground level (guild hall no longer floats), dressed guild room | cloud PASS, not yet seen in the running game | DONE
 2026-12-23 | claude (chat) | T57+T58 | solid walls/houses/rocks, no wall gaps, worm strike seen before the fade, soft sand patches/puffs/birds (found by playing the web build) | cloud PASS | DONE

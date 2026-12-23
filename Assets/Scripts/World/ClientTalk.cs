@@ -51,7 +51,7 @@ namespace DuneGlider.World
                 string text = "+" + earned + " coins";
                 if (job.trustGroup >= 0) text += "\n" + Progress.GroupNames[job.trustGroup] + " trust you more";
                 if (before == 2 && courier.Data.Chapter == 3) text = "ALL THREE TRUST YOU\nThe Guild Master is waiting";
-                ActCard.Show(text, 4f);
+                ActCard.Show(text, 5f);
             }, gameObject);
         }
 
@@ -59,7 +59,7 @@ namespace DuneGlider.World
         public static void Offer(CourierState courier, string speaker, DeliveryJob job, GameObject owner)
         {
             DialogueBox.Show(speaker, job.offerLines, () => ChoiceMenu.Show(
-                job.cargoName + " to " + job.targetName, Terms(courier, job), new List<ChoiceMenu.Row>
+                JobBook.Title(job), Terms(courier, job), new List<ChoiceMenu.Row>
                 {
                     new ChoiceMenu.Row("Take it", null, "Late work pays half.", true, () => courier.TakeJob(job)),
                     new ChoiceMenu.Row("Not now", null, "The offer stays open.", true, null)

@@ -109,13 +109,13 @@ namespace DuneGlider.UI
             GUI.DrawTexture(map, picture);
 
             foreach (var place in MapPlace.All)
-                if (place != null) Dot(ToMap(place.transform.position, map), 9f, new Color(0.35f, 0.16f, 0.08f), place.label);
+                if (place != null) Dot(ToMap(place.transform.position, map), 9f, new Color(0.35f, 0.16f, 0.08f), place.label, place.labelLeft, place.labelDown);
 
             var target = courier != null && courier.HasCargo ? MapPlace.TargetPosition(courier.CurrentJob.targetId) : null;
             if (target.HasValue) Dot(ToMap(target.Value, map), 17f, new Color(0.85f, 0.2f, 0.1f), null);
 
             Vector2 me = ToMap(transform.position, map);
-            Dot(me, 13f, new Color(0.1f, 0.35f, 0.75f), "You");
+            Dot(me, 13f, new Color(0.1f, 0.35f, 0.75f), null);
             // A short tail of dots shows which way Sora faces.
             Vector3 f = transform.forward;
             for (int i = 1; i <= 3; i++) Dot(me + new Vector2(f.x, -f.z) * (7f + i * 5f), 4f, new Color(0.1f, 0.35f, 0.75f), null);
@@ -123,15 +123,17 @@ namespace DuneGlider.UI
             GUI.Label(new Rect(16f, 60f, Mathf.Max(120f, map.x - 32f), 300f),
                 courier != null ? courier.Data.Goal() : "", title);
             GUI.Label(new Rect(16f, 640f, Mathf.Max(120f, map.x - 32f), 60f),
-                PlayerInputReader.TouchMode ? "Tap MAP to close" : "[M] close", title);
+                "Blue = you, red = delivery.\n" + (PlayerInputReader.TouchMode ? "Tap to close" : "[M] close"), title);
         }
 
-        void Dot(Vector2 p, float size, Color colour, string text)
+        void Dot(Vector2 p, float size, Color colour, string text, bool left = false, float down = 0f)
         {
             GUI.color = colour;
             GUI.DrawTexture(new Rect(p.x - size * 0.5f, p.y - size * 0.5f, size, size), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            if (!string.IsNullOrEmpty(text)) GUI.Label(new Rect(p.x + size * 0.5f + 4f, p.y - 12f, 220f, 26f), text, label);
+            if (string.IsNullOrEmpty(text)) return;
+            float x = left ? p.x - size * 0.5f - 4f - label.CalcSize(new GUIContent(text)).x : p.x + size * 0.5f + 4f;
+            GUI.Label(new Rect(x, p.y - 12f + down, 220f, 26f), text, label);
         }
     }
 }

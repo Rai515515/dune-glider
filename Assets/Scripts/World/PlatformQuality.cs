@@ -32,6 +32,7 @@ namespace DuneGlider.World
             {
                 QualitySettings.SetQualityLevel(PcLevel, true);
             }
+            QualitySettings.skinWeights = SkinWeights.FourBones;   // T73: 2 bones tore clothes on phones
         }
     }
 }

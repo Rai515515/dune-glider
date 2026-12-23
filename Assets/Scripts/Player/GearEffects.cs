@@ -65,7 +65,7 @@ namespace DuneGlider.Player
             {
                 var go = new GameObject("Lantern");
                 go.transform.SetParent(transform, false);
-                go.transform.localPosition = new Vector3(0.45f, 0.35f, 0.5f);
+                go.transform.localPosition = new Vector3(0.6f, 0.9f, -0.7f);
                 lantern = go.AddComponent<Light>();
                 lantern.type = LightType.Point;
                 lantern.color = new Color(1f, 0.72f, 0.42f);

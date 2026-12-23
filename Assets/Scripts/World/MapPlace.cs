@@ -10,6 +10,8 @@ namespace DuneGlider.World
 
         public string label = "";
         public string targetId = "";
+        public bool labelLeft;      // write the name left of the dot
+        public float labelDown;     // move the name down (map units), so close places do not overlap
 
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); }

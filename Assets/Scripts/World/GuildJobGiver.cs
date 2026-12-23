@@ -73,7 +73,7 @@ namespace DuneGlider.World
             for (int i = 0; i < jobs.Count; i++)
             {
                 var job = jobs[i];
-                rows.Add(new ChoiceMenu.Row((i < story ? "* " : "") + job.cargoName + " to " + job.targetName,
+                rows.Add(new ChoiceMenu.Row((i < story ? "* " : "") + JobBook.Title(job),
                     courier.Data.PayFor(job) + " coins", ClientTalk.Terms(courier, job), true,
                     () => ClientTalk.Offer(courier, talk.speaker, job, gameObject)));
             }

@@ -138,7 +138,7 @@ namespace DuneGlider.UI
             string respawnTent = distA <= distB ? "A" : "B";
             bool alive = health != null && !health.IsDead && health.Current > 0f;
             bool cargoKept = courier != null && courier.HasCargo;
-            bool respawnOk = died && alive && respawnDist <= 3f && cargoKept;
+            bool respawnOk = died && alive && respawnDist <= 6f && cargoKept;
             yield return Screenshot("08_respawn_tent_a");
             Step("08_death_respawn_cargo", respawnOk, t, "died=" + died + " alive=" + alive +
                  " tent=" + respawnTent + " respawnDist=" + respawnDist.ToString("0.0") +

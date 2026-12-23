@@ -148,13 +148,13 @@ namespace DuneGlider.UI
                 noteStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, wordWrap = true };
             }
             Rect b = Box();
-            Fill(b, new Color(0.07f, 0.05f, 0.035f, 0.93f));
+            Fill(b, new Color(0.07f, 0.05f, 0.035f, 0.985f));
             GUI.Label(new Rect(b.x + 24f, b.y + 14f, b.width - 48f, 36f), title ?? "", titleStyle);
             GUI.Label(new Rect(b.x + 24f, b.y + 54f, b.width - 48f, 56f), note ?? "", noteStyle);
             for (int i = 0; i < rows.Count; i++)
             {
                 Rect r = RowRect(i);
-                Fill(r, i == index ? new Color(0.72f, 0.42f, 0.2f, 0.85f) : new Color(1f, 0.9f, 0.75f, 0.08f));
+                Fill(r, i == index ? new Color(0.42f, 0.17f, 0.05f, 1f) : new Color(1f, 0.9f, 0.75f, 0.03f));
                 GUI.color = rows[i].enabled ? Color.white : new Color(1f, 1f, 1f, 0.45f);
                 GUI.Label(new Rect(r.x + 14f, r.y, r.width - 28f, r.height), (i + 1) + ".  " + rows[i].label, rowStyle);
                 GUI.Label(new Rect(r.x + 14f, r.y, r.width - 28f, r.height), rows[i].right ?? "", rightStyle);

@@ -23,7 +23,7 @@ namespace DuneGlider.UI
         // Call every frame while the prompt applies; it vanishes by itself afterwards.
         public static void ShowPrompt(string text)
         {
-            prompt = PlayerInputReader.TouchMode ? text.Replace("Press E", "Tap USE") : text;
+            prompt = PlayerInputReader.TouchMode ? text.Replace("[E]", "USE:") : text;
             promptFrame = Time.frameCount;
         }
 
@@ -43,6 +43,7 @@ namespace DuneGlider.UI
 
         void OnGUI()
         {
+            if (ChoiceMenu.IsOpen || MapScreen.IsOpen) return;   // T73: never on top of a menu
             // Draw on a 720-pixel-high virtual screen so it is readable on phones too.
             float scale = Screen.height / 720f;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
@@ -56,7 +57,7 @@ namespace DuneGlider.UI
 
             string top = "FPS " + Mathf.RoundToInt(fps);
             if (slide != null && slide.IsSliding) top += "    " + Mathf.RoundToInt(slide.SlideSpeed * 3.6f) + " km/h";
-            GUI.Label(new Rect(16f, 8f, 320f, 30f), top, label);
+            Text(new Rect(16f, 8f, 320f, 30f), top, label);
 
             if (meters != null && health != null)
             {
@@ -65,26 +66,26 @@ namespace DuneGlider.UI
                 Bar(62f, "Food", meters.Food, new Color(0.95f, 0.6f, 0.2f));
                 Bar(84f, "Health", health.Current, new Color(0.85f, 0.2f, 0.2f));
                 string warning = meters.Freezing ? "Freezing: find a tent, camp or city" : meters.IsWaterLow ? "Thirsty" : meters.IsFoodLow ? "Hungry" : null;
-                if (warning != null) GUI.Label(new Rect(16f, 108f, 420f, 30f), warning, label);
+                if (warning != null) Text(new Rect(16f, 108f, 420f, 30f), warning, label);
             }
 
             if (courier != null)
             {
-                GUI.Label(new Rect(16f, 128f, 260f, 28f), "Money: " + courier.Money, label);
+                Text(new Rect(16f, 128f, 260f, 28f), "Money: " + courier.Money, label);
                 if (courier.CurrentJob != null)
                 {
                     var job = courier.CurrentJob;
-                    string cargo = "Cargo: " + job.cargoName + " \u2192 " + job.targetName +
+                    string cargo = "Cargo: " + job.cargoName + " to " + job.targetName +
                         ", due " + DayClock.Format(job.dueHour);
-                    GUI.Label(new Rect(16f, 152f, 640f, 28f), cargo, label);
+                    Text(new Rect(16f, 152f, 640f, 28f), cargo, label);
                 }
-                else GUI.Label(new Rect(16f, 152f, 640f, 28f), courier.Data.Goal(), label);
+                else Text(new Rect(16f, 152f, 640f, 28f), courier.Data.Goal(), label);
                 if (!PlayerInputReader.TouchMode)
-                    GUI.Label(new Rect(16f, 176f, 300f, 28f), "[M] map   [B] bag", label);
+                    Text(new Rect(16f, 176f, 300f, 28f), "[M] map   [B] bag", label);
             }
 
             if (Time.frameCount - promptFrame <= 1)
-                GUI.Label(new Rect(width / 2f - 320f, 470f, 640f, 40f), prompt, centre);
+                Text(new Rect(width / 2f - 320f, 470f, 640f, 40f), prompt, centre);
 
             if (dayNight != null)
             {
@@ -100,11 +101,21 @@ namespace DuneGlider.UI
                 GUI.color = new Color(0f, 0f, 0f, 0.45f);
                 GUI.DrawTexture(new Rect(width - 236f, 10f, 222f, 56f), Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(width - 226f, 12f, 202f, 26f), "Day " + DayClock.DayNumber(dayNight.realSeconds) + "   " + DayClock.Format(hour), right);
+                Text(new Rect(width - 226f, 12f, 202f, 26f), "Day " + DayClock.DayNumber(dayNight.realSeconds) + "   " + DayClock.Format(hour), right);
                 if (night) GUI.color = new Color(1f, 0.3f, 0.25f);
-                GUI.Label(new Rect(width - 226f, 36f, 202f, 26f), line2, right);
+                Text(new Rect(width - 226f, 36f, 202f, 26f), line2, right);
                 GUI.color = Color.white;
             }
+        }
+
+        // T73: a dark copy behind the letters keeps them readable over bright sand.
+        static void Text(Rect r, string text, GUIStyle style)
+        {
+            Color c = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.8f * c.a);
+            GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, style);
+            GUI.color = c;
+            GUI.Label(r, text, style);
         }
 
         void Bar(float y, string name, float value, Color colour)
@@ -114,7 +125,7 @@ namespace DuneGlider.UI
             GUI.color = colour;
             GUI.DrawTexture(new Rect(16f, y, 2f * value, 14f), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            GUI.Label(new Rect(224f, y - 7f, 160f, 28f), name + " " + Mathf.CeilToInt(value), label);
+            Text(new Rect(224f, y - 7f, 160f, 28f), name + " " + Mathf.CeilToInt(value), label);
         }
     }
 }

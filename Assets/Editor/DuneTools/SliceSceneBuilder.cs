@@ -65,7 +65,7 @@ namespace DuneTools
             const string particles = "Universal Render Pipeline/Particles/Unlit";
             var puff = FxArt.Puff(Folder);
             var sandMat = FxArt.Soft(Folder, "SandPatch", "Universal Render Pipeline/Lit",
-                new Color(0.62f, 0.47f, 0.29f, 0.5f), puff);
+                new Color(0.50f, 0.36f, 0.21f, 0.6f), puff);
 
             var verts = new System.Collections.Generic.List<Vector3>();
             var uvs = new System.Collections.Generic.List<Vector2>();

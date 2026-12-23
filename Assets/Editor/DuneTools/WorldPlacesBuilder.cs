@@ -19,6 +19,7 @@ namespace DuneTools
             SurroundingsBuilder.Build(terrain);
             // T43: flatten all placed footprints together, then ground them; later pieces sample real ground.
             PlacementHelper.FlattenAndGround(terrain);
+            OasisPool.Dig(terrain); // T73
             CityBuilder.BuildNpcs(terrain);
             BuildNpcs(terrain);
             BuildGuildRoom(terrain);
@@ -52,7 +53,7 @@ namespace DuneTools
                 new Color(0.85f, 0.5f, 0.25f), name, x, z, YawTo(x, z, CityLayout.CenterX, CityLayout.CenterZ), 3f);
             var point = new GameObject("CheckpointPoint");
             point.transform.SetParent(tent.transform, false);
-            point.transform.localPosition = new Vector3(0f, 1f, 0f);   // capsule middle: feet on the ground
+            point.transform.localPosition = new Vector3(0f, 1f, 4.2f); // T73: in front of the tent, not inside it
             var marker = tent.AddComponent<CheckpointTent>();
             marker.point = point.transform;
             return tent;

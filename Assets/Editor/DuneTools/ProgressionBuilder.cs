@@ -56,7 +56,7 @@ namespace DuneTools
             var hessa = Client(terrain, ArtLookup.Villager, "Hessa", spot, Yaw(road, spot), "Hessa", JobBook.Hessa,
                 new[] { "They do not let us sleep inside the walls.", "If you ever have work with the guild, remember us." },
                 new[] { "My boy asks about your board every day.", "Mind the ground out there." });
-            Mark(hessa, "Hessa", JobBook.Hessa);
+            Mark(hessa, "Hessa", JobBook.Hessa).labelDown = -9f;
         }
 
         static GameObject Client(Terrain terrain, string art, string name, Vector2 at, float yaw, string speaker,
@@ -136,7 +136,7 @@ namespace DuneTools
 
             var point = new GameObject("CheckpointPoint");
             point.transform.SetParent(tent.transform, true);
-            point.transform.position = new Vector3(0f, 1.1f, 0f);
+            point.transform.position = tent.transform.forward * 4f + Vector3.up * 1.1f;
             tent.AddComponent<CheckpointTent>().point = point.transform;
             Bed(tent, "Your camp", 5f, false);
             tent.AddComponent<MapPlace>().label = "Your camp";
@@ -156,24 +156,25 @@ namespace DuneTools
         static void BuildPlaces(Terrain terrain)
         {
             Vector2 door = CityLayout.GuildDoorPosition;
-            Place(terrain, "Guild", JobBook.Guild, door.x, door.y);
-            Place(terrain, "Home", "", 420f, 260f);
+            Place(terrain, "City", JobBook.Guild, door.x, door.y).labelLeft = true;
+            Place(terrain, "Home", "", 420f, 260f).labelDown = 7f;
             Place(terrain, "Tent", "", 650f, 650f);
             Place(terrain, "Tent", "", 1000f, 1000f);
         }
 
-        static void Place(Terrain terrain, string label, string id, float x, float z)
+        static MapPlace Place(Terrain terrain, string label, string id, float x, float z)
         {
             var go = new GameObject("MapPlace_" + label);
             go.transform.position = SliceSceneBuilder.OnGround(terrain, x, z, 0f);
-            Mark(go, label, id);
+            return Mark(go, label, id);
         }
 
-        static void Mark(GameObject go, string label, string id)
+        static MapPlace Mark(GameObject go, string label, string id)
         {
             var place = go.AddComponent<MapPlace>();
             place.label = label;
             place.targetId = id;
+            return place;
         }
 
         static GameObject Find(string name)

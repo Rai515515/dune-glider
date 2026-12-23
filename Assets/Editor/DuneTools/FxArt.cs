@@ -1,5 +1,6 @@
 // T58: soft-edged pictures and see-through materials for sand puffs, sand patches and far birds,
 // so they no longer look like hard squares.
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -8,6 +9,7 @@ namespace DuneTools
     public static class FxArt
     {
         const int Size = 64;
+        static readonly Dictionary<string, Texture2D> painted = new Dictionary<string, Texture2D>();
 
         // See-through particle or lit material whose edges fade with the picture.
         public static Material Soft(string folder, string name, string shader, Color colour, Texture2D picture)
@@ -21,6 +23,13 @@ namespace DuneTools
             m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             m.SetFloat("_ZWrite", 0f);
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0f);
+            // T73: no shine on the see-through rim; it drew pale outlines around every sand patch.
+            m.SetFloat("_BlendModePreserveSpecular", 0f);
+            m.SetFloat("_SpecularHighlights", 0f);
+            m.SetFloat("_EnvironmentReflections", 0f);
+            m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             m.SetOverrideTag("RenderType", "Transparent");
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.renderQueue = (int)RenderQueue.Transparent;
@@ -54,6 +63,10 @@ namespace DuneTools
         // alpha(x, y) with x and y from -1 to 1; the colour is always white.
         static Texture2D Paint(string folder, string name, System.Func<float, float, float> alpha)
         {
+            // T73: painting a picture again replaced the file and left earlier materials without one
+            // (the board's sand spray became hard squares).
+            string path = folder + "/" + name + ".asset";
+            if (painted.TryGetValue(path, out var ready) && ready != null) return ready;
             var tex = new Texture2D(Size, Size, TextureFormat.RGBA32, true);
             tex.wrapMode = TextureWrapMode.Clamp;
             var pixels = new Color[Size * Size];
@@ -66,7 +79,8 @@ namespace DuneTools
                 }
             tex.SetPixels(pixels);
             tex.Apply();
-            TestSceneBuilder.SaveAsset(tex, folder + "/" + name + ".asset");
+            TestSceneBuilder.SaveAsset(tex, path);
+            painted[path] = tex;
             return tex;
         }
     }
