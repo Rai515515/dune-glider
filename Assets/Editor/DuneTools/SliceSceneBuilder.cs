@@ -184,6 +184,7 @@ namespace DuneTools
             column.transform.localScale = new Vector3(2.6f, 0.1f, 2.6f);
             column.SetActive(false);
             ai.burstColumn = column.transform;
+            WormArt.Attach(ai);
         }
 
         // Simple sine-ripple normal map generated in code and saved as an asset.

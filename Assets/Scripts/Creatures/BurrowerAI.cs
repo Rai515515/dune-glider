@@ -24,6 +24,9 @@ namespace DuneGlider.Creatures
         public ParticleSystem spray;              // dust bursts circling toward the player
         public Transform burstColumn;             // tall sand column placeholder for the worm strike
 
+        public WormStrike strike;                 // T53: real worm model, sand burst and ridge
+        public BirdFlock flock;                   // T53: real birds instead of the dark quads
+
         PlayerInputReader input;
         PlayerMotor motor;
         SlideController slide;
@@ -234,7 +237,7 @@ namespace DuneGlider.Creatures
             FadeRumble(dt, onSafe ? 0f : rumbleTarget);
 
             // 3. Birds lift off 30-60 m ahead of the player.
-            if (level >= 3 && birds != null)
+            if (level >= 3 && (birds != null || flock != null))
             {
                 birdsTimer -= dt;
                 if (birdsTimer <= 0f)
@@ -251,8 +254,12 @@ namespace DuneGlider.Creatures
                     Vector3 ahead = player + forward * Random.Range(30f, 60f) +
                         Vector3.Cross(Vector3.up, forward) * Random.Range(-14f, 14f);
                     ahead.y = Ground(ahead) + 0.4f;
-                    birds.transform.position = ahead;
-                    birds.Emit(Random.Range(14, 24));
+                    if (flock != null) flock.Launch(ahead);
+                    else
+                    {
+                        birds.transform.position = ahead;
+                        birds.Emit(Random.Range(14, 24));
+                    }
                 }
             }
 
@@ -269,6 +276,7 @@ namespace DuneGlider.Creatures
                     float x = player.x + Mathf.Cos(sprayAngle) * sprayRadius;
                     float z = player.z + Mathf.Sin(sprayAngle) * sprayRadius;
                     SprayAt(x, z, 14);
+                    if (strike != null) strike.Travel(new Vector3(x, Ground(new Vector3(x, 0f, z)), z));
                 }
             }
             else
@@ -287,8 +295,15 @@ namespace DuneGlider.Creatures
 
         void Burst(Vector3 player)
         {
-            if (burstColumn == null) return;
             float ground = Ground(player);
+            float yaw = input != null ? input.transform.eulerAngles.y : 0f;
+            if (strike != null && strike.Strike(new Vector3(player.x, ground, player.z), yaw))
+            {
+                SprayAt(player.x, player.z, 60);
+                ThirdPersonCamera.Shake = Mathf.Max(ThirdPersonCamera.Shake, 1.6f);
+                return;
+            }
+            if (burstColumn == null) return;
             burstPoint = new Vector3(player.x, ground, player.z);
             burstTimer = 0.0001f;
             burstColumn.position = burstPoint + Vector3.up * 0.05f;
