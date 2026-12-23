@@ -15,8 +15,8 @@ namespace DuneTools
             var frame = SceneCommon.Lit(Folder, "HatchFrame", new Color(0.55f, 0.45f, 0.34f));
             var iron = SceneCommon.Lit(Folder, "HatchIron", new Color(0.12f, 0.11f, 0.11f));
             var root = new GameObject("GuildTrapdoor").transform;
-            root.position = ground;
             root.rotation = Quaternion.Euler(0f, CityLayout.GuildYaw, 0f);
+            root.position = ground + root.forward * 0.9f;   // clear of the porch
 
             const float width = 2.2f, depth = 1.7f, edge = 0.22f;
             Part(root, frame, new Vector3(0f, 0.04f, (depth + edge) * 0.5f), new Vector3(width + 2f * edge, 0.16f, edge));

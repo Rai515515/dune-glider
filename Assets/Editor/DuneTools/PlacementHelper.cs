@@ -2,6 +2,7 @@
 // footprint, keeps the model's original rotation plus yaw, and logs bottom/ground gaps and up direction.
 using System.Collections.Generic;
 using DuneGlider.World;
+using UnityEditor;
 using UnityEngine;
 
 namespace DuneTools
@@ -46,7 +47,7 @@ namespace DuneTools
             float target = SampleFootprintGround(terrain, go.transform, local);
 
             float minOffsetY = WorldBounds(go).min.y; // root y is 0 here
-            bool pivot = HasSharedSetMesh(go);
+            bool pivot = StandsOnPivot(go);
             go.transform.position = new Vector3(x, ArtRules.RootY(pivot, target, minOffsetY, GroundOffset), z);
 
             Bounds b = WorldBounds(go);
@@ -162,7 +163,7 @@ namespace DuneTools
                 if (!LocalBounds(entry.go, out local)) continue;
                 float target = SampleFootprintGround(terrain, t, local);
                 float minOffsetY = WorldBounds(entry.go).min.y - t.position.y;
-                bool pivot = HasSharedSetMesh(entry.go);
+                bool pivot = StandsOnPivot(entry.go);
                 t.position = new Vector3(t.position.x,
                     ArtRules.RootY(pivot, target, minOffsetY, GroundOffset), t.position.z);
 
@@ -188,8 +189,12 @@ namespace DuneTools
                       " maxAbsDiff=" + maxAbs.ToString("0.000") + "m");
         }
 
-        static bool HasSharedSetMesh(GameObject go)
+        // T62: every model has its zero height at ground level; parts below it (cellar stairs, well
+        // shaft, roots) belong under the sand. The pool bank keeps the old rule, its water is tuned to it.
+        static bool StandsOnPivot(GameObject go)
         {
+            if (go.name == "OasisBank") return false;
+            if (PrefabUtility.IsPartOfModelPrefab(go)) return true;
             foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
                 if (mf.sharedMesh != null && ArtRules.SharedSetOf(mf.sharedMesh.name) != null) return true;
             return false;
