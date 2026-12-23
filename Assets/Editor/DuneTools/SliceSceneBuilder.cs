@@ -35,6 +35,7 @@ namespace DuneTools
 
             BuildRocks(terrain);
             WorldPlacesBuilder.Build(terrain);
+            SafeRockBuilder.BuildZones(terrain);
 
             // T31: player starts at home (07:00); 1.05 puts the capsule's feet on the ground.
             var spawn = OnGround(terrain, 420f, 266f, 1.05f);
@@ -199,19 +200,14 @@ namespace DuneTools
                 col.gameObject.AddComponent<SafeZone>();
         }
 
-        // Low flat rock slabs you can walk or slide onto.
+        // The Duet rock shelf when it exists; until then SafeRockBuilder makes shelves from rock pieces.
         static void BuildRocks(Terrain terrain)
         {
-            var grey = SceneCommon.Lit(Folder, "Rock", new Color(0.38f, 0.33f, 0.3f));
-            bool shelfArt = Art2.Has(Art2.SafeRock);
+            if (!Art2.Has(Art2.SafeRock)) return;
             for (int i = 0; i < DesertTerrainBuilder.Rocks.Length; i++)
             {
                 var c = DesertTerrainBuilder.Rocks[i];
-                if (shelfArt) { BuildRockShelf(OnGround(terrain, c.x, c.y, 0f), i); continue; }
-                var rock = SceneCommon.Shape(PrimitiveType.Cube, "SafeRock_" + (i + 1), grey, true);
-                rock.transform.localScale = new Vector3(56f, 2f, 56f);
-                rock.transform.position = OnGround(terrain, c.x, c.y, -0.7f);
-                rock.AddComponent<SafeZone>();
+                BuildRockShelf(OnGround(terrain, c.x, c.y, 0f), i);
             }
         }
     }

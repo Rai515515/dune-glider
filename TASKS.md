@@ -53,6 +53,7 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T56 | tools/install_art.sh | DONE | tools/install_art.sh used for T51 and T53 |
 | T57 | Solid walls, houses and rocks | DONE | Claude played the web build: Sora walked through the city wall and houses; light gaps between wall pieces |
 | T58 | Worm strike is seen; soft sand patches, puffs and birds | DONE | Claude played the web build: screen went black 1 s after the kill (strike lasts 3.7 s); hard square patches and particles |
+| T59 | Fuller city, trodden streets, trapdoor instead of the brown box, natural safe rocks | DOING | Claude played the web build: empty city, box at the guild door, cake-shaped hills |
 
 ---
 

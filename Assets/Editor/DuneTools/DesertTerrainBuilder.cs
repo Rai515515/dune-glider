@@ -15,9 +15,12 @@ namespace DuneTools
         const string MacroTexturePath = Folder + "/SandMacro.png";
         const string DetailLayerPath = Folder + "/SandDetail.terrainlayer";
         const string MacroLayerPath = Folder + "/SandMacro.terrainlayer";
+        const string EarthTexturePath = Folder + "/CityEarth.png";      // T59: trodden city ground
+        const string EarthLayerPath = Folder + "/CityEarth.terrainlayer";
+        static readonly Vector2 EarthTile = new Vector2(7f, 7f);
         public static readonly Vector2 DetailTile = new Vector2(9f, 9f);
         public static readonly Vector2 MacroTile = new Vector2(61f, 61f);
-        public const int AlphamapResolution = 512;
+        public const int AlphamapResolution = 1024;
         const float Size = 1536f;
         const float Height = 140f;
         const int Resolution = 1025;   // T43 item 8: 1.5 m cells (was 513 / 3 m) so dune ridges are not staircases
@@ -25,7 +28,7 @@ namespace DuneTools
 
         public static readonly Vector2[] Rocks =
             { new Vector2(400f, 400f), new Vector2(1100f, 600f), new Vector2(700f, 1150f) };
-        public const float RockRadius = 40f;
+        const float RockFlat = 24f;       // m: level ground under the rock shelf
         public static readonly Vector2 Oasis = new Vector2(760f, 760f);
 
         [MenuItem("DuneTools/Build Desert Terrain")]
@@ -37,7 +40,8 @@ namespace DuneTools
             foreach (var path in new[]
             {
                 DataPath, Folder + "/SandPlaceholder.png", Folder + "/SandPlaceholder.terrainlayer",
-                DetailTexturePath, MacroTexturePath, DetailLayerPath, MacroLayerPath
+                DetailTexturePath, MacroTexturePath, DetailLayerPath, MacroLayerPath,
+                EarthTexturePath, EarthLayerPath
             })
                 if (AssetDatabase.LoadAssetAtPath<Object>(path) != null) AssetDatabase.DeleteAsset(path);
 
@@ -51,13 +55,15 @@ namespace DuneTools
             AssetDatabase.CreateAsset(detail, DetailLayerPath);
             var macro = new TerrainLayer { diffuseTexture = SandMacroTexture(), tileSize = MacroTile };
             AssetDatabase.CreateAsset(macro, MacroLayerPath);
-            data.terrainLayers = new[] { detail, macro };
+            var earth = new TerrainLayer { diffuseTexture = EarthTexture(), tileSize = EarthTile };
+            AssetDatabase.CreateAsset(earth, EarthLayerPath);
+            data.terrainLayers = new[] { detail, macro, earth };
             data.alphamapResolution = AlphamapResolution;
             data.SetAlphamaps(0, 0, BuildAlphamaps(AlphamapResolution));
 
             EditorUtility.SetDirty(data);
             AssetDatabase.SaveAssets();
-            Debug.Log("[DuneTools] DESERT TERRAIN OK layers=2 detailTile=" + DetailTile + " macroTile=" + MacroTile);
+            Debug.Log("[DuneTools] DESERT TERRAIN OK layers=3 detailTile=" + DetailTile + " macroTile=" + MacroTile);
         }
 
         // heights[z, x], each 0..1 of the terrain height.
@@ -69,20 +75,28 @@ namespace DuneTools
                 for (int ix = 0; ix < Resolution; ix++)
                     h[iz, ix] = DuneNoise.Height01(ix * step, iz * step, Seed) * 0.6f + 0.1f;
             SmoothHeights(h);
+            foreach (var rock in Rocks) RaiseRockHill(h, step, rock);
             FlattenCity(h, step);
-
-            foreach (var rock in Rocks)
-            {
-                float top = 0f;
-                ForCircle(rock, RockRadius, step, (ix, iz, d) => top = Mathf.Max(top, h[iz, ix]));
-                top += 6f / Height;
-                ForCircle(rock, RockRadius + 12f, step, (ix, iz, d) =>
-                    h[iz, ix] = Mathf.Lerp(top, h[iz, ix], Mathf.InverseLerp(RockRadius, RockRadius + 12f, d)));
-            }
 
             ForCircle(Oasis, 30f, step, (ix, iz, d) =>
                 h[iz, ix] = Mathf.Max(0f, h[iz, ix] - 8f / Height * Mathf.SmoothStep(1f, 0f, d / 30f)));
             return h;
+        }
+
+        // T59: a broad uneven rise under each safe rock (it used to be a round, steep, flat-topped "cake").
+        static void RaiseRockHill(float[,] h, float step, Vector2 rock)
+        {
+            float sum = 0f;
+            int count = 0;
+            ForCircle(rock, RockFlat, step, (ix, iz, d) => { sum += h[iz, ix]; count++; });
+            float top = sum / Mathf.Max(1, count) + 3f / Height;
+            ForCircle(rock, 92f, step, (ix, iz, d) =>
+            {
+                Vector2 dir = d > 0.01f ? (new Vector2(ix * step, iz * step) - rock) / d : Vector2.right;
+                float foot = 62f + 30f * Mathf.PerlinNoise(rock.x + dir.x * 1.4f + 5f, rock.y + dir.y * 1.4f + 5f);
+                float w = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(RockFlat, foot, d));
+                h[iz, ix] = Mathf.Lerp(h[iz, ix], top, w);
+            });
         }
 
         // T44: one level plateau under the whole walled city with smooth blended edges.
@@ -209,6 +223,39 @@ namespace DuneTools
             return SaveTexture(MacroTexturePath, texture, pixels);
         }
 
+        // T59 layer 2: hard trodden earth with darker damp marks and small pebbles, seamless at 7 m.
+        static Texture2D EarthTexture()
+        {
+            const int size = 512;
+            const float TAU = Mathf.PI * 2f;
+            var texture = new Texture2D(size, size, TextureFormat.RGB24, false);
+            var pixels = new Color[size * size];
+            var random = new System.Random(Seed + 1);
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size, v = y / (float)size;
+                    float n = Mathf.Sin(TAU * (2f * u + 0.5f * Mathf.Sin(TAU * v)))
+                            * Mathf.Cos(TAU * (3f * v + 0.4f * Mathf.Sin(TAU * 2f * u))) * 0.035f;
+                    n += (float)random.NextDouble() * 0.05f - 0.025f;
+                    pixels[y * size + x] = new Color(0.67f + n, 0.53f + n * 0.95f, 0.365f + n * 0.85f);
+                }
+            for (int i = 0; i < 620; i++)
+            {
+                int cx = random.Next(size), cy = random.Next(size), rad = 1 + random.Next(3);
+                float shade = (float)random.NextDouble() * 0.2f - 0.12f;
+                for (int dy = -rad; dy <= rad; dy++)
+                    for (int dx = -rad; dx <= rad; dx++)
+                    {
+                        if (dx * dx + dy * dy > rad * rad) continue;
+                        int at = (cy + dy + size) % size * size + (cx + dx + size) % size;
+                        float lit = shade + (dy > 0 ? 0.04f : -0.04f);   // lit top, shaded foot
+                        pixels[at] = new Color(0.62f + lit, 0.52f + lit, 0.4f + lit);
+                    }
+            }
+            return SaveTexture(EarthTexturePath, texture, pixels);
+        }
+
         static Texture2D SaveTexture(string path, Texture2D texture, Color[] pixels)
         {
             texture.SetPixels(pixels);
@@ -224,7 +271,7 @@ namespace DuneTools
         // Blend weights: detail layer 0 carries 60-82%, macro layer 1 the rest in soft patches.
         static float[,,] BuildAlphamaps(int res)
         {
-            var map = new float[res, res, 2];
+            var map = new float[res, res, 3];
             for (int z = 0; z < res; z++)
                 for (int x = 0; x < res; x++)
                 {
@@ -232,8 +279,11 @@ namespace DuneTools
                     float n = Mathf.PerlinNoise(u * 3.2f + 11.3f, v * 3.2f + 7.1f) * 0.65f
                             + Mathf.PerlinNoise(u * 7.0f + 3.4f, v * 7.0f + 1.8f) * 0.35f;
                     float detailWeight = Mathf.Lerp(0.60f, 0.82f, n);
-                    map[z, x, 0] = detailWeight;
-                    map[z, x, 1] = 1f - detailWeight;
+                    float earth = CityFill.Trodden(u * Size, v * Size);
+                    if (earth > 0f) earth *= 0.72f + 0.28f * Mathf.PerlinNoise(u * 210f, v * 210f);
+                    map[z, x, 0] = detailWeight * (1f - earth);
+                    map[z, x, 1] = (1f - detailWeight) * (1f - earth);
+                    map[z, x, 2] = earth;
                 }
             return map;
         }

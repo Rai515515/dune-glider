@@ -15,11 +15,9 @@ namespace DuneTools
 
             // Stair up: its foot stands in the doorway in the middle of the +Z wall.
             var up = Art2.TrySpawn(Art2.Guild + "GuildStair.fbx", "GuildStairModel", room);
-            if (up != null)
-            {
-                Put(up, new Vector3(0f, 0f, 15f), 0f);
-                HideLook(stairUp.transform);
-            }
+            if (up != null) Put(up, new Vector3(0f, 0f, 15f), 0f);
+            else GuildSteps.Steps(room);
+            HideLook(stairUp.transform);
 
             // Hatch in the street: on the ground at the old marker, facing the same way.
             var hatch = Art2.TrySpawn(Art2.Guild + "GuildHatch.fbx", "GuildHatchModel", null);
@@ -27,8 +25,9 @@ namespace DuneTools
             {
                 hatch.transform.position = stairDown.transform.position + Vector3.down * 0.9f;
                 hatch.transform.rotation = stairDown.transform.rotation * hatch.transform.rotation;
-                HideLook(stairDown.transform);
             }
+            else GuildSteps.Trapdoor(stairDown.transform.position + Vector3.down * 0.9f);
+            HideLook(stairDown.transform);
 
             var desk = Art2.TrySpawn(Art2.Guild + "GuildDesk.fbx", "GuildDesk", room);
             if (desk != null) Put(desk, new Vector3(2.6f, 0f, 7.2f), 0f);

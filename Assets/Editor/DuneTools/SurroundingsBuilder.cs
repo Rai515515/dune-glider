@@ -19,6 +19,7 @@ namespace DuneTools
             BuildOasis(terrain);
             BuildRockClusters(terrain);
             BuildSafeRockEdge(terrain);
+            SafeRockBuilder.Build(terrain); // T59
             BuildScatter(terrain);
             BuildHomeDressing(terrain);
             BuildCampDressing(terrain);

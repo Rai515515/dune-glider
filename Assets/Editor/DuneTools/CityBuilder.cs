@@ -18,6 +18,7 @@ namespace DuneTools
             BuildGuild(terrain);
             BuildStalls(terrain);
             BuildHouses(terrain, slots);
+            CityFillBuilder.Build(terrain); // T59
             Debug.Log("[DuneTools] city: walls=" + CityLayout.WallSegments + " houses=" + slots.Count +
                       " stalls=" + CityLayout.StallAngles.Length + " wallRadius=" + CityLayout.WallRadius +
                       " gateDeg=" + CityLayout.GateAngleDeg.ToString("0.00"));
