@@ -38,9 +38,9 @@ namespace DuneGlider.UI
                       walkScale.ToString("0.00") + "; jog clip " + CharacterAnimMath.JogClipSpeed.ToString("0.00") +
                       "m/s x" + jogScale.ToString("0.00") + "; sprint clip " +
                       CharacterAnimMath.SprintClipSpeed.ToString("0.00") + "m/s x" + runScale.ToString("0.00"));
-            lines.Add("T47 camera: followSmooth=" + camera.followSmooth.ToString("0.0") + " fov=" +
+            lines.Add("T47 camera: followSmooth=" + camera.rideFollowSeconds.ToString("0.0") + " fov=" +
                       camera.baseFov.ToString("0.0") + "->" + camera.maxFov.ToString("0.0") + " fullSpeed=" +
-                      camera.fovFullSpeed.ToString("0.0") + "m/s smooth=" + camera.fovSmooth.ToString("0.0"));
+                      camera.fovFullSpeed.ToString("0.0") + "m/s smooth=" + camera.lookHoldSeconds.ToString("0.0"));
         }
     }
 }

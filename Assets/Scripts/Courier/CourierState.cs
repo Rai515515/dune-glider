@@ -36,7 +36,17 @@ namespace DuneGlider.Courier
         public void TakeJob(DeliveryJob job)
         {
             if (job == null || HasCargo) return;
-            if (Clock != null) job.dueReal = CourierMath.DueReal(Clock.realSeconds, job.dueHour);
+            if (Clock != null)
+            {
+                job.dueReal = CourierMath.DueReal(Clock.realSeconds, job.dueHour);
+                job.takenReal = Clock.realSeconds;
+                var goal = MapPlace.TargetPosition(job.targetId);
+                if (goal.HasValue)
+                {
+                    Vector3 way = goal.Value - transform.position;
+                    job.parSeconds = CourierMath.Par(new Vector2(way.x, way.z).magnitude);
+                }
+            }
             Data.Take(job);
             Changed?.Invoke();
         }
@@ -50,6 +60,16 @@ namespace DuneGlider.Courier
                 ? Clock.realSeconds >= job.dueReal
                 : CourierMath.IsLate(hourNow, job.dueHour);
             int earned = Data.Complete(late);
+            float seconds = Clock != null && job.takenReal > 0f ? Clock.realSeconds - job.takenReal : 0f;
+            int bonus = late ? 0 : CourierMath.FastBonus(earned, seconds, job.parSeconds);
+            Data.money += bonus;
+            string time = CourierMath.Clock(seconds);
+            if (bonus > 0) UI.Toast.Show("Fast delivery " + time + ": +" + bonus + " coins", 5f);
+            else if (job.parSeconds > 0f && seconds > 0f)
+                UI.Toast.Show("Time " + time + ". Under " + CourierMath.Clock(job.parSeconds) + " pays extra", 5f);
+            if (seconds > 0f && Data.NewBest(job.giverId + ">" + job.targetId, seconds))
+                UI.Toast.Show("Best time on this road: " + time, 5f);
+            earned += bonus;
             Changed?.Invoke();
             return earned;
         }
@@ -66,6 +86,12 @@ namespace DuneGlider.Courier
             if (!Data.UseUp(itemId)) return false;
             Changed?.Invoke();
             return true;
+        }
+
+        public void Earn(int coins)
+        {
+            Data.money += coins;
+            Changed?.Invoke();
         }
 
         // T68: puts a saved game back.

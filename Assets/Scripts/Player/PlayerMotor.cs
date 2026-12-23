@@ -7,8 +7,9 @@ namespace DuneGlider.Player
     [RequireComponent(typeof(CharacterController))]
     public class PlayerMotor : MonoBehaviour
     {
-        public float walkSpeed = 4f;      // m/s
-        public float runSpeed = 7f;       // m/s
+        public float walkSpeed = 2f;      // m/s, stick pushed a little
+        public float jogSpeed = 5f;       // m/s, stick pushed fully (T74: walking at 4 m/s made the feet skate)
+        public float runSpeed = 7.5f;     // m/s, sprint
         public float gravity = -20f;      // m/s²
         public float jumpHeight = 1.2f;   // m
         public float turnSpeed = 720f;    // degrees per second
@@ -57,7 +58,8 @@ namespace DuneGlider.Player
 
             float yaw = cameraTransform != null ? cameraTransform.eulerAngles.y : 0f;
             Vector3 direction = MovementMath.CameraRelative(input.Move, yaw);
-            Vector3 target = direction * (input.SprintHeld ? runSpeed : walkSpeed);
+            Vector3 target = direction.normalized *
+                MovementMath.FootSpeed(direction.magnitude, input.SprintHeld, walkSpeed, jogSpeed, runSpeed);
             bool moving = direction.sqrMagnitude > 0.01f;
 
             // T47: ease in and out of movement instead of snapping to full speed.

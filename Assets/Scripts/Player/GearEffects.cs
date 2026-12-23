@@ -20,7 +20,7 @@ namespace DuneGlider.Player
         CampKit camp;
         DayNightCycle clock;
         Light lantern;
-        float baseFriction, baseTop, baseSteer, baseWater;
+        float baseCruise, baseBoost, baseRefill, baseWater;
 
         void Start()
         {
@@ -30,9 +30,9 @@ namespace DuneGlider.Player
             input = GetComponent<PlayerInputReader>();
             camp = GetComponent<CampKit>();
             clock = FindAnyObjectByType<DayNightCycle>();
-            baseFriction = slide.friction;
-            baseTop = slide.maxSpeed;
-            baseSteer = slide.steerDegreesPerSecond;
+            baseCruise = slide.cruiseSpeed;
+            baseBoost = slide.boostSpeed;
+            baseRefill = slide.refillSeconds;
             baseWater = meters.waterMinutes;
             courier.Changed += Apply;
             Apply();
@@ -46,9 +46,10 @@ namespace DuneGlider.Player
         void Apply()
         {
             var p = courier.Data;
-            slide.friction = baseFriction * ItemBook.FrictionScale(p);
-            slide.maxSpeed = baseTop * ItemBook.TopSpeedScale(p);
-            slide.steerDegreesPerSecond = baseSteer * ItemBook.SteerScale(p);
+            slide.cruiseSpeed = baseCruise * ItemBook.EngineScale(p);
+            slide.boostSpeed = baseBoost * ItemBook.BoostScale(p);
+            slide.refillSeconds = baseRefill * ItemBook.RefillScale(p);
+            slide.steerScale = ItemBook.SteerScale(p);
             meters.waterMinutes = baseWater * ItemBook.WaterTimeScale(p);
         }
 

@@ -29,3 +29,7 @@ soft wine leather slippers, heavy iron/brass key ring (right hip), leather ledge
 - Face shapes: Blink_L/R, Smile, Frown, BrowsUp, Squint, MouthPress, MouthOpen (new). Beard follows the face shapes.
 - qa_art PASS; pose test clean except sitting (legs push through the robe front: no cloth sim).
 - Weak: robe + kaftan read as a straight barrel; beard shell edge visible at the sideburns up close; shoulders boxy.
+
+## _v2 fixes
+- v2 (Dec 23): collar gaps fixed. A thin seal ring of cloth now closes the gap between the neck and the collar, wrongly wound faces were flipped, and the collar band is two-sided. These were black gaps with one-sided (culled) faces, as in Unity. Cloth normals are now computed by the importer (custom normals cleared).
+- v2: Gear LOD0 decimated by 600 triangles to make room (LOD0 31,886).

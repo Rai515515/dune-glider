@@ -49,6 +49,7 @@ namespace DuneTools
             // T46: the oasis water/art is built by SurroundingsBuilder in WorldPlacesBuilder.Build.
 
             BuildBurrower(terrain);
+            TripBuilder.Build(terrain, Folder); // T74
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
@@ -181,6 +182,7 @@ namespace DuneTools
             column.SetActive(false);
             ai.burstColumn = column.transform;
             WormArt.Attach(ai);
+            worm.AddComponent<WormSightings>(); // T74
         }
 
         public static Vector3 OnGround(Terrain terrain, float x, float z, float above)

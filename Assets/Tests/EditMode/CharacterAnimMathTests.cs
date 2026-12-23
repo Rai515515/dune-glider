@@ -35,7 +35,7 @@ namespace DuneGlider.Tests
         public void Speed01HalfwayBetweenWalkAndRunIsJog()
         {
             Assert.AreEqual(CharacterAnimMath.JogThreshold,
-                CharacterAnimMath.Speed01(5.5f, Walk, Run), 0.0001f);
+                CharacterAnimMath.Speed01((Walk + Run) * 0.5f, Walk, Run), 0.0001f);
         }
 
         [Test]

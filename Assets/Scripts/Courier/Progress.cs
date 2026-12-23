@@ -20,6 +20,19 @@ namespace DuneGlider.Courier
         public bool hasJob;
         public DeliveryJob job;
 
+        public List<string> roads = new List<string>();   // T74: best time on each road
+        public List<float> bestTimes = new List<float>();
+
+        // Keeps the best time; true when an older time was beaten.
+        public bool NewBest(string road, float seconds)
+        {
+            int i = roads.IndexOf(road);
+            if (i < 0) { roads.Add(road); bestTimes.Add(seconds); return false; }
+            if (seconds >= bestTimes[i]) return false;
+            bestTimes[i] = seconds;
+            return true;
+        }
+
         // 1 = first powder run, 2 = earn trust, 3 = the last shipment, 4 = free roam after the ending.
         public int Chapter
         {
@@ -110,6 +123,11 @@ namespace DuneGlider.Courier
             }
             if (done == null) done = new List<string>();
             if (items == null) items = new List<string>();
+            if (roads == null || bestTimes == null || roads.Count != bestTimes.Count)
+            {
+                roads = new List<string>();
+                bestTimes = new List<float>();
+            }
             if (hasJob && (job == null || string.IsNullOrEmpty(job.targetId))) hasJob = false;
             if (!hasJob) job = null;
         }

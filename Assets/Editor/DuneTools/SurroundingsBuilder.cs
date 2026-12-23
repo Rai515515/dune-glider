@@ -20,6 +20,7 @@ namespace DuneTools
             BuildRockClusters(terrain);
             BuildSafeRockEdge(terrain);
             SafeRockBuilder.Build(terrain); // T59
+            SafeRockBuilder.BuildIslands(terrain); // T74
             BuildScatter(terrain);
             BuildHomeDressing(terrain);
             BuildCampDressing(terrain);
@@ -141,7 +142,7 @@ namespace DuneTools
             new Vector2(460f, 390f), new Vector2(600f, 430f), new Vector2(820f, 1050f)
         };
 
-        static readonly Vector2[] ScatterRocks =
+        internal static readonly Vector2[] ScatterRocks =
         {
             new Vector2(480f, 190f), new Vector2(150f, 420f), new Vector2(350f, 760f),
             new Vector2(500f, 880f), new Vector2(840f, 330f), new Vector2(1050f, 780f),
@@ -238,7 +239,7 @@ namespace DuneTools
             bool art = AssetDatabase.LoadAssetAtPath<GameObject>(path) != null;
             var go = ArtLookup.Spawn(path, PrimitiveType.Cube, fallbackSize, colour, name);
             if (art) go.transform.localScale = scale;
-            if (art && name.StartsWith("RockCluster_")) SolidArt.Add(go); // T57: rocks are solid
+            if (art && (name.StartsWith("RockCluster_") || name.StartsWith("ScatterRock_"))) SolidArt.Add(go); // T57: rocks are solid
             return PlacementHelper.PlaceOnTerrain(terrain, go, x, z, yaw);
         }
     }

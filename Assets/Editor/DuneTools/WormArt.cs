@@ -20,9 +20,33 @@ namespace DuneTools
             var burst = Art2.TrySpawn(Art2.SandBurst, "SandBurst", root.transform);
             if (burst != null) strike.burst = burst.transform;
             var ridge = Art2.TrySpawn(Art2.SandRidge, "SandRidge", root.transform);
-            if (ridge != null) strike.ridge = ridge.transform;
+            strike.ridge = ridge != null ? ridge.transform : SimpleRidge(root.transform); // T74
             ai.strike = strike;
             AttachBirds(ai);
+        }
+
+        // T74: until Duet's ridge arrives, a long heap of sand; the worm must be visible while it moves.
+        static Transform SimpleRidge(Transform parent)
+        {
+            var sand = SceneCommon.Lit(DesertTerrainBuilder.Folder, "SandRidge", new Color(0.80f, 0.64f, 0.43f));
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(DesertTerrainBuilder.Folder + "/SandDetail.png");
+            if (picture != null)
+            {
+                sand.SetColor("_BaseColor", new Color(0.93f, 0.90f, 0.86f));
+                sand.SetTexture("_BaseMap", picture);
+                sand.SetTextureScale("_BaseMap", new Vector2(2f, 2f));
+            }
+            var ridge = new GameObject("SandRidge");
+            ridge.transform.SetParent(parent, false);
+            float[] along = { 3.4f, 0f, -3.6f, -7f }, wide = { 3.4f, 4.6f, 3.6f, 2.4f }, high = { 1.7f, 2.6f, 1.7f, 0.9f };
+            for (int i = 0; i < along.Length; i++)
+            {
+                var heap = SceneCommon.Shape(PrimitiveType.Sphere, "Heap", sand, false);
+                heap.transform.SetParent(ridge.transform, false);
+                heap.transform.localPosition = new Vector3(i % 2 == 0 ? 0.25f : -0.2f, -0.15f, along[i]);
+                heap.transform.localScale = new Vector3(wide[i], high[i], 7.5f);
+            }
+            return ridge.transform;
         }
 
         static void AttachWorm(WormStrike strike, Transform parent)

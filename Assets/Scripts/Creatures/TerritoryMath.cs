@@ -47,7 +47,13 @@ namespace DuneGlider.Creatures
             if (onRock)
                 alert -= 0.3f * dt;
             else if (depth > 0f)
-                alert += (noise * 0.06f + Mathf.Max(0f, cargoPull) * 0.12f) * (0.5f + depth) * dt;
+            {
+                // T74: slower than before, so a fast ride can just make it from rock to rock.
+                // Standing still with ordinary cargo calms the worm; with powder it only slows it.
+                bool still = noise < 0.05f;
+                float pull = Mathf.Max(0f, cargoPull) * (still ? 0.012f : 0.045f);
+                alert += still && pull <= 0f ? -0.05f * dt : (noise * 0.035f + pull) * (0.5f + depth) * dt;
+            }
             else
                 alert -= 0.08f * dt;
             return Mathf.Clamp01(alert);

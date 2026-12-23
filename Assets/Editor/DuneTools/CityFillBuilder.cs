@@ -31,8 +31,20 @@ namespace DuneTools
                 case CityFill.Prop.PalmYoung: Place(terrain, ArtLookup.PalmYoung, name, i, 1.2f, false); break;
                 case CityFill.Prop.Supplies: Place(terrain, ArtLookup.SupplyPile, name, i, 1f, true); break;
                 case CityFill.Prop.WindScreen: Place(terrain, ArtLookup.WindScreen, name, i, 1f, true); break;
+                case CityFill.Prop.Clothes: PlaceNew(terrain, "ClothLine", name, i, false); break;
+                case CityFill.Prop.Jars: PlaceNew(terrain, "JarGroup", name, i, true); break;
+                case CityFill.Prop.Crates: PlaceNew(terrain, "CrateStack", name, i, true); break;
+                case CityFill.Prop.Cart: PlaceNew(terrain, "HandCart", name, i, true); break;
+                case CityFill.Prop.Bench: PlaceNew(terrain, "Bench", name, i, true); break;
                 default: Place(terrain, ArtLookup.Well, name, i, 1f, true); break;
             }
+        }
+
+        // T74: Duet's street props; nothing is placed while a file is missing.
+        static void PlaceNew(Terrain terrain, string model, string name, CityFill.Item i, bool solid)
+        {
+            string path = ArtLookup.Root + "env_city/fbx/" + model + ".fbx";
+            if (Art2.Has(path)) Place(terrain, path, name, i, 1f, solid);
         }
 
         static void Place(Terrain terrain, string path, string name, CityFill.Item i, float scale, bool solid)

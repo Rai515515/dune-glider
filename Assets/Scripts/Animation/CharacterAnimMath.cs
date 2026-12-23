@@ -4,8 +4,8 @@ namespace DuneGlider.Animation
     public static class CharacterAnimMath
     {
         // Player defaults (m/s) must match PlayerMotor defaults.
-        public const float DefaultWalkSpeed = 4f;
-        public const float DefaultRunSpeed = 7f;
+        public const float DefaultWalkSpeed = 2f;
+        public const float DefaultRunSpeed = 7.5f;
 
         // Approximate ground speed of each Quaternius clip at playback speed 1 (m/s).
         public const float WalkClipSpeed = 1.4f;

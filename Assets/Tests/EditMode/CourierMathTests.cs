@@ -7,6 +7,16 @@ namespace DuneGlider.Tests
     public class CourierMathTests
     {
         [Test]
+        public void FastDeliveriesPayExtra()
+        {
+            float par = CourierMath.Par(1259f);
+            Assert.AreEqual(122f, par, 1f);
+            Assert.AreEqual(36, CourierMath.FastBonus(120, par - 5f, par));
+            Assert.AreEqual(0, CourierMath.FastBonus(120, par + 5f, par));
+            Assert.AreEqual(0, CourierMath.FastBonus(120, 10f, 0f));
+        }
+
+        [Test]
         public void LateWhenDueHourReached()
         {
             Assert.IsFalse(CourierMath.IsLate(19.99f, 20f));

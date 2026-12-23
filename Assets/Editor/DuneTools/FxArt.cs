@@ -61,7 +61,7 @@ namespace DuneTools
         }
 
         // alpha(x, y) with x and y from -1 to 1; the colour is always white.
-        static Texture2D Paint(string folder, string name, System.Func<float, float, float> alpha)
+        public static Texture2D Paint(string folder, string name, System.Func<float, float, float> alpha)
         {
             // T73: painting a picture again replaced the file and left earlier materials without one
             // (the board's sand spray became hard squares).

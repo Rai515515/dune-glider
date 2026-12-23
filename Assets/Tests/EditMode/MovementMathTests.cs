@@ -16,6 +16,15 @@ namespace DuneGlider.Tests
         [Test] public void NoInputNoMove() { Near(Vector3.zero, MovementMath.CameraRelative(Vector2.zero, 45f)); }
 
         [Test]
+        public void FullPushJogsAndSprintRuns()
+        {
+            Assert.AreEqual(5f, MovementMath.FootSpeed(1f, false, 2f, 5f, 7.5f), 0.001f);
+            Assert.AreEqual(7.5f, MovementMath.FootSpeed(1f, true, 2f, 5f, 7.5f), 0.001f);
+            Assert.AreEqual(1f, MovementMath.FootSpeed(0.275f, false, 2f, 5f, 7.5f), 0.001f);
+            Assert.AreEqual(0f, MovementMath.FootSpeed(0f, true, 2f, 5f, 7.5f), 0.001f);
+        }
+
+        [Test]
         public void DiagonalIsNotFaster()
         {
             Assert.LessOrEqual(MovementMath.CameraRelative(Vector2.one, 30f).magnitude, 1.001f);

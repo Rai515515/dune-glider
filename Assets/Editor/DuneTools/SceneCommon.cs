@@ -168,6 +168,9 @@ namespace DuneTools
             var sprayMat = FxArt.Soft(folder, "SlideSpray", "Universal Render Pipeline/Particles/Unlit",
                 new Color(0.95f, 0.88f, 0.75f, 0.85f), FxArt.Puff(folder));
             spray.sprayMaterial = sprayMat;
+            EngineArt.Attach(folder, player, board.transform); // T74
+            player.AddComponent<DuneGlider.Sound.RideSound>();
+            player.AddComponent<Tips>();
             player.AddComponent<Health>();
             player.AddComponent<SurvivalMeters>();
             player.AddComponent<DebugHud>();

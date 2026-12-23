@@ -100,6 +100,8 @@ namespace DuneGlider.World
             new Color(0.14f, 0.18f, 0.30f)
         };
 
+        public static float Storm;          // T74: 0 clear, 1 full sandstorm (set by TripEvents)
+
         public float TimeOfDay01 { get; private set; }
         public float Hour => DayClock.HourAt(realSeconds);
 
@@ -169,7 +171,8 @@ namespace DuneGlider.World
 
             RenderSettings.fog = true;
             RenderSettings.fogColor = Key(hour, FogColor);
-            RenderSettings.fogDensity = Key(hour, FogDensity);
+            RenderSettings.fogDensity = Key(hour, FogDensity) * (1f + 7f * Storm);
+            if (Storm > 0f) RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, RenderSettings.fogColor * new Color(0.92f, 0.76f, 0.56f), Storm);
 
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = Key(hour, AmbientSky);

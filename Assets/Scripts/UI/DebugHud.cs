@@ -18,7 +18,7 @@ namespace DuneGlider.UI
         DayNightCycle dayNight;
         CourierState courier;
         float fps = 60f;
-        GUIStyle label, centre, right;
+        GUIStyle label, centre, right, small;
 
         // Call every frame while the prompt applies; it vanishes by itself afterwards.
         public static void ShowPrompt(string text)
@@ -52,11 +52,11 @@ namespace DuneGlider.UI
             {
                 label = new GUIStyle(GUI.skin.label) { fontSize = 18 };
                 centre = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, fontSize = 24 };
+                small = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, fontSize = 14 };
                 right = new GUIStyle(label) { alignment = TextAnchor.UpperRight };
             }
 
             string top = "FPS " + Mathf.RoundToInt(fps);
-            if (slide != null && slide.IsSliding) top += "    " + Mathf.RoundToInt(slide.SlideSpeed * 3.6f) + " km/h";
             Text(new Rect(16f, 8f, 320f, 30f), top, label);
 
             if (meters != null && health != null)
@@ -84,6 +84,8 @@ namespace DuneGlider.UI
                     Text(new Rect(16f, 176f, 300f, 28f), "[M] map   [B] bag", label);
             }
 
+            if (slide != null && slide.IsSliding) RideMeter(width * 0.5f);
+
             if (Time.frameCount - promptFrame <= 1)
                 Text(new Rect(width / 2f - 320f, 470f, 640f, 40f), prompt, centre);
 
@@ -106,6 +108,18 @@ namespace DuneGlider.UI
                 Text(new Rect(width - 226f, 36f, 202f, 26f), line2, right);
                 GUI.color = Color.white;
             }
+        }
+
+        // T74: speed and boost, low in the middle where no thumb is.
+        void RideMeter(float x)
+        {
+            Text(new Rect(x - 100f, 628f, 200f, 34f), Mathf.RoundToInt(slide.SlideSpeed * 3.6f) + " km/h", centre);
+            GUI.color = new Color(0f, 0f, 0f, 0.5f);
+            GUI.DrawTexture(new Rect(x - 92f, 664f, 184f, 14f), Texture2D.whiteTexture);
+            GUI.color = slide.Boosting ? new Color(1f, 0.55f, 0.15f) : new Color(0.95f, 0.78f, 0.4f);
+            GUI.DrawTexture(new Rect(x - 90f, 666f, 180f * slide.Fuel, 10f), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            Text(new Rect(x - 100f, 678f, 200f, 26f), slide.InCity ? "no boost in the city" : "BOOST", small);
         }
 
         // T73: a dark copy behind the letters keeps them readable over bright sand.

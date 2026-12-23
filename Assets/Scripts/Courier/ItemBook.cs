@@ -7,7 +7,7 @@ namespace DuneGlider.Courier
     {
         public const string Water = "water", Dates = "dates", WaterSkin = "water_skin", Wax = "board_wax",
             Rails = "brass_rails", Wraps = "quiet_wraps", Case = "sealed_case", Cloak = "warm_cloak",
-            Lantern = "lantern", CampKit = "camp_kit";
+            Lantern = "lantern", CampKit = "camp_kit", Engine2 = "engine_2", Engine3 = "engine_3";
 
         public const string Gear = "gear", Straps = "straps", Drinks = "drinks", Food = "food";
 
@@ -23,9 +23,13 @@ namespace DuneGlider.Courier
             new Item { id = Dates, name = "Dates", price = 10, max = 5, seller = Food,
                 detail = "Eat them anywhere from your bag. Fills 35 food." },
             new Item { id = Wax, name = "Board wax", price = 90, seller = Gear,
-                detail = "Your board slides further before it slows down." },
+                detail = "The engine stays cool: your boost comes back much sooner." },
+            new Item { id = Engine2, name = "Twin engine", price = 150, seller = Gear,
+                detail = "Faster board: 85 km/h, or 120 with boost." },
             new Item { id = Rails, name = "Brass rails", price = 220, seller = Gear,
-                detail = "Higher top speed and sharper turns." },
+                detail = "Much sharper turns." },
+            new Item { id = Engine3, name = "Storm engine", price = 350, seller = Gear,
+                detail = "The fastest board in the desert: 100 km/h, or 135 with boost." },
             new Item { id = Case, name = "Sealed case", price = 260, seller = Gear,
                 detail = "Hides most of the powder's smell. Worms notice it half as fast." },
             new Item { id = Wraps, name = "Quiet wraps", price = 140, seller = Straps,
@@ -55,8 +59,9 @@ namespace DuneGlider.Courier
         public static float NoiseScale(Progress p) { return p.Has(Wraps) ? 0.6f : 1f; }
         public static float CargoScale(Progress p) { return p.Has(Case) ? 0.5f : 1f; }
         public static float WaterTimeScale(Progress p) { return p.Has(WaterSkin) ? 1.6f : 1f; }
-        public static float FrictionScale(Progress p) { return p.Has(Wax) ? 0.75f : 1f; }
-        public static float TopSpeedScale(Progress p) { return p.Has(Rails) ? 1.2f : 1f; }
-        public static float SteerScale(Progress p) { return p.Has(Rails) ? 1.15f : 1f; }
+        public static float RefillScale(Progress p) { return p.Has(Wax) ? 0.62f : 1f; }
+        public static float SteerScale(Progress p) { return p.Has(Rails) ? 1.25f : 1f; }
+        public static float EngineScale(Progress p) { return p.Has(Engine3) ? 1.4f : p.Has(Engine2) ? 1.18f : 1f; }
+        public static float BoostScale(Progress p) { return p.Has(Engine3) ? 1.25f : p.Has(Engine2) ? 1.11f : 1f; }
     }
 }

@@ -6,6 +6,7 @@ using DuneGlider.CameraRig;
 using DuneGlider.Courier;
 using DuneGlider.Player;
 using DuneGlider.Survival;
+using DuneGlider.UI;
 using DuneGlider.World;
 using UnityEngine;
 
@@ -69,7 +70,8 @@ namespace DuneGlider.Creatures
             dayNight = FindAnyObjectByType<DayNightCycle>();
 
             // The centre roams inside the basin around (850, 850).
-            driftBounds = new Rect(territoryCenter.x - 190f, territoryCenter.y - 190f, 380f, 380f);
+            // T74: at most 110 m, so the direct road always leads through its ground.
+            driftBounds = new Rect(territoryCenter.x - 110f, territoryCenter.y - 110f, 220f, 220f);
 
             foreach (var zone in FindObjectsByType<SafeZone>(FindObjectsSortMode.None))
             {
@@ -77,6 +79,7 @@ namespace DuneGlider.Creatures
                 if (box == null || !box.isTrigger) continue;
                 Vector3 c = zone.transform.position + box.center;
                 Vector3 s = box.size;
+                if (s.x < 20f) continue;   // T74: small rock islands lie inside its ground
                 safeZones.Add(new Rect(c.x - s.x * 0.5f, c.z - s.z * 0.5f, s.x, s.z));
             }
 
@@ -126,8 +129,8 @@ namespace DuneGlider.Creatures
                 ? courier.CurrentJob.wormPull * ItemBook.CargoScale(courier.Data) : 0f;
             bool sliding = slide != null && slide.IsSliding;
             float speed = sliding ? slide.SlideSpeed : (motor != null ? motor.CurrentSpeed : 0f);
-            float noise = WormMath.PlayerNoise(sliding, input.SprintHeld, speed) *
-                (courier != null ? ItemBook.NoiseScale(courier.Data) : 1f);
+            float noise = (sliding ? slide.Noise : WormMath.PlayerNoise(false, input.SprintHeld, speed)) *
+                (courier != null ? ItemBook.NoiseScale(courier.Data) : 1f) * (1f - 0.6f * DayNightCycle.Storm);
             float depth = TerritoryMath.Depth01(flat, territoryCenter, territoryRadius);
 
             // Night makes the alert rise 1.5x faster.
@@ -166,9 +169,17 @@ namespace DuneGlider.Creatures
                     finalSprayTimer = 0.2f;
                     SprayAt(player.x, player.z, 12);
                 }
+                if (depth <= 0f && !onSafe)
+                {
+                    Calm();                     // T74: out of its ground just in time
+                    alert = 0.5f;
+                    Toast.Show("You are out of its ground!", 3f);
+                    return;
+                }
                 if (finalTimer <= 0f)
                 {
                     finalTimer = 0f;
+                    if (onSafe) Toast.Show("Safe on rock", 2.5f);
                     if (!onSafe)
                     {
                         Burst(player);
@@ -279,7 +290,6 @@ namespace DuneGlider.Creatures
                     float x = player.x + Mathf.Cos(sprayAngle) * sprayRadius;
                     float z = player.z + Mathf.Sin(sprayAngle) * sprayRadius;
                     SprayAt(x, z, 14);
-                    if (strike != null) strike.Travel(new Vector3(x, Ground(new Vector3(x, 0f, z)), z));
                 }
             }
             else
@@ -287,6 +297,8 @@ namespace DuneGlider.Creatures
                 sprayTimer = 0f;
             }
         }
+
+        public void Spray(Vector3 at, int count) { SprayAt(at.x, at.z, count); }
 
         void SprayAt(float x, float z, int count)
         {

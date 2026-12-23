@@ -7,7 +7,7 @@ namespace DuneGlider.World
 {
     public static class CityFill
     {
-        public enum Prop { PalmTall, PalmYoung, Supplies, WindScreen, Well }
+        public enum Prop { PalmTall, PalmYoung, Supplies, WindScreen, Well, Clothes, Jars, Crates, Cart, Bench }
 
         public struct Item
         {
@@ -19,7 +19,7 @@ namespace DuneGlider.World
         const float Clearance = 1.2f;      // m of walking room around every back-row piece
         const float WallKeepOut = 4f;      // m kept free along the inside of the city wall
         static readonly float[] RingRadii = { 34f, 46f, 58f, 70f };
-        static readonly Prop[] YardProps = { Prop.PalmTall, Prop.Supplies, Prop.WindScreen, Prop.PalmYoung, Prop.Well };
+        static readonly Prop[] YardProps = { Prop.PalmTall, Prop.Clothes, Prop.Jars, Prop.PalmYoung, Prop.Cart, Prop.Supplies, Prop.Crates, Prop.Well, Prop.Bench, Prop.WindScreen };
 
         // Half diagonal of a footprint (m), so any rotation fits.
         public static float Reach(Item i)
@@ -80,6 +80,8 @@ namespace DuneGlider.World
             foreach (float a in new[] { 70f, 112f, 248f, 292f }) list.Add(At(a, 18.5f, Prop.PalmTall));
             foreach (float a in new[] { 153f, 243f, 333f }) list.Add(At(a, 16.5f, Prop.Supplies));
             list.Add(At(200f, 8f, Prop.Well));
+            foreach (float a in new[] { 91f, 271f }) list.Add(At(a, 17.5f, Prop.Bench));   // T74
+            foreach (float a in new[] { 60f, 305f }) list.Add(At(a, 17f, Prop.Jars));
             return list;
         }
 

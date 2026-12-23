@@ -31,3 +31,6 @@ hammer, awl and cloth swatch, coiled rope on the left hip, leather pouch at the 
 - Face shapes: Blink_L/R, Smile, Frown, BrowsUp, Squint, MouthPress, MouthOpen (new).
 - qa_art PASS (2 fix rounds: palms missing under the gloves; flat hair colour). Pose test clean except sitting (apron through the thighs: no cloth sim).
 - Weak: hair still reads a little like a smooth cap from the side (strands are in the texture, not the shape); apron is a stiff shell.
+
+## _v2 fixes
+- v2 (Dec 23): collar gaps fixed. A thin seal ring of cloth now closes the gap between the neck and the collar, wrongly wound faces were flipped, and the collar band is two-sided. These were black gaps with one-sided (culled) faces, as in Unity. Cloth normals are now computed by the importer (custom normals cleared).

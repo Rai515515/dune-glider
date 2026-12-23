@@ -122,7 +122,28 @@ namespace DuneGlider.Tests
             Assert.IsTrue(p.Buy(ItemBook.Find(ItemBook.Dates)));
             Assert.IsTrue(p.UseUp(ItemBook.Dates));
             Assert.IsFalse(p.UseUp(ItemBook.Dates));
-            Assert.Less(ItemBook.FrictionScale(p), 1f);
+            Assert.Less(ItemBook.RefillScale(p), 1f);
+        }
+
+        [Test]
+        public void EnginesGetFaster()
+        {
+            var p = AfterAct1();
+            float plain = ItemBook.EngineScale(p);
+            p.items.Add(ItemBook.Engine2);
+            float twin = ItemBook.EngineScale(p);
+            p.items.Add(ItemBook.Engine3);
+            Assert.Greater(twin, plain);
+            Assert.Greater(ItemBook.EngineScale(p), twin);
+        }
+
+        [Test]
+        public void BestTimesAreKept()
+        {
+            var p = AfterAct1();
+            Assert.IsFalse(p.NewBest("a>b", 90f));   // the first time is no record yet
+            Assert.IsFalse(p.NewBest("a>b", 95f));
+            Assert.IsTrue(p.NewBest("a>b", 80f));
         }
 
         [Test]

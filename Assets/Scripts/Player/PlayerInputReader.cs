@@ -11,13 +11,13 @@ namespace DuneGlider.Player
         public float mouseLookScale = 0.1f;      // degrees per mouse pixel
         public float gamepadLookSpeed = 180f;    // degrees per second at full stick
 
-        InputAction move, mouseLook, padLook, jump, sprint, slide, interact, map, bag;
+        InputAction move, mouseLook, padLook, jump, sprint, boost, slide, interact, map, bag;
 
         // Set every frame by TouchControls on phones.
         public static bool TouchMode;
         [System.NonSerialized] public Vector2 touchMove, touchLook;
-        [System.NonSerialized] public bool touchSprint, touchSlide;
-        [System.NonSerialized] public int touchJumpFrame = -1, touchInteractFrame = -1;
+        [System.NonSerialized] public bool touchSprint, touchBoost;
+        [System.NonSerialized] public int touchJumpFrame = -1, touchInteractFrame = -1, touchBoardFrame = -1;
         [System.NonSerialized] public int touchMapFrame = -1, touchBagFrame = -1;
 
         public Vector2 Move => Vector2.ClampMagnitude(move.ReadValue<Vector2>() + touchMove, 1f);
@@ -35,7 +35,8 @@ namespace DuneGlider.Player
             }
         }
         public bool SprintHeld => sprint.IsPressed() || touchSprint;
-        public bool SlideHeld => slide.IsPressed() || touchSlide;
+        public bool BoostHeld => boost.IsPressed() || touchBoost;
+        public bool BoardPressed => slide.WasPressedThisFrame() || touchBoardFrame == Time.frameCount;
         public bool JumpPressed => jump.WasPressedThisFrame() || touchJumpFrame == Time.frameCount;
         public bool InteractPressed => interact.WasPressedThisFrame() || touchInteractFrame == Time.frameCount;
         public bool MapPressed => map.WasPressedThisFrame() || touchMapFrame == Time.frameCount;
@@ -52,7 +53,8 @@ namespace DuneGlider.Player
             padLook = new InputAction("PadLook", InputActionType.Value, "<Gamepad>/rightStick");
             jump = Button("Jump", "<Keyboard>/space", "<Gamepad>/buttonSouth");
             sprint = Button("Sprint", "<Keyboard>/leftShift", "<Gamepad>/leftStickPress");
-            slide = Button("Slide", "<Keyboard>/leftCtrl", "<Keyboard>/c", "<Gamepad>/buttonEast");
+            boost = Button("Boost", "<Keyboard>/leftShift", "<Gamepad>/rightTrigger");
+            slide = Button("Board", "<Keyboard>/leftCtrl", "<Keyboard>/c", "<Keyboard>/f", "<Gamepad>/buttonEast");
             interact = Button("Interact", "<Keyboard>/e", "<Gamepad>/buttonWest");
             map = Button("Map", "<Keyboard>/m", "<Gamepad>/select");
             bag = Button("Bag", "<Keyboard>/b", "<Gamepad>/buttonNorth");
@@ -65,7 +67,7 @@ namespace DuneGlider.Player
             return action;
         }
 
-        InputAction[] All => new[] { move, mouseLook, padLook, jump, sprint, slide, interact, map, bag };
+        InputAction[] All => new[] { move, mouseLook, padLook, jump, sprint, boost, slide, interact, map, bag };
 
         void OnEnable() { foreach (var a in All) a.Enable(); }
         void OnDisable() { foreach (var a in All) a.Disable(); }

@@ -7,7 +7,7 @@ namespace DuneGlider.Player
     public class SlideSpray : MonoBehaviour
     {
         public float minSpeed = 3f;
-        public float maxSpeed = 28f;
+        public float maxSpeed = 32f;
         public Color sand = new Color(0.78f, 0.65f, 0.45f, 0.85f);
         public Material sprayMaterial;   // generated in SceneCommon so the shader is in the build
 
@@ -18,6 +18,10 @@ namespace DuneGlider.Player
         {
             slide = GetComponent<SlideController>();
             Build();
+            slide.Landed += (air, flips, clean) =>
+            {
+                if (air > 0.3f && particles != null) particles.Emit(Mathf.RoundToInt(Mathf.Clamp(air * 30f, 12f, 60f)));
+            };
         }
 
         void Build()
@@ -31,11 +35,11 @@ namespace DuneGlider.Player
             main.loop = true;
             main.playOnAwake = false;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.75f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 4f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.22f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(2f, 6f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.5f);
             main.startColor = sand;
             main.gravityModifier = 0.7f;
-            main.maxParticles = 140;
+            main.maxParticles = 260;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
 
             var emission = particles.emission;
@@ -68,10 +72,10 @@ namespace DuneGlider.Player
         void LateUpdate()
         {
             if (particles == null || slide == null) return;
-            bool spraying = slide.IsSliding && slide.SlideSpeed > minSpeed;
+            bool spraying = slide.IsSliding && !slide.InAir && slide.SlideSpeed > minSpeed;
             var emission = particles.emission;
             emission.rateOverTime = spraying
-                ? Mathf.Lerp(14f, 70f, Mathf.InverseLerp(minSpeed, maxSpeed, slide.SlideSpeed))
+                ? Mathf.Lerp(18f, 150f, Mathf.InverseLerp(minSpeed, maxSpeed, slide.SlideSpeed)) * (0.7f + 0.8f * Mathf.Abs(slide.Steer))
                 : 0f;
             if (spraying && !particles.isPlaying) particles.Play();
             else if (!spraying && particles.isPlaying)

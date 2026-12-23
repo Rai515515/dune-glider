@@ -29,3 +29,7 @@ brown trousers, sandals, big leather water skin on his back on a cross strap, br
 - Face shapes: Blink_L/R, Smile, Frown, BrowsUp, Squint, MouthPress, MouthOpen (new).
 - qa_art PASS (1 fix round: hat crown too tall, chin cord through the face; shirt-hem weights). Pose test fine for walk/run/arms/head; sitting stretches the shirt front (no cloth sim).
 - Weak: shirt hem stretches when sitting; sandal soles a bit wide; hat brim plain at the edge.
+
+## _v2 fixes
+- v2 (Dec 23): back-hem streak fixed. Cuff bands on the shins had been tied to the skirt swing bones, so they stayed behind and stretched to the foot when a leg lifted; they now follow the leg.
+- v2 (Dec 23): collar gaps fixed. A thin seal ring of cloth now closes the gap between the neck and the collar, wrongly wound faces were flipped, and the collar band is two-sided. These were black gaps with one-sided (culled) faces, as in Unity. Cloth normals are now computed by the importer (custom normals cleared).

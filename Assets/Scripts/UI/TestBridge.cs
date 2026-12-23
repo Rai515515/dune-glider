@@ -11,9 +11,14 @@ using UnityEngine;
 
 namespace DuneGlider.UI
 {
+    [DefaultExecutionOrder(-90)]
     public class TestBridge : MonoBehaviour
     {
         float fps = 1f;
+        Vector2 stick;      // T74: held until changed
+        bool boost, steerHome;
+        Vector2 goal;
+        PlayerInputReader reader;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
@@ -28,6 +33,20 @@ namespace DuneGlider.UI
 
         void Update()
         {
+            if (reader == null) reader = FindAnyObjectByType<PlayerInputReader>();
+            if (reader != null && (stick.sqrMagnitude > 0f || boost || steerHome))
+            {
+                Vector2 s = stick;
+                if (steerHome)
+                {
+                    Vector3 p = reader.transform.position;
+                    float want = Mathf.Atan2(goal.x - p.x, goal.y - p.z) * Mathf.Rad2Deg;
+                    s = new Vector2(Mathf.Clamp(Mathf.DeltaAngle(reader.transform.eulerAngles.y, want) / 20f, -1f, 1f), 0f);
+                    if (Vector2.Distance(goal, new Vector2(p.x, p.z)) < 14f) { steerHome = boost = false; s = Vector2.zero; Debug.Log("[Test] arrived t=" + Time.time.ToString("0.0")); }
+                }
+                reader.touchMove = s;
+                reader.touchBoost = boost;
+            }
             if (Time.unscaledDeltaTime > 0f) fps = Mathf.Lerp(fps, 1f / Time.unscaledDeltaTime, 0.1f);
         }
 
@@ -62,6 +81,12 @@ namespace DuneGlider.UI
                 case "face": Face(player, Num(c[1])); break;
                 case "hour": clock.SkipRealSeconds(DayClock.RealSecondsUntilHour(clock.realSeconds, Num(c[1]))); break;
                 case "money": courier.Data.money += Mathf.RoundToInt(Num(c[1])); break;
+                case "stick": steerHome = false; stick = new Vector2(Num(c[1]), Num(c[2])); break;
+                case "boost": boost = c[1] == "1"; break;
+                case "ride": steerHome = true; goal = new Vector2(Num(c[1]), Num(c[2])); break;
+                case "board": reader.touchBoardFrame = Time.frameCount + 1; break;
+                case "hop": reader.touchJumpFrame = Time.frameCount + 1; break;
+                case "trip": FindAnyObjectByType<TripEvents>().ForceNext(c[1]); break;
                 case "speed": Time.timeScale = Num(c[1]); break;
             }
             Report(player, clock, courier);
@@ -76,7 +101,8 @@ namespace DuneGlider.UI
             var d = courier.Data;
             Debug.Log("[Test] fps=" + fps.ToString("0.0") + " pos=" + p.ToString("0.0") + " above=" +
                       (p.y - 1f - Ground(p)).ToString("0.00") + " grounded=" + player.IsGrounded +
-                      " hour=" + clock.Hour.ToString("0.00") + " day=" + DayClock.DayNumber(clock.realSeconds) +
+                      " kmh=" + (player.GetComponent<SlideController>().SlideSpeed * 3.6f).ToString("0") + " air=" + player.GetComponent<SlideController>().InAir +
+                      " t=" + Time.time.ToString("0.0") + " yaw=" + player.transform.eulerAngles.y.ToString("0") + " hour=" + clock.Hour.ToString("0.00") + " day=" + DayClock.DayNumber(clock.realSeconds) +
                       " chapter=" + d.Chapter + " money=" + d.money + " trust=" + d.trust[0] + d.trust[1] + d.trust[2] +
                       " job=" + (d.hasJob ? d.job.id : "-") + " items=" + string.Join(",", d.items.ToArray()) +
                       " health=" + health.Current.ToString("0") + " water=" + meters.Water.ToString("0") +

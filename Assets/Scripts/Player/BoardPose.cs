@@ -80,13 +80,21 @@ namespace DuneGlider.Player
             if (board != null)
             {
                 if (board.gameObject.activeSelf != sliding) board.gameObject.SetActive(sliding);
-                if (sliding && ownStance) StandOnBoard(lean, crouch);
+                Quaternion roll = Quaternion.AngleAxis(-Flip, transform.right);   // T74: backflip around her middle
+                if (Mathf.Abs(Flip) > 0.01f)
+                {
+                    visual.position = transform.position + roll * (visual.position - transform.position);
+                    visual.rotation = roll * visual.rotation;
+                }
+                if (sliding && ownStance) StandOnBoard(lean, crouch, roll);
                 else if (sliding) PlaceBoardUnderFeet(lean);
             }
         }
 
         // T60: the board lies on the sand (or under the feet in the air) and the body is posed to stand on it.
-        void StandOnBoard(float lean, float crouch)
+        float Flip => !manualOverride && slide != null && slide.IsSliding ? slide.FlipDegrees : 0f;
+
+        void StandOnBoard(float lean, float crouch, Quaternion roll)
         {
             Vector3 feet = transform.position + Vector3.down;       // capsule middle to feet
             Vector3 normal = GroundNormal();
@@ -94,10 +102,12 @@ namespace DuneGlider.Player
             if (forward.sqrMagnitude < 0.0001f) forward = transform.forward;
             Quaternion rot = Quaternion.LookRotation(forward.normalized, normal) * Quaternion.Euler(0f, 0f, -lean);
             Vector3 spot = grounded && Mathf.Abs(groundPoint.y - feet.y) < 0.35f ? groundPoint : feet;
-            board.SetPositionAndRotation(spot + rot * Vector3.up * 0.02f, rot);
+            spot = transform.position + roll * (spot + rot * Vector3.up * 0.02f - transform.position);
+            rot = roll * rot;
+            board.SetPositionAndRotation(spot, rot);
 
             if (rig == null) rig = new BoardStance(animator);
-            Quaternion body = transform.rotation * Quaternion.Euler(0f, stance * stanceYaw, 0f)
+            Quaternion body = roll * transform.rotation * Quaternion.Euler(0f, stance * stanceYaw, 0f)
                                                  * Quaternion.Euler(0f, 0f, -lean * bodyLeanScale);
             rig.Apply(body, board.position + rot * Vector3.up * boardThickness, rot, transform.forward,
                 footToBoard, stanceYaw, crouch, lean, stance);
@@ -149,7 +159,8 @@ namespace DuneGlider.Player
                 groundPoint = hits[i].point;
                 grounded = true;
             }
-            return normal;
+            // T74: riding uses the smoothed sand, so the board does not twitch on every bump.
+            return !manualOverride && slide != null && slide.IsSliding ? slide.GroundUp : normal;
         }
 
         public void ResetPose()

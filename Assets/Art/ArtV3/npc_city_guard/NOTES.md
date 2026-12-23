@@ -29,3 +29,6 @@ at the belt, round shield on his back.
 - Face shapes: Blink_L/R, Smile, Frown, BrowsUp, Squint, MouthPress, MouthOpen (new).
 - qa_art PASS (2 fix rounds: shin guards on the wrong side, rivets off the plates, beard read as a black mask, scales too faint, flat hair map).
 - Weak: beard is mostly paint (reads short and dark, flat up close); mail curtain is one smooth sheet; scabbard hangs straight when he sits.
+
+## _v2 fixes
+- v2 (Dec 23): back-hem streak fixed. Cuff bands on the shins had been tied to the skirt swing bones, so they stayed behind and stretched to the foot when a leg lifted; they now follow the leg.

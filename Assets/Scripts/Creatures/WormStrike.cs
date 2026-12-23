@@ -25,6 +25,7 @@ namespace DuneGlider.Creatures
 
         public bool HasWorm => worm != null;
         float BreachTime => Mathf.Max(0.2f, breachSeconds - BreachStart);
+        public bool Busy => time >= 0f;
         public float TotalSeconds => BreachTime + diveSeconds * (1f - DiveStart);
 
         void Awake()
@@ -60,7 +61,7 @@ namespace DuneGlider.Creatures
         public void Travel(Vector3 point)
         {
             if (ridge == null || time >= 0f) return;
-            if (ridgeIdle > 1f) ridge.position = point;
+            if (ridgeIdle > 1f || (ridge.position - point).sqrMagnitude > 3600f) ridge.position = point;
             ridgeTarget = point;
             ridgeIdle = 0f;
             Show(ridge, true);
@@ -96,7 +97,7 @@ namespace DuneGlider.Creatures
             ridgeIdle += dt;
             if (ridgeIdle > 1f) { Show(ridge, false); return; }
             Vector3 before = ridge.position;
-            ridge.position = Vector3.MoveTowards(before, ridgeTarget, 45f * dt);
+            ridge.position = Vector3.MoveTowards(before, ridgeTarget, 70f * dt);
             Vector3 move = ridge.position - before;
             if (move.sqrMagnitude > 0.0001f)
                 ridge.rotation = Quaternion.Slerp(ridge.rotation, Quaternion.LookRotation(move, Vector3.up), 8f * dt);

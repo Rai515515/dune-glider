@@ -35,3 +35,6 @@ curved knife, pouch, brass ear cuffs.
 - Face shapes: Blink_L/R, Smile, Frown, BrowsUp, Squint, MouthPress, MouthOpen (new).
 - qa_art PASS; pose test (walk, sprint, crouch, arms up, sit, head turn) clean.
 - Weak: no cloth sim (coat hem swings on bones only); braid reads as separate beads up close; cowl is thick; skin under the cowl ends in a rough edge (hidden at normal angles).
+
+## _v2 fixes
+- v2 (Dec 23): collar gaps fixed. A thin seal ring of cloth now closes the gap between the neck and the collar, wrongly wound faces were flipped, and the collar band is two-sided. These were black gaps with one-sided (culled) faces, as in Unity. Cloth normals are now computed by the importer (custom normals cleared).

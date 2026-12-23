@@ -18,14 +18,30 @@ namespace DuneGlider.Player
 
         public float smallButton = 84f;      // MAP and BAG (T71)
 
-        enum Role { Stick, Look, Jump, Slide, Use, Map, Bag }
+        enum Role { Stick, Look, Jump, Board, Boost, Use, Map, Bag }
 
         readonly Dictionary<int, Role> fingers = new Dictionary<int, Role>();
         PlayerInputReader input;
+        SlideController slide;
         Vector2 stickCentre, stickKnob;
         GUIStyle label;
 
-        void Awake() { input = GetComponent<PlayerInputReader>(); }
+        void Awake()
+        {
+            input = GetComponent<PlayerInputReader>();
+            slide = GetComponent<SlideController>();
+        }
+
+        bool Riding => slide != null && slide.IsSliding;
+        // T74: BOOST exists only on the board; the BOARD button becomes a small OFF button there.
+        bool Shown(Role role) { return role != Role.Boost || Riding; }
+
+        string Name(Role role)
+        {
+            if (role == Role.Board) return Riding ? "OFF" : "BOARD";
+            if (role == Role.Jump && Riding) return slide.InAir ? "FLIP" : "HOP";
+            return role.ToString().ToUpperInvariant();
+        }
         void OnEnable() { EnhancedTouchSupport.Enable(); }
         void OnDisable() { EnhancedTouchSupport.Disable(); }
 
@@ -38,7 +54,8 @@ namespace DuneGlider.Player
             switch (role)
             {
                 case Role.Jump: return new Vector2(w - 90f, 600f);
-                case Role.Slide: return new Vector2(w - 230f, 630f);
+                case Role.Boost: return new Vector2(w - 230f, 630f);
+                case Role.Board: return Riding ? new Vector2(w - 252f, 122f) : new Vector2(w - 230f, 630f);
                 case Role.Use: return new Vector2(w - 90f, 450f);
                 case Role.Map: return new Vector2(w - 60f, 122f);
                 case Role.Bag: return new Vector2(w - 156f, 122f);
@@ -46,12 +63,12 @@ namespace DuneGlider.Player
             }
         }
 
-        float SizeOf(Role role) { return role == Role.Map || role == Role.Bag ? smallButton : buttonSize; }
+        float SizeOf(Role role) { return role == Role.Map || role == Role.Bag || (role == Role.Board && Riding) ? smallButton : buttonSize; }
 
         Role Pick(Vector2 p)
         {
             for (Role r = Role.Jump; r <= Role.Bag; r++)
-                if (Vector2.Distance(p, Button(r)) < SizeOf(r) * 0.6f) return r;
+                if (Shown(r) && Vector2.Distance(p, Button(r)) < SizeOf(r) * 0.6f) return r;
             return p.x < Width * 0.4f ? Role.Stick : Role.Look;
         }
 
@@ -59,7 +76,7 @@ namespace DuneGlider.Player
         {
             input.touchMove = Vector2.zero;
             input.touchLook = Vector2.zero;
-            input.touchSprint = input.touchSlide = false;
+            input.touchSprint = input.touchBoost = false;
 
             // The map closes with any tap (T71).
             if (MapScreen.IsOpen && Touch.activeTouches.Count > 0 &&
@@ -89,6 +106,7 @@ namespace DuneGlider.Player
                     if (role == Role.Stick) stickCentre = stickKnob = p;
                     bool began = touch.phase == TouchPhase.Began;   // a finger still down from a menu must not press again
                     if (began && role == Role.Jump) input.touchJumpFrame = Time.frameCount;
+                    if (began && role == Role.Board) input.touchBoardFrame = Time.frameCount;
                     if (began && role == Role.Use) input.touchInteractFrame = Time.frameCount;
                     if (began && role == Role.Map) input.touchMapFrame = Time.frameCount;
                     if (began && role == Role.Bag) input.touchBagFrame = Time.frameCount;
@@ -99,14 +117,14 @@ namespace DuneGlider.Player
                     Vector2 d = (p - stickCentre) / stickRadius;
                     stickKnob = stickCentre + Vector2.ClampMagnitude(d, 1f) * stickRadius;
                     input.touchMove = Vector2.ClampMagnitude(new Vector2(d.x, -d.y), 1f);
-                    input.touchSprint = d.magnitude > 1.3f;   // drag well past the ring to run
+                    input.touchSprint = d.magnitude > 1.25f && !Riding;   // drag past the ring to run
                 }
                 else if (role == Role.Look)
                 {
                     Vector2 d = touch.delta / Scale;
                     input.touchLook += d * lookDegrees;
                 }
-                else if (role == Role.Slide) input.touchSlide = !ended;
+                else if (role == Role.Boost) input.touchBoost = !ended;
 
                 if (ended) fingers.Remove(id);
             }
@@ -124,7 +142,7 @@ namespace DuneGlider.Player
 
             if (DialogueBox.IsOpen) return;
             for (Role r = Role.Jump; r <= Role.Bag; r++)
-                Box(Button(r), SizeOf(r), r.ToString().ToUpperInvariant());
+                if (Shown(r)) Box(Button(r), SizeOf(r), Name(r));
 
             bool held = fingers.ContainsValue(Role.Stick);
             Vector2 centre = held ? stickCentre : new Vector2(150f, 570f);

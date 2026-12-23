@@ -1,4 +1,4 @@
-// Third-person camera that orbits the player and does not go inside dunes.
+// Third-person camera. On foot you turn it yourself (it helps slowly); on the board it stays behind the ride (T74).
 using DuneGlider.Player;
 using UnityEngine;
 
@@ -12,33 +12,29 @@ namespace DuneGlider.CameraRig
         public float height = 1.6f;          // m above the target's feet
         public float minPitch = -20f;        // degrees
         public float maxPitch = 70f;         // degrees
-        public float followSmooth = 12f;
         public float collisionRadius = 0.3f; // m
         public LayerMask collisionMask = ~0;
 
-        // T47: FOV widens gently as the player speeds up.
         public float baseFov = 55f;
-        public float maxFov = 66f;
-        public float fovFullSpeed = 18f;
-        public float fovSmooth = 5f;
+        public float maxFov = 74f;
+        public float fovFullSpeed = 32f;     // m/s
 
         // Set by scripts (e.g. the worm rumble) each frame; the camera shakes and then decays it.
         public static float Shake;
 
         // T58: extra metres to back off (the worm strike). Set back to 0 when done.
         public static float PullBack;
-        float pull;
 
-        // T60: while boarding the camera backs off a little and never looks so far up that the board is hidden.
-        public float rideExtraDistance = 1.4f;   // m
-        public float rideMinPitch = 13f;         // degrees
-        float ride;
+        public float rideExtraDistance = 1.6f;   // m
+        public float ridePitch = 15f;            // degrees it settles at behind the board
+        public float rideFollowSeconds = 0.3f;   // s to swing behind the board
+        public float lookHoldSeconds = 1.2f;     // s after you look around before it swings back
 
         PlayerMotor motor;
         SlideController slide;
-        float yaw;
-        float pitch = 15f;
+        float yaw, pitch = 15f, pull, ride, roll, reachNow, pivotY, yawSpeed, pitchSpeed, ySpeed, lookedAt = -10f;
         readonly RaycastHit[] hits = new RaycastHit[16];
+        Camera view;
 
         // The player's position is the middle of the capsule, so the feet are 1 m lower.
         Vector3 Pivot => target.position + Vector3.up * (height - 1f);
@@ -46,12 +42,12 @@ namespace DuneGlider.CameraRig
         void Start()
         {
             PullBack = 0f;
+            view = GetComponent<Camera>();
             if (target == null) return;
             motor = target.GetComponent<PlayerMotor>();
             slide = target.GetComponent<SlideController>();
-            yaw = target.eulerAngles.y;
-            transform.position = Pivot - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * distance;
-            transform.LookAt(Pivot);
+            Face(target.eulerAngles.y);
+            pitch = 15f;
         }
 
         // Jumps behind the target, looking along yaw (used by stairs, so the camera never flies through walls).
@@ -59,58 +55,104 @@ namespace DuneGlider.CameraRig
         {
             yaw = newYaw;
             pitch = 12f;
-            if (target != null)
-                transform.position = Pivot - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * 1f;
+            reachNow = 1f;
+            if (target == null) return;
+            pivotY = Pivot.y;
+            transform.position = Pivot - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * reachNow;
         }
 
         void LateUpdate()
         {
             if (target == null) return;
-            if (input != null && !DuneGlider.UI.ChoiceMenu.IsOpen && !DuneGlider.UI.MapScreen.IsOpen)
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            bool riding = slide != null && slide.IsSliding;
+            float speed = riding ? slide.SlideSpeed : motor != null ? motor.CurrentSpeed : 0f;
+
+            if (input != null && !UI.DialogueBox.IsOpen)
             {
                 Vector2 look = input.Look;
                 yaw += look.x;
                 pitch = Mathf.Clamp(pitch - look.y, minPitch, maxPitch);
+                if (look.sqrMagnitude > 0.0004f) lookedAt = Time.time;
+                if (Time.time - lookedAt > lookHoldSeconds) FollowBehind(riding, speed, dt);
             }
 
+            // Height is smoothed, sideways is exact: no swimming and no shaking.
             Vector3 pivot = Pivot;
-            ride = Mathf.MoveTowards(ride, slide != null && slide.IsSliding ? 1f : 0f, Time.deltaTime * 1.5f);
-            float easeRide = Mathf.SmoothStep(0f, 1f, ride);
-            float usedPitch = Mathf.Lerp(pitch, Mathf.Max(pitch, rideMinPitch), easeRide);
-            Vector3 back = -(Quaternion.Euler(usedPitch, yaw, 0f) * Vector3.forward);
-            pull = Mathf.Lerp(pull, PullBack, 1f - Mathf.Exp(-5f * Time.deltaTime));
+            if (Mathf.Abs(pivot.y - pivotY) > 5f) { pivotY = pivot.y; ySpeed = 0f; }
+            pivotY = Mathf.SmoothDamp(pivotY, pivot.y, ref ySpeed, riding ? 0.09f : 0.05f, 200f, dt);
+            pivot.y = pivotY;
+
+            ride = Mathf.MoveTowards(ride, riding ? 1f : 0f, dt * 1.5f);
+            float ease = Mathf.SmoothStep(0f, 1f, ride);
+            pull = Mathf.Lerp(pull, PullBack, 1f - Mathf.Exp(-5f * dt));
             if (PullBack <= 0f && pull < 0.05f) pull = 0f;
-            float reach = distance + pull + rideExtraDistance * easeRide;
-            float wanted = reach;
+            float reach = distance + pull + ease * (rideExtraDistance + Mathf.InverseLerp(12f, 32f, speed) * 1.4f);
+
+            Quaternion turn = Quaternion.Euler(Mathf.Lerp(pitch, Mathf.Max(pitch, 6f), ease), yaw, 0f);
+            Vector3 back = turn * Vector3.back;
+            float free = FreeReach(pivot, back, reach);
+            reachNow = free < reachNow ? free : Mathf.Lerp(reachNow, free, 1f - Mathf.Exp(-5f * dt));
+            Vector3 place = pivot + back * reachNow;
+            var land = Terrain.activeTerrain;
+            if (land != null && target.position.y > land.SampleHeight(target.position) + land.transform.position.y - 5f)
+                place.y = Mathf.Max(place.y, land.SampleHeight(place) + land.transform.position.y + 0.5f);
+            transform.position = place;
+
+            roll = Mathf.Lerp(roll, riding ? -slide.LeanDegrees * 0.14f : 0f, 1f - Mathf.Exp(-6f * dt));
+            Vector3 aim = pivot + Vector3.up * (pull * 0.3f);
+            transform.rotation = Quaternion.LookRotation(aim - place) * Quaternion.Euler(0f, 0f, roll);
+
+            if (view != null)
+            {
+                float wide = Mathf.Lerp(baseFov, maxFov, Mathf.Clamp01(speed / fovFullSpeed)) +
+                             (riding && slide.Boosting ? 4f : 0f);
+                view.fieldOfView = Mathf.Lerp(view.fieldOfView, wide, 1f - Mathf.Exp(-4f * dt));
+            }
+            ApplyShake(dt);
+        }
+
+        void FollowBehind(bool riding, float speed, float dt)
+        {
+            float behind = target.eulerAngles.y;
+            if (riding)
+            {
+                yaw = Mathf.SmoothDampAngle(yaw, behind, ref yawSpeed, rideFollowSeconds, 220f, dt);
+                float slope = Vector3.SignedAngle(Vector3.up, slide.GroundUp, target.right);   // plus = downhill
+                float wanted = Mathf.Clamp(ridePitch + slope * 0.45f, 6f, 30f);
+                pitch = Mathf.SmoothDamp(pitch, wanted, ref pitchSpeed, 0.5f, 60f, dt);
+                return;
+            }
+            // On foot: a slow, gentle turn while running away from the camera, never while running towards it.
+            float off = Mathf.DeltaAngle(yaw, behind);
+            if (speed < 3f || Mathf.Abs(off) > 125f) { yawSpeed = 0f; return; }
+            yaw += Mathf.Clamp(off, -60f, 60f) * 0.7f * dt;
+        }
+
+        // How far back the camera can go before something solid.
+        float FreeReach(Vector3 pivot, Vector3 back, float reach)
+        {
+            float free = reach;
             int count = Physics.SphereCastNonAlloc(pivot, collisionRadius, back, hits, reach,
                 collisionMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
                 if (hits[i].transform.root == target.root || hits[i].distance <= 0f) continue;
-                wanted = Mathf.Min(wanted, Mathf.Max(0.5f, hits[i].distance - 0.2f));
+                if (hits[i].collider is TerrainCollider) continue;   // dunes only lift the camera, they never pull it in
+                free = Mathf.Min(free, Mathf.Max(0.5f, hits[i].distance - 0.2f));
             }
+            return free;
+        }
 
-            Vector3 goal = pivot + back * wanted;
-            transform.position = Vector3.Lerp(transform.position, goal,
-                1f - Mathf.Exp(-followSmooth * Time.deltaTime));
-            transform.LookAt(pivot + Vector3.up * (pull * 0.3f));
-
-            float speed = motor != null ? motor.CurrentSpeed : 0f;
-            if (slide != null && slide.IsSliding) speed = Mathf.Max(speed, slide.SlideSpeed);
-            float wantedFov = Mathf.Lerp(baseFov, maxFov, Mathf.Clamp01(speed / Mathf.Max(0.01f, fovFullSpeed)));
-            var camera = GetComponent<Camera>();
-            if (camera != null)
-                camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, wantedFov,
-                    1f - Mathf.Exp(-fovSmooth * Time.deltaTime));
-
-            if (Shake > 0.0001f)
-            {
-                float t = Time.time * 35f;
-                Vector3 offset = new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f,
-                    Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f) * (Shake * 0.35f);
-                transform.position += transform.rotation * offset;
-                Shake = Mathf.MoveTowards(Shake, 0f, Time.deltaTime * 2.5f);
-            }
+        void ApplyShake(float dt)
+        {
+            if (Shake <= 0.0001f) return;
+            float t = Time.time * 35f;
+            Vector3 offset = new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f) *
+                             (Shake * 0.35f);
+            transform.position += transform.rotation * offset;
+            Shake = Mathf.MoveTowards(Shake, 0f, dt * 2.5f);
         }
     }
 }

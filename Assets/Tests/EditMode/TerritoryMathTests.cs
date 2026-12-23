@@ -23,8 +23,17 @@ namespace DuneGlider.Tests
             float notCarrying = TerritoryMath.AlertStep(0f, 1f, false, 1f, false, 1f);
             float carrying = TerritoryMath.AlertStep(0f, 1f, true, 1f, false, 1f);
             Assert.Greater(carrying, notCarrying);
-            Assert.AreEqual(0.09f, notCarrying, 0.001f);
-            Assert.AreEqual(0.27f, carrying, 0.001f);
+            Assert.AreEqual(0.0525f, notCarrying, 0.001f);
+            Assert.AreEqual(0.12f, carrying, 0.001f);
+        }
+
+        [Test]
+        public void StandingStillCalmsItUnlessYouCarryPowder()
+        {
+            Assert.Less(TerritoryMath.AlertStep(0.5f, 0f, 0f, 1f, false, 1f), 0.5f);
+            float still = TerritoryMath.AlertStep(0.5f, 0f, 1f, 1f, false, 1f);
+            Assert.Greater(still, 0.5f);
+            Assert.Less(still, TerritoryMath.AlertStep(0.5f, 1f, 1f, 1f, false, 1f));
         }
 
         [Test]

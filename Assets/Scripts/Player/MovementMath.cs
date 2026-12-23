@@ -12,6 +12,14 @@ namespace DuneGlider.Player
             return Quaternion.Euler(0f, cameraYawDegrees, 0f) * new Vector3(clamped.x, 0f, clamped.y);
         }
 
+        // T74: a light push walks, a full push jogs, sprint runs.
+        public static float FootSpeed(float push, bool sprint, float walk, float jog, float run)
+        {
+            if (push < 0.01f) return 0f;
+            if (sprint) return run;
+            return push < 0.55f ? walk * push / 0.55f : Mathf.Lerp(walk, jog, (push - 0.55f) / 0.4f);
+        }
+
         // Upward speed needed to reach jumpHeight metres.
         public static float JumpVelocity(float jumpHeight, float gravity)
         {
