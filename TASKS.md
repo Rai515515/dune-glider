@@ -58,14 +58,14 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T61 | New dune shape: climbable ridges, sharp crests, small dunes, level ground for camps | DONE | Claude played the web build: Sora stuck behind her home on a 50+ degree sand wall |
 | T62 | Models stand at their own ground level | DONE | Claude played the web build: guild hall floated 2 m above the sand |
 | T63 | Guild room dressed (stone, pillars, beams, desk, shelves, lamps) | DONE | Claude played the web build: huge bare orange box; Duet's room still wins when its file exists |
-| T64 | Install Duet's 7 new people | DOING | checksums good, same 55 body bones as the old models, 24-38% fewer triangles |
-| T65 | Small textures for web and Android | DOING | web/Android half size + packed; PC unchanged; web page was 313 MB |
-| T66 | Jobs, trust, chapters 2-3, ending | DOING | Rahul 2026-12-23: start the rest of the game now. JobBook.cs = all jobs and words |
-| T67 | Shops, items, bag (B) | DOING | ItemBook.cs = prices and effects |
-| T68 | Save and load | DOING | saves by itself; "Start the game over" at the home bed |
-| T69 | Sleeping + own camp | DOING | beds at home and tents; camp kit from Tavi |
-| T70 | Night cold | DOING | cloak or shelter needed; lantern light |
-| T71 | Map (M) + target marker | DOING | worm grounds never shown |
+| T64 | Install Duet's 7 new people | DONE | cloud PASS, not seen in the running game yet. checksums good, same 55 body bones as the old models, 24-38% fewer triangles |
+| T65 | Small textures for web and Android | DONE | cloud PASS, not seen in the running game yet. web/Android half size + packed; PC unchanged; web page was 313 MB |
+| T66 | Jobs, trust, chapters 2-3, ending | DONE | cloud PASS, not seen in the running game yet. Rahul 2026-12-23: start the rest of the game now. JobBook.cs = all jobs and words |
+| T67 | Shops, items, bag (B) | DONE | cloud PASS, not seen in the running game yet. ItemBook.cs = prices and effects |
+| T68 | Save and load | DONE | cloud PASS, not seen in the running game yet. saves by itself; "Start the game over" at the home bed |
+| T69 | Sleeping + own camp | DONE | cloud PASS, not seen in the running game yet. beds at home and tents; camp kit from Tavi |
+| T70 | Night cold | DONE | cloud PASS, not seen in the running game yet. cloak or shelter needed; lantern light |
+| T71 | Map (M) + target marker | DONE | cloud PASS, not seen in the running game yet. worm grounds never shown |
 
 ---
 

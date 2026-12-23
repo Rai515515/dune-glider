@@ -4,7 +4,7 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-T64-T71 written (new people, smaller web textures, chapters 2-3, shops, items, saving, camping, night cold, map). Cloud result: see CHANGELOG. T49 still open: FPS list on the laptop.
+T64-T71 written (new people, smaller web textures, chapters 2-3, shops, items, saving, camping, night cold, map). Cloud PASS 51330443682. T49 still open: FPS list on the laptop.
 
 ## Last session
 - Date: 2026-12-23
