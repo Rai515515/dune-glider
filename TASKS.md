@@ -44,6 +44,13 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T47 | Movement, camera, animation feel | DONE | opencode 2026-12-22: MovementMath accel/decel, gentler anim blends, camera FOV 55→66, look-while-moving PASS, board gap 0.000m PASS, crest air + slide spray, motion sequences PASS; cloud PASS 50953097031 |
 | T48 | Full playthrough bot | DONE | opencode 2026-12-22: tools/playtest.sh drives real game 10/10 PASS in one run (437s): wake→city→guild stairs/job→exit→tent A→warnings 1-4→death/respawn at A with cargo→Rebel Leader→Act 1 complete; report+10 PNGs; cloud PASS 50953097031 |
 | T49 | Performance + Android sanity | TODO | FPS at each photo spot, art LODs, sensible code-set Android quality; no spot under 30 FPS; Android cloud PASS |
+| T50 | Art import rules for the new Duet packs | TODO | pivot grounding for shared-set meshes, CityWood material naming, Hair mipmap coverage, creature_/fx_ Generic rig, _Collider.fbx |
+| T51 | First new model in the game (HouseSmall + 6 City sets) | TODO | photo tour proof, FPS not worse |
+| T52 | SwingBones + FaceLife code | TODO | new-file-if-present, else unchanged |
+| T53 | Sandworm strike/dive clips; SandBurst/SandRidge/DesertBird slots | TODO | death timing unchanged |
+| T54 | Art slots: safe rock, guild room, house/wall variants | TODO | |
+| T55 | Board clip blending (if Sora_BoardClips.fbx exists) | TODO | |
+| T56 | tools/install_art.sh | TODO | lists DELETE OLD FILES before removing anything |
 
 ---
 
@@ -259,3 +266,15 @@ From Claude's review of the T42 photo tour. Root causes, not redesign (city layo
 **Goal:** smooth on the low-power laptop and safe on Android.
 - Log FPS at each photo spot on Linux; use art-provided LODs; set sensible Android quality settings from code.
 - Bar: no spot below 30 FPS on this laptop; Android build still cloud PASS.
+
+## T50-T56 — new Duet art (Rahul's brief, 2026-12-23)
+In this session only, files in `Assets/Art/ArtV3` may be added, replaced or `git rm`-ed as written here. Never copy `.blend` files.
+Golden rule for T52-T55: use a new file if it exists; if not, the game works exactly as before. Log `[Art2] using/missing <path>`.
+
+- **T50** (a) FBX with shared-set meshes: PIVOT on the ground (models reach ~0.5 m below it on purpose) in `PlaceOnTerrain` and `FlattenAndGround`; old models unchanged; add a test. (b) Mesh `CityWood_HouseSmall_LOD0` gets `M_CityWood`; name picking in a small static class with tests. (c) Textures with "Hair" in the name keep mipmap coverage, alpha reference 0.4. (d) `creature_*`/`fx_*`: Generic rig, only clips ending `_Loop` or named Idle, Walk, Trot, Run loop. (e) `_Collider.fbx` becomes an invisible MeshCollider.
+- **T51** Install HouseSmall + CityPlasterA/B/C, CityWood, CityCloth, CityProps. `git rm` old `env_city/textures/HouseSmall_*` (+ .meta). No other old art. No Sora, Camp, Rock or Palm yet. Cloud PASS, photo tour: houses grounded, right textures, dark windows, awning visible from below, FPS not worse.
+- **T52** `SwingBones.cs`: bones `Swing_*` spring (gravity, damping, max 50 deg, LateUpdate), off beyond 20 m. `FaceLife.cs`: Blink_L+Blink_R every 2-6 s, MouthOpen while that NPC talks, head turns to Sora within 4 m, max 50 deg.
+- **T53** Install `dune_fix_Sandworm` if checksum good. BurrowerAI plays strike clip then dive clip (list real clip names first) instead of the sand column; death timing unchanged. Slots for `fx_worm/fbx/SandBurst`, `SandRidge`, `creature_bird/fbx/DesertBird`.
+- **T54** `env_saferock/fbx/SafeRockShelf` replaces the 3 grey boxes (SafeZone kept). `env_guild` GuildRoom, GuildStair, GuildHatch, GuildDesk, GuildChair, HangingLamp replace the box room (teleporters, collision, Guild Master kept). `env_city` HouseSmallB/C, HouseTallB/C, WallSegmentB/C mixed in a fixed pattern.
+- **T55** If `sora/fbx/Sora_BoardClips.fbx` exists: blend Board_Ride_Loop, Board_CarveLeft_Loop, Board_CarveRight_Loop, Board_Tuck_Loop, Board_Air_Loop, Board_Land by lean and speed.
+- **T56** `tools/install_art.sh <ready folder>`: copies checked models into `Assets/Art/ArtV3` without `.blend` files, lists files named under "DELETE OLD FILES" in NOTES.md and shows the list before anything is removed.
