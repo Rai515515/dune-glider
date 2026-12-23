@@ -31,6 +31,10 @@ namespace DuneGlider.Animation
                 Debug.LogWarning("[Anim] Sora: no Animator found");
                 return;
             }
+            // T52: cloth and face life on Sora's body.
+            var body = animator.gameObject;
+            if (body.GetComponent<SwingBones>() == null) body.AddComponent<SwingBones>();
+            if (body.GetComponent<FaceLife>() == null) body.AddComponent<FaceLife>().animator = animator;
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             bool ok = animator.runtimeAnimatorController != null && animator.avatar != null;

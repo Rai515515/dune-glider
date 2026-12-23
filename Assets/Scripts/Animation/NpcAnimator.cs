@@ -22,6 +22,14 @@ namespace DuneGlider.Animation
                 Debug.LogWarning("[Anim] NPC " + name + ": no Animator found");
                 return;
             }
+            // T52: cloth and face life (both do nothing when the model has no such bones or shapes).
+            if (GetComponent<SwingBones>() == null) gameObject.AddComponent<SwingBones>();
+            if (GetComponent<FaceLife>() == null)
+            {
+                var life = gameObject.AddComponent<FaceLife>();
+                life.animator = animator;
+                life.lookAtPlayer = true;
+            }
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             string key = string.IsNullOrEmpty(speaker) ? name : speaker + "#" + name;
