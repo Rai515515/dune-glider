@@ -21,3 +21,13 @@ hammer, awl and cloth swatch, coiled rope on the left hip, leather pouch at the 
 - The tunic creases oddly at the chest and has a slight shine.
 - Rope, tools, compass and pouch are rigid (no swing).
 - Not tested in Unity yet; no animations (use Humanoid mocap).
+
+## Phase 2.4 (prompt book) - 23 Dec 2026
+- Rebuilt from the prompt book: woman, 33, wiry. Heart-shaped face (narrow jaw, pointed chin, wide high cheekbones, short upturned nose, large dark eyes), light crow's feet, faint burn mark on the chin.
+- Hair: black, a fitted strand shell combed back from the hairline + short hairline strand cards, coiled braid bun at the back of the crown, nape braid with a tie, loose wisps at temples and nape, rust headband pressing into the hair. Old rubber cap removed.
+- Outfit: dusty teal linen tunic to the upper thigh with a woven neck trim and 3/4 sleeves, sand trousers with cuffs, neat ridged cloth shin wraps, short dark boots, fingerless gloves (old glove shape kept: the skin has no palm under it). Thick leather bib apron that curves round the body and stiffens below the hip, scratches and oil stains, one flat 3 cm neck strap lying on the shoulders, two waist ties knotted at the back with tails. Pockets with hammer, awl and blue cloth swatch. Rope coil on the left hip, pouch at the back, brass compass on a cord.
+- Sets: GearSeller_Skin, _Eye, _Hair (cut-out), _Cloth, _Gear. LOD0 29,306 tris (Skin 14,342, Cloth 7,600, Gear 4,184, Hair 2,604, eyes 288 each).
+- Bones 65: 55 Humanoid unchanged + Swing_Apron1-3_01/02, Swing_Rope_01, Swing_Compass_01, Swing_Braid_01/02.
+- Face shapes: Blink_L/R, Smile, Frown, BrowsUp, Squint, MouthPress, MouthOpen (new).
+- qa_art PASS (2 fix rounds: palms missing under the gloves; flat hair colour). Pose test clean except sitting (apron through the thighs: no cloth sim).
+- Weak: hair still reads a little like a smooth cap from the side (strands are in the texture, not the shape); apron is a stiff shell.

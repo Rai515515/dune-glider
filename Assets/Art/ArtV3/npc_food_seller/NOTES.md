@@ -19,3 +19,13 @@ brown trousers, sandals, big leather water skin on his back on a cross strap, br
 - Vest top edge and sash edges are ragged (frayed cloth look) — fine at game distance, rough up close.
 - Water skin, dipper and bundle are rigid (no swing); shirt/vest need cloth or spring bones in Unity to move.
 - Not tested in Unity yet; no animations (use Humanoid mocap).
+
+## Phase 2.5 (prompt book) - 23 Dec 2026
+- Rebuilt from the prompt book: man, 42, thin. Narrow face, long nose, sunken cheeks, big ears, smile lines and crinkled eyes, sun-dark skin.
+- Moustache: thick, brown-black with grey: a shell on the upper lip + ~90 cards growing out to both sides (old "glued comb" removed). Short dark hair painted under the hat.
+- Outfit: long off-white shirt with a straight indigo woven hem and cuffs, short open indigo vest with clean bound edges, rust striped sash with two hanging ends, brown trousers, sandals (sole, two toe straps, toe post, ankle and heel straps). Wide straw hat with a spiral-braid texture, 1 cm rim, bent down on one side, chin cord. Big wrinkled leather water skin on the back, dark and damp at the spout, carried on a flat leather strap across the chest. Brass dipper (right hip), cloth date bundle (left hip).
+- Sets: FoodSeller_Skin, _Eye, _Hair (cut-out), _Cloth, _Gear. LOD0 30,526 tris (Skin 20,258 incl. bare feet, Cloth 5,800, Gear 2,824, Hair 1,068, eyes 288 each).
+- Bones 71: 55 Humanoid unchanged + Swing_Hem1-4_01/02, Swing_Sash_01/02, Swing_SashB_01/02, Swing_Skin_01/02, Swing_Dipper_01, Swing_Bundle_01.
+- Face shapes: Blink_L/R, Smile, Frown, BrowsUp, Squint, MouthPress, MouthOpen (new).
+- qa_art PASS (1 fix round: hat crown too tall, chin cord through the face; shirt-hem weights). Pose test fine for walk/run/arms/head; sitting stretches the shirt front (no cloth sim).
+- Weak: shirt hem stretches when sitting; sandal soles a bit wide; hat brim plain at the edge.

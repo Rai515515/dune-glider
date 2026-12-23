@@ -19,3 +19,13 @@ soft wine leather slippers, heavy iron/brass key ring (right hip), leather ledge
 - Beard is mostly painted stubble; only the chin braid is real geometry.
 - Keys, ledger, chain and braid are rigid (no swing); robe/kaftan need cloth or spring bones in Unity to move.
 - Not tested in Unity yet; no animations (use Humanoid mocap).
+
+## Phase 2.3 (prompt book) - 23 Dec 2026
+- Rebuilt from the prompt book: man, 58, heavy. Face made broad and fleshy (double chin, thick neck, wide soft nose, heavy lids with bags, deep smile lines, left brow raised). Fuller hands.
+- Beard: full, short, salt-and-pepper: a solid strand shell over the jaw (Hair set, opaque strands) + ~300 short cards for a soft outline + one 12 cm chin braid with a brass ring. Short cropped grey hair painted on the scalp under the cap.
+- Outfit: deep wine robe (closed, full length, round belly, woven gold hem and cuffs), open sleeveless olive kaftan with a thick rounded shawl collar, wide ochre striped sash with a hanging end, leather belt with brass buckle, crushed felt pillbox cap with woven band and five brass petal studs, wine leather slippers, iron/brass key ring (right hip), leather ledger on a chain (left hip), three rings.
+- Sets: GuildMaster_Skin, _Eye, _Hair (cut-out), _Cloth, _Gear. LOD0 31,948 tris (Skin 16,340, Cloth 8,000, Gear 3,200, Hair 3,832, eyes 288 each).
+- Bones 85: 55 Humanoid unchanged + Swing_Robe1-6_01..03, Swing_KaftanL/R_01..03, Swing_Keys_01, Swing_Ledger_01, Swing_Beard_01/02, Swing_Sash_01/02.
+- Face shapes: Blink_L/R, Smile, Frown, BrowsUp, Squint, MouthPress, MouthOpen (new). Beard follows the face shapes.
+- qa_art PASS; pose test clean except sitting (legs push through the robe front: no cloth sim).
+- Weak: robe + kaftan read as a straight barrel; beard shell edge visible at the sideburns up close; shoulders boxy.

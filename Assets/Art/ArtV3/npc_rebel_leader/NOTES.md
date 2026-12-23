@@ -25,3 +25,13 @@ curved knife, pouch, brass ear cuffs.
 - Braid and all gear are rigid (head / hips bones) — no secondary motion; coat and cowl need cloth or spring bones in Unity to move well.
 - Not tested in Unity yet; no animations (use Humanoid mocap).
 - The dark band on her cheek in the close-up is the nose's shadow from the low sun, not a texture fault.
+
+## Phase 2.2 (prompt book) - 23 Dec 2026
+- Rebuilt from the prompt book: new face (long, square jaw, high cheekbones, hooked nose, deep-set eyes, mouth lines, thin right-cheek scar, dark brown skin with lines and sun spots).
+- Hair: shaved skull (3 mm stubble in the skin texture + small fuzz cards at the braid edge), one tight three-strand braid on the skull to the nape, 15 cm tail with a brass bead. Painted hairline removed.
+- Outfit: charcoal open duster (one clean shell, rust woven edge on the front and hem, one centre back slit, smooth back fall), coat sleeves, sand shirt, laced leather vest, rust sash with two tails, leather belt with brass buckle, sand-grey soft cowl, left leather shoulder guard with stitched edge, tall boots with two buckled straps, bracers, rust armband, brass petal pendant on a cord, curved knife with bone handle, pouch, brass ear cuffs.
+- Sets: RebelLeader_Skin, _Eye, _Hair (cut-out), _Cloth, _Gear. LOD0 30,824 tris (Skin 16,022, Cloth 7,999, Gear 4,183, Hair 2,044, eyes 288 each). LOD1 15.4k, LOD2 6.6k.
+- Bones 81: the 55 Humanoid bones unchanged + Swing_Coat1-6_01..03, Swing_Braid_01..03, Swing_Sash_01/02, Swing_SashB_01/02, Swing_Pendant_01. Old Swing_Cowl*, Swing_Skirt*, Pouch_01 removed with the old mesh.
+- Face shapes: Blink_L/R, Smile, Frown, BrowsUp, Squint, MouthPress, MouthOpen (new).
+- qa_art PASS; pose test (walk, sprint, crouch, arms up, sit, head turn) clean.
+- Weak: no cloth sim (coat hem swings on bones only); braid reads as separate beads up close; cowl is thick; skin under the cowl ends in a rough edge (hidden at normal angles).
