@@ -12,12 +12,20 @@ namespace DuneGlider.Creatures
         public float breachSeconds = 2.4f; // s, clip length (set by the builder)
         public float diveSeconds = 1.8f;   // s, clip length (set by the builder)
 
+        // T58: the first Breach frames are already in the air, and Dive starts with the head up again.
+        // Skipping to these points joins the two clips where their poses match.
+        const float BreachStart = 0.4f;    // s into Breach
+        const float DiveStart = 0.71f;     // part of Dive (0..1) that matches the end of Breach
+
         float time = -1f;
+        Vector3 place;
         bool diving;
         float ridgeIdle = 99f;
         Vector3 ridgeTarget;
 
         public bool HasWorm => worm != null;
+        float BreachTime => Mathf.Max(0.2f, breachSeconds - BreachStart);
+        public float TotalSeconds => BreachTime + diveSeconds * (1f - DiveStart);
 
         void Awake()
         {
@@ -38,9 +46,10 @@ namespace DuneGlider.Creatures
             time = 0f;
             diving = false;
             var turn = Quaternion.Euler(0f, yaw, 0f);
-            worm.transform.SetPositionAndRotation(point, turn);
+            place = point;
+            worm.transform.SetPositionAndRotation(point + Vector3.down * WormStrikeMath.HiddenDepth, turn);
             Show(worm.transform, true);
-            worm.Play("Breach", 0, 0f);
+            worm.Play("Breach", 0, BreachStart / Mathf.Max(BreachStart, breachSeconds));
             if (burst != null) burst.SetPositionAndRotation(point, turn);
             Show(ridge, false);
             ridgeIdle = 99f;
@@ -63,18 +72,19 @@ namespace DuneGlider.Creatures
             UpdateRidge(dt);
             if (time < 0f) return;
             time += dt;
+            worm.transform.position = place + Vector3.down * WormStrikeMath.Depth(time, TotalSeconds);
             if (burst != null)
             {
                 float h = WormStrikeMath.Burst01(time);
                 Show(burst, h > 0.01f);
                 burst.localScale = new Vector3(0.6f + 0.4f * h, Mathf.Max(0.01f, h), 0.6f + 0.4f * h);
             }
-            if (!diving && time >= breachSeconds - 0.15f)
+            if (!diving && time >= BreachTime - 0.15f)
             {
                 diving = true;
-                worm.CrossFadeInFixedTime("Dive", 0.15f, 0);
+                worm.CrossFadeInFixedTime("Dive", 0.15f, 0, diveSeconds * DiveStart);
             }
-            if (time < breachSeconds + diveSeconds) return;
+            if (time < TotalSeconds) return;
             time = -1f;
             Show(worm.transform, false);
             Show(burst, false);

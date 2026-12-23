@@ -9,6 +9,26 @@ namespace DuneGlider.Creatures
         public const float HoldSeconds = 1.0f;
         public const float EndSeconds = 2.2f;
 
+        // T58: the worm comes up from this deep and sinks back to it, so it never pops into view.
+        public const float HiddenDepth = 18f;    // m
+        public const float ClimbSeconds = 0.5f;
+        public const float SinkSeconds = 0.9f;
+
+        // Metres below its normal place at "time" of a strike lasting "total" seconds.
+        public static float Depth(float time, float total)
+        {
+            if (time <= 0f || time >= total) return HiddenDepth;
+            if (time < ClimbSeconds)
+            {
+                float k = 1f - time / ClimbSeconds;
+                return HiddenDepth * k * k;
+            }
+            float left = total - time;
+            if (left >= SinkSeconds) return 0f;
+            float s = 1f - left / SinkSeconds;
+            return HiddenDepth * s * s;
+        }
+
         // Height of the thrown sand, 0..1: shoots up fast, hangs, then sinks back.
         public static float Burst01(float time)
         {

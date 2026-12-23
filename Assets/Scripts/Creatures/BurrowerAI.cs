@@ -300,6 +300,8 @@ namespace DuneGlider.Creatures
             if (strike != null && strike.Strike(new Vector3(player.x, ground, player.z), yaw))
             {
                 SprayAt(player.x, player.z, 60);
+                var respawn = input != null ? input.GetComponent<RespawnManager>() : null;
+                if (respawn != null) respawn.ShowDeathFor(strike.TotalSeconds - 0.8f);
                 ThirdPersonCamera.Shake = Mathf.Max(ThirdPersonCamera.Shake, 1.6f);
                 return;
             }

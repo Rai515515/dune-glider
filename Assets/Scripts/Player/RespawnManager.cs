@@ -1,5 +1,7 @@
 // Dying fades to black and wakes you at the nearest checkpoint tent (or home). Cargo is kept;
 // only time is lost (timePenaltySeconds skipped) and a short notice is shown.
+// T58: the worm can hold the fade back so its whole strike is seen.
+using DuneGlider.CameraRig;
 using DuneGlider.Creatures;
 using DuneGlider.Survival;
 using DuneGlider.World;
@@ -20,13 +22,49 @@ namespace DuneGlider.Player
         DayNightCycle dayNight;
         float deadTime = -1f;
         float fade;
+        float hold;                               // s to keep watching before the fade
+        bool swallowed;
+        const float SwallowSeconds = 0.35f;       // s until the worm's body covers Sora
         float noticeUntil;
         GUIStyle noticeStyle;
 
         void Awake()
         {
             health = GetComponent<Health>();
-            health.Died += () => deadTime = 0f;
+            health.Died += () => { deadTime = 0f; Freeze(true); };
+        }
+
+        // Call just before the kill: the fade waits, the camera backs off and Sora is swallowed.
+        public void ShowDeathFor(float seconds)
+        {
+            hold = Mathf.Max(0f, seconds);
+        }
+
+        // 0 = clear, 1 = black.
+        public static float Fade01(float dead, float hold, float fadeSeconds)
+        {
+            return Mathf.Clamp01((dead - hold) / Mathf.Max(0.01f, fadeSeconds * 0.5f));
+        }
+
+        // The dead do not walk.
+        void Freeze(bool on)
+        {
+            var slide = GetComponent<SlideController>();
+            if (slide != null)
+            {
+                if (on) slide.Stop();
+                slide.enabled = !on;
+            }
+            var motor = GetComponent<PlayerMotor>();
+            if (motor == null) return;
+            if (on) motor.SetVelocity(Vector3.zero);
+            motor.enabled = !on;
+        }
+
+        void Swallow(bool on)
+        {
+            swallowed = on;
+            foreach (var r in GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = on;
         }
 
         void Start()
@@ -39,8 +77,13 @@ namespace DuneGlider.Player
             if (deadTime >= 0f)
             {
                 deadTime += Time.deltaTime;
-                fade = Mathf.Clamp01(deadTime / (fadeSeconds * 0.5f));
-                if (deadTime >= fadeSeconds) Respawn();
+                fade = Fade01(deadTime, hold, fadeSeconds);
+                if (hold > 0f)
+                {
+                    ThirdPersonCamera.PullBack = 17f;
+                    if (!swallowed && deadTime >= SwallowSeconds) Swallow(true);
+                }
+                if (deadTime >= hold + fadeSeconds) Respawn();
             }
             else fade = Mathf.MoveTowards(fade, 0f, Time.deltaTime);
         }
@@ -48,6 +91,10 @@ namespace DuneGlider.Player
         void Respawn()
         {
             deadTime = -1f;
+            hold = 0f;
+            ThirdPersonCamera.PullBack = 0f;
+            if (swallowed) Swallow(false);
+            Freeze(false);
             var slide = GetComponent<SlideController>();
             if (slide != null) slide.Stop();
             var motor = GetComponent<PlayerMotor>();

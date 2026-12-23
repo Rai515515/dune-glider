@@ -25,6 +25,10 @@ namespace DuneGlider.CameraRig
         // Set by scripts (e.g. the worm rumble) each frame; the camera shakes and then decays it.
         public static float Shake;
 
+        // T58: extra metres to back off (the worm strike). Set back to 0 when done.
+        public static float PullBack;
+        float pull;
+
         PlayerMotor motor;
         SlideController slide;
         float yaw;
@@ -36,6 +40,7 @@ namespace DuneGlider.CameraRig
 
         void Start()
         {
+            PullBack = 0f;
             if (target == null) return;
             motor = target.GetComponent<PlayerMotor>();
             slide = target.GetComponent<SlideController>();
@@ -56,8 +61,11 @@ namespace DuneGlider.CameraRig
 
             Vector3 pivot = Pivot;
             Vector3 back = -(Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward);
-            float wanted = distance;
-            int count = Physics.SphereCastNonAlloc(pivot, collisionRadius, back, hits, distance,
+            pull = Mathf.Lerp(pull, PullBack, 1f - Mathf.Exp(-5f * Time.deltaTime));
+            if (PullBack <= 0f && pull < 0.05f) pull = 0f;
+            float reach = distance + pull;
+            float wanted = reach;
+            int count = Physics.SphereCastNonAlloc(pivot, collisionRadius, back, hits, reach,
                 collisionMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
@@ -68,7 +76,7 @@ namespace DuneGlider.CameraRig
             Vector3 goal = pivot + back * wanted;
             transform.position = Vector3.Lerp(transform.position, goal,
                 1f - Mathf.Exp(-followSmooth * Time.deltaTime));
-            transform.LookAt(pivot);
+            transform.LookAt(pivot + Vector3.up * (pull * 0.3f));
 
             float speed = motor != null ? motor.CurrentSpeed : 0f;
             if (slide != null && slide.IsSliding) speed = Mathf.Max(speed, slide.SlideSpeed);

@@ -58,22 +58,16 @@ namespace DuneTools
             worm.transform.position = OnGround(terrain, 300f, 1200f, 0f);
             var ai = worm.AddComponent<BurrowerAI>();
 
-            // 1. Sand: ~40 dark-sand patches conforming to the dune surface (strong ripple normal map).
-            // T43 item 3: they were flat quads that poked through slopes as dark triangles.
-            var ripple = MakeRippleNormal(128, 5f);
-            TestSceneBuilder.SaveAsset(ripple, Folder + "/SandRippleNormal.asset");
-            var sandMat = new Material(TestSceneBuilder.FindShaderOrFail("Universal Render Pipeline/Lit"));
-            sandMat.SetColor("_BaseColor", new Color(0.72f, 0.58f, 0.39f, 1f));
-            sandMat.SetFloat("_Smoothness", 0.05f);
-            sandMat.EnableKeyword("_NORMALMAP");
-            sandMat.SetTexture("_BumpMap", ripple);
-            sandMat.SetFloat("_BumpScale", 0.35f);
-            TestSceneBuilder.SaveAsset(sandMat, Folder + "/SandPatch.mat");
+            // 1. Sand: ~40 dark-sand patches conforming to the dune surface (T58: soft edges, no hard squares).
+            const string particles = "Universal Render Pipeline/Particles/Unlit";
+            var puff = FxArt.Puff(Folder);
+            var sandMat = FxArt.Soft(Folder, "SandPatch", "Universal Render Pipeline/Lit",
+                new Color(0.62f, 0.47f, 0.29f, 0.5f), puff);
 
             var verts = new System.Collections.Generic.List<Vector3>();
             var uvs = new System.Collections.Generic.List<Vector2>();
             var tris = new System.Collections.Generic.List<int>();
-            const int grid = 3;
+            const int grid = 5;
             const int side = grid + 1;
             var rng = new System.Random(12345);
             for (int i = 0; i < 40; i++)
@@ -96,7 +90,7 @@ namespace DuneTools
                         float wx = 850f + x + rx, wz = 850f + z + rz;
                         float wy = terrain.SampleHeight(new Vector3(wx, 0f, wz)) + terrain.transform.position.y + 0.05f;
                         verts.Add(new Vector3(x + rx, wy, z + rz));
-                        uvs.Add(new Vector2((x + rx) / 8f, (z + rz) / 8f));
+                        uvs.Add(new Vector2(gx / (float)grid, gz / (float)grid));
                     }
                 for (int gz = 0; gz < grid; gz++)
                     for (int gx = 0; gx < grid; gx++)
@@ -118,7 +112,9 @@ namespace DuneTools
             var patches = new GameObject("SandPatches");
             patches.transform.position = new Vector3(850f, 0f, 850f);
             patches.AddComponent<MeshFilter>().sharedMesh = patchMesh;
-            patches.AddComponent<MeshRenderer>().sharedMaterial = sandMat;
+            var patchLook = patches.AddComponent<MeshRenderer>();
+            patchLook.sharedMaterial = sandMat;
+            patchLook.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             patches.AddComponent<SandPatchField>();
             ai.sandPatches = patches.transform;
 
@@ -131,9 +127,9 @@ namespace DuneTools
             bmain.playOnAwake = false;
             bmain.startLifetime = 3f;
             bmain.startSpeed = new ParticleSystem.MinMaxCurve(4f, 9f);
-            bmain.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.45f);
+            bmain.startSize = new ParticleSystem.MinMaxCurve(0.6f, 1.1f);
             bmain.startColor = new Color(0.07f, 0.06f, 0.06f, 1f);
-            bmain.gravityModifier = 0.2f;
+            bmain.gravityModifier = 0f;
             bmain.maxParticles = 150;
             bmain.simulationSpace = ParticleSystemSimulationSpace.World;
             var bemission = birds.emission;
@@ -144,9 +140,8 @@ namespace DuneTools
             bshape.angle = 30f;
             bshape.radius = 2.5f;
             bshape.rotation = new Vector3(-75f, 0f, 0f);
-            var birdMat = new Material(TestSceneBuilder.FindShaderOrFail("Universal Render Pipeline/Particles/Unlit"));
-            birdMat.SetColor("_BaseColor", new Color(0.07f, 0.06f, 0.06f, 1f));
-            TestSceneBuilder.SaveAsset(birdMat, Folder + "/WormBirds.mat");
+            var birdMat = FxArt.Soft(Folder, "WormBirds", particles, new Color(0.07f, 0.06f, 0.06f, 1f),
+                FxArt.Bird(Folder));
             birdsGo.GetComponent<ParticleSystemRenderer>().sharedMaterial = birdMat;
             ai.birds = birds;
 
@@ -172,9 +167,7 @@ namespace DuneTools
             sshape.angle = 25f;
             sshape.radius = 1.6f;
             sshape.rotation = new Vector3(-80f, 0f, 0f);
-            var sprayMat = new Material(TestSceneBuilder.FindShaderOrFail("Universal Render Pipeline/Particles/Unlit"));
-            sprayMat.SetColor("_BaseColor", new Color(0.62f, 0.48f, 0.3f, 1f));
-            TestSceneBuilder.SaveAsset(sprayMat, Folder + "/WormSpray.mat");
+            var sprayMat = FxArt.Soft(Folder, "WormSpray", particles, new Color(0.95f, 0.88f, 0.75f, 0.8f), puff);
             sprayGo.GetComponent<ParticleSystemRenderer>().sharedMaterial = sprayMat;
             ai.spray = spray;
 
@@ -185,36 +178,6 @@ namespace DuneTools
             column.SetActive(false);
             ai.burstColumn = column.transform;
             WormArt.Attach(ai);
-        }
-
-        // Simple sine-ripple normal map generated in code and saved as an asset.
-        static Texture2D MakeRippleNormal(int size, float cycles)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true);
-            tex.wrapMode = TextureWrapMode.Repeat;
-            float Height(int x, int y)
-            {
-                float u = (x % size) / (float)size;
-                float v = (y % size) / (float)size;
-                return Mathf.Sin(u * cycles * Mathf.PI * 2f) * 0.5f +
-                       Mathf.Sin(v * cycles * 2f * Mathf.PI * 2f) * 0.3f;
-            }
-            var pixels = new Color[size * size];
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float hL = Height(x - 1, y);
-                    float hR = Height(x + 1, y);
-                    float hD = Height(x, y - 1);
-                    float hU = Height(x, y + 1);
-                    var n = new Vector3((hL - hR) * 2f, (hD - hU) * 2f, 1f).normalized;
-                    pixels[y * size + x] = new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f);
-                }
-            }
-            tex.SetPixels(pixels);
-            tex.Apply();
-            return tex;
         }
 
         public static Vector3 OnGround(Terrain terrain, float x, float z, float above)
