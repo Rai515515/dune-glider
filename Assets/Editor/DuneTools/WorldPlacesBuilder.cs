@@ -40,7 +40,6 @@ namespace DuneTools
         }
         static void BuildHome(Terrain terrain)
         {
-            // Same origin and foot so the dome and its yard sit together.
             float yaw = YawTo(420f, 260f, CityLayout.CenterX, CityLayout.CenterZ);
             Place(terrain, ArtLookup.HomeDome, new Vector3(6f, 3.7f, 7.4f),
                 new Color(0.72f, 0.58f, 0.42f), "HomeDome", 420f, 260f, yaw, 8f).AddSolid();
@@ -184,7 +183,6 @@ namespace DuneTools
             MakeRoomWall(room.transform, "GuildWall_W", wallMat, new Vector3(-wallOffset, height * 0.5f, 0f),
                 new Vector3(thick, height, wallSpan));
 
-            // T43 item 7: four warm point lights (was 3 dim ones) so the room and Guild Master read clearly.
             Vector3[] lampSpots = { new Vector3(-5f, height - 1.2f, 8.5f), new Vector3(5f, height - 1.2f, 8.5f),
                                     new Vector3(-6f, height - 1.2f, -3f), new Vector3(6f, height - 1.2f, -3f) };
             for (int i = 0; i < lampSpots.Length; i++)
@@ -199,7 +197,6 @@ namespace DuneTools
                 lamp.range = 28f;
             }
 
-            // T43 item 7: simple props from existing art (crates/sacks pile, banners, campfire pieces).
             PlaceRoomProp(room.transform, ArtLookup.SupplyPile, new Vector3(3.5f, 2f, 3.5f),
                 new Color(0.6f, 0.45f, 0.3f), "GuildCrates_1", new Vector3(-9.5f, 0f, 4.5f), 25f);
             PlaceRoomProp(room.transform, ArtLookup.SupplyPile, new Vector3(3.5f, 2f, 3.5f),
@@ -220,14 +217,17 @@ namespace DuneTools
                     "Have it in his hands by 20:00. Late work pays half."
                 }, true);
             master.AddComponent<GuildJobGiver>();
+            master.GetComponent<Interactable>().range = 4.5f; // the prompt shows on arrival
 
             // Arrival point inside the room (player capsule middle is 1 m above the floor).
             var roomArrival = new GameObject("GuildRoomArrival");
             roomArrival.transform.SetParent(room.transform, false);
             roomArrival.transform.localPosition = new Vector3(0f, 1.1f, 11.2f);
+            roomArrival.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); // facing the Guild Master
             // Return-up marker on the square just in front of the guild hall entrance.
             var upMarker = new GameObject("GuildStairUpPoint");
             upMarker.transform.position = new Vector3(door.x, doorGround + 1.1f, door.y);
+            upMarker.transform.rotation = Quaternion.Euler(0f, CityLayout.GuildYaw, 0f);
 
             // Stair down at the guild hall (in the city), stair up inside the room.
             var stairMat = SceneCommon.Lit(folder, "GuildStair", new Color(0.4f, 0.3f, 0.2f));

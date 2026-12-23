@@ -54,6 +54,15 @@ namespace DuneGlider.CameraRig
             transform.LookAt(Pivot);
         }
 
+        // Jumps behind the target, looking along yaw (used by stairs, so the camera never flies through walls).
+        public void Face(float newYaw)
+        {
+            yaw = newYaw;
+            pitch = 12f;
+            if (target != null)
+                transform.position = Pivot - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * 1f;
+        }
+
         void LateUpdate()
         {
             if (target == null) return;
