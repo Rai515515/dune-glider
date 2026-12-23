@@ -24,8 +24,8 @@ namespace DuneTools
         const string JumpStart = "Jump_Start";
         const string JumpLoop = "Jump_Loop";
         const string JumpLand = "Jump_Land";
-        // T43 item 5: a balanced crouch with feet apart instead of UAL2 Slide_Loop (which lifted Sora off the board).
-        const string BoardSlide = "Crouch_Idle_Loop";
+        // T60: plain standing clip; BoardStance plants the feet and bends the knees on top of it.
+        const string BoardSlide = "Idle_Loop";
         const string IdleTalk = "Idle_Talking_Loop";
         const string GuardIdle = "Idle_FoldArms_Loop";
 

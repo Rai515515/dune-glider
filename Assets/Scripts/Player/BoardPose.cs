@@ -1,5 +1,5 @@
 // Board pose: lean/crouch Sora on the visual root while sliding (on top of body animation),
-// show the board only while sliding, and keep the board under Sora's feet, tilted with the slope and lean.
+// show the board only while sliding, keep it flat on the sand (tilted with slope and lean) and stand Sora on it.
 using UnityEngine;
 
 namespace DuneGlider.Player
@@ -9,17 +9,19 @@ namespace DuneGlider.Player
     {
         public Transform visual;
         public Transform board;
-        public float crouchDrop = 0.25f;     // m the visual lowers at full crouch
+        public float rideDrop = 0.14f;       // m the hips lower while riding (knees always a little bent)
+        public float crouchDrop = 0.22f;     // m the hips lower more at full crouch
         public float stanceYaw = 70f;        // degrees the visual turns sideways on the board
         public float footToBoard = 0.10f;    // m from ankle bone to the sole / board top
         public float bodyLeanScale = 1f;     // how much of the lean tilts the body (less when riding clips already lean)
         public float boardThickness = 0.04f; // m from the board base (origin) to its top face
 
-        // T43 item 5: chosen stance clip + the 3 candidates listed in the photo-tour report.
-        public const string StanceClip = "Crouch_Idle_Loop";
+        // T60: standing clip + BoardStance (planted feet, bent knees, arms out). The old crouch had one foot in the air.
+        public const string StanceClip = "Idle_Loop";
         public static readonly string[] StanceCandidates =
         {
-            "Crouch_Idle_Loop (UAL1) - CHOSEN: low balanced crouch, feet apart and knees bent; turned ~70 deg sideways on the board.",
+            "Idle_Loop (UAL1) - CHOSEN: standing clip, BoardStance plants both feet on the board and bends the knees.",
+            "Crouch_Idle_Loop (UAL1) - rejected: squat with one heel in the air, body floated above the board.",
             "Crouch_Fwd_Loop (UAL1) - rejected: crouch walking cycle, legs alternate as if stepping, not a board stance.",
             "NinjaJump_Idle_Loop (UAL2) - rejected: crouched action idle, less symmetric/balanced than Crouch_Idle_Loop."
         };
@@ -36,6 +38,9 @@ namespace DuneGlider.Player
 
         SlideController slide;
         Animator animator;
+        BoardStance rig;
+        Vector3 groundPoint;
+        bool grounded;
         Vector3 basePosition;
         Quaternion baseRotation;
         float stance;
@@ -64,7 +69,10 @@ namespace DuneGlider.Player
 
             float speed = manualOverride ? 100f : 6f;
             stance = Mathf.MoveTowards(stance, sliding ? 1f : 0f, speed * Time.deltaTime);
-            visual.localPosition = basePosition + Vector3.down * (crouch * crouchDrop);
+            // Riding clips from Duet (bodyLeanScale below 1) already bend the knees and hold the arms.
+            bool ownStance = bodyLeanScale >= 0.99f;
+            float drop = ownStance ? stance * (rideDrop + crouch * crouchDrop) : crouch * crouchDrop;
+            visual.localPosition = basePosition + Vector3.down * drop;
             visual.localRotation = baseRotation
                 * Quaternion.Euler(0f, stance * stanceYaw, 0f)
                 * Quaternion.Euler(0f, 0f, -lean * bodyLeanScale);
@@ -72,8 +80,27 @@ namespace DuneGlider.Player
             if (board != null)
             {
                 if (board.gameObject.activeSelf != sliding) board.gameObject.SetActive(sliding);
-                if (sliding) PlaceBoardUnderFeet(lean);
+                if (sliding && ownStance) StandOnBoard(lean, crouch);
+                else if (sliding) PlaceBoardUnderFeet(lean);
             }
+        }
+
+        // T60: the board lies on the sand (or under the feet in the air) and the body is posed to stand on it.
+        void StandOnBoard(float lean, float crouch)
+        {
+            Vector3 feet = transform.position + Vector3.down;       // capsule middle to feet
+            Vector3 normal = GroundNormal();
+            Vector3 forward = Vector3.ProjectOnPlane(transform.forward, normal);
+            if (forward.sqrMagnitude < 0.0001f) forward = transform.forward;
+            Quaternion rot = Quaternion.LookRotation(forward.normalized, normal) * Quaternion.Euler(0f, 0f, -lean);
+            Vector3 spot = grounded && Mathf.Abs(groundPoint.y - feet.y) < 0.35f ? groundPoint : feet;
+            board.SetPositionAndRotation(spot + rot * Vector3.up * 0.02f, rot);
+
+            if (rig == null) rig = new BoardStance(animator);
+            Quaternion body = transform.rotation * Quaternion.Euler(0f, stance * stanceYaw, 0f)
+                                                 * Quaternion.Euler(0f, 0f, -lean * bodyLeanScale);
+            rig.Apply(body, board.position + rot * Vector3.up * boardThickness, rot, transform.forward,
+                footToBoard, stanceYaw, crouch, lean, stance);
         }
 
         // Follow Sora's actual foot bones so the board stays under the feet at any crouch/pose height.
@@ -112,12 +139,15 @@ namespace DuneGlider.Player
             int count = Physics.RaycastNonAlloc(origin, Vector3.down, hits, 4f, ~0, QueryTriggerInteraction.Ignore);
             float best = float.MaxValue;
             Vector3 normal = Vector3.up;
+            grounded = false;
             for (int i = 0; i < count; i++)
             {
                 if (hits[i].transform.root == transform.root) continue;
                 if (hits[i].distance >= best) continue;
                 best = hits[i].distance;
                 normal = hits[i].normal;
+                groundPoint = hits[i].point;
+                grounded = true;
             }
             return normal;
         }

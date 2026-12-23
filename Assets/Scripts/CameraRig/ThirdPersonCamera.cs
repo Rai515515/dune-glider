@@ -29,6 +29,11 @@ namespace DuneGlider.CameraRig
         public static float PullBack;
         float pull;
 
+        // T60: while boarding the camera backs off a little and never looks so far up that the board is hidden.
+        public float rideExtraDistance = 1.4f;   // m
+        public float rideMinPitch = 13f;         // degrees
+        float ride;
+
         PlayerMotor motor;
         SlideController slide;
         float yaw;
@@ -60,10 +65,13 @@ namespace DuneGlider.CameraRig
             }
 
             Vector3 pivot = Pivot;
-            Vector3 back = -(Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward);
+            ride = Mathf.MoveTowards(ride, slide != null && slide.IsSliding ? 1f : 0f, Time.deltaTime * 1.5f);
+            float easeRide = Mathf.SmoothStep(0f, 1f, ride);
+            float usedPitch = Mathf.Lerp(pitch, Mathf.Max(pitch, rideMinPitch), easeRide);
+            Vector3 back = -(Quaternion.Euler(usedPitch, yaw, 0f) * Vector3.forward);
             pull = Mathf.Lerp(pull, PullBack, 1f - Mathf.Exp(-5f * Time.deltaTime));
             if (PullBack <= 0f && pull < 0.05f) pull = 0f;
-            float reach = distance + pull;
+            float reach = distance + pull + rideExtraDistance * easeRide;
             float wanted = reach;
             int count = Physics.SphereCastNonAlloc(pivot, collisionRadius, back, hits, reach,
                 collisionMask, QueryTriggerInteraction.Ignore);
