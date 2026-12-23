@@ -26,7 +26,7 @@ public class ArtV3Import : AssetPostprocessor
     }
 
     // T50: bumping this makes a cached cloud Library reimport the art with the new rules.
-    public override uint GetVersion() { return 3; }
+    public override uint GetVersion() { return 4; }
 
     void OnPreprocessModel()
     {
@@ -70,6 +70,27 @@ public class ArtV3Import : AssetPostprocessor
             ti.mipMapsPreserveCoverage = true;
             ti.alphaTestReferenceValue = 0.4f;
         }
+        ShrinkForWebAndPhone(ti, n);
+    }
+
+    // T65: the web page was a 313 MB download. Browser and phone builds get half-size, tightly packed
+    // pictures (quarter size for the shine maps and eyes); the PC build keeps full quality.
+    static void ShrinkForWebAndPhone(TextureImporter ti, string name)
+    {
+        bool minor = name.EndsWith("_MetallicSmoothness") || name.EndsWith("_Occlusion") || name.Contains("_Eye_");
+        int size = minor ? 512 : 1024;
+        bool needsAlpha = !(name.EndsWith("_Albedo") && !name.Contains("Hair"));   // shine, bumps and hair use alpha
+        ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings
+        {
+            name = "WebGL", overridden = true, maxTextureSize = size,
+            format = needsAlpha ? TextureImporterFormat.DXT5Crunched : TextureImporterFormat.DXT1Crunched,
+            compressionQuality = 50
+        });
+        ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings
+        {
+            name = "Android", overridden = true, maxTextureSize = size,
+            format = TextureImporterFormat.ASTC_6x6, compressionQuality = 50
+        });
     }
 
     // Applies and reimports all character models so a cached Library cannot keep an old Generic rig.
@@ -177,6 +198,8 @@ public class ArtV3Import : AssetPostprocessor
     static void CopyDiagTexture(string source, string file)
     {
         if (!File.Exists(source)) return;
+        // T65: only the photo tour on the PC build uses these; never ship them to browsers and phones.
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.StandaloneLinux64) return;
         if (!AssetDatabase.IsValidFolder("Assets/Generated")) AssetDatabase.CreateFolder("Assets", "Generated");
         if (!AssetDatabase.IsValidFolder("Assets/Generated/Resources")) AssetDatabase.CreateFolder("Assets/Generated", "Resources");
         if (!AssetDatabase.IsValidFolder(DiagFolder)) AssetDatabase.CreateFolder("Assets/Generated/Resources", "ArtV3Diag");
