@@ -4,16 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-T64-T71 written (new people, smaller web textures, chapters 2-3, shops, items, saving, camping, night cold, map). Cloud PASS 51330443682. T49 still open: FPS list on the laptop.
+T64-T73 DONE. The whole story (chapter 1 to the ending) was played by Claude in the live web build. Web download 83 MB (was 313). T49 still open: FPS list on the laptop.
 
 ## Last session
 - Date: 2026-12-23
 - Tool: claude (cloud chat; the laptop was off)
-- Task: T64-T71
-- What was done: see TASKS.md "T64-T71". Not checked: how any of it looks or feels in the running game.
+- Task: T64-T73
+- What was done: see TASKS.md. Checked by playing: all story jobs, shops, bag, camp, sleep, night cold, late pay, worm death, save + reload, iPhone layout, walking home -> city -> tent A -> rebel camp. Not checked: how fun or smooth it is, sound, real phone speed.
 
 ## Next step
-Play the whole story in a real build (guild board, 6 trust jobs, last shipment, ending), then tune pay, distances and worm speed. Then T49.
+Rahul plays it on his phone and says what is boring, too hard or slow. Then tune JobBook.cs / ItemBook.cs / worm speed. Then T49.
+Automatic test: open the web page with ?dunetest in the address and call SendMessage("TestBridge", "Run", "state") (see UI/TestBridge.cs).
 New art: join + sha256-check the zips, then `tools/install_art.sh <ready folder> <pack>`. Skip dune_old_* packs.
 - APK: artifact `Build-Android` of run 50580564998 (kept 14 days from 2026-12-20).
 - Web: https://rai515515.github.io/dune-glider/
