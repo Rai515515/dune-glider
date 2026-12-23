@@ -66,6 +66,7 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T69 | Sleeping + own camp | DONE | cloud PASS, not seen in the running game yet. beds at home and tents; camp kit from Tavi |
 | T70 | Night cold | DONE | cloud PASS, not seen in the running game yet. cloak or shelter needed; lantern light |
 | T71 | Map (M) + target marker | DONE | cloud PASS, not seen in the running game yet. worm grounds never shown |
+| T72 | Test helper for the web build | DONE | TestBridge.cs, only with "dunetest" in the address |
 
 ---
 
