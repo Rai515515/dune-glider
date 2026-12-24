@@ -289,7 +289,7 @@ namespace DuneGlider.World
             main.startLifetime = life;
             main.startSpeed = 0.3f;
             main.startSize = new ParticleSystem.MinMaxCurve(small, big);
-            main.startColor = new Color(0.86f, 0.70f, 0.48f, 0.5f);
+            main.startColor = new Color(0.97f, 0.84f, 0.62f, 0.55f);
             main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
             main.maxParticles = most;
             main.simulationSpace = ParticleSystemSimulationSpace.World;

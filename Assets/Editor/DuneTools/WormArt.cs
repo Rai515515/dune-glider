@@ -18,7 +18,11 @@ namespace DuneTools
             var strike = root.AddComponent<WormStrike>();
             AttachWorm(strike, root.transform);
             var burst = Art2.TrySpawn(Art2.SandBurst, "SandBurst", root.transform);
-            if (burst != null) strike.burst = burst.transform;
+            if (burst != null)
+            {
+                strike.burst = burst.transform;
+                Glow(burst);
+            }
             var ridge = Art2.TrySpawn(Art2.SandRidge, "SandRidge", root.transform);
             if (ridge != null)
             {
@@ -29,6 +33,32 @@ namespace DuneTools
             strike.ridge = ridge != null ? ridge.transform : SimpleRidge(root.transform); // T74
             ai.strike = strike;
             AttachBirds(ai);
+        }
+
+        // T77: thrown sand lets light through; without this its shaded side was dark brown.
+        static void Glow(GameObject burst)
+        {
+            var made = new Dictionary<Material, Material>();
+            foreach (var r in burst.GetComponentsInChildren<Renderer>(true))
+            {
+                var list = r.sharedMaterials;
+                for (int i = 0; i < list.Length; i++)
+                {
+                    if (list[i] == null) continue;
+                    if (!made.TryGetValue(list[i], out var light))
+                    {
+                        light = new Material(list[i]);
+                        light.EnableKeyword("_EMISSION");
+                        light.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                        light.SetTexture("_EmissionMap", light.GetTexture("_BaseMap"));
+                        light.SetColor("_EmissionColor", new Color(0.62f, 0.58f, 0.52f));
+                        TestSceneBuilder.SaveAsset(light, DesertTerrainBuilder.Folder + "/Burst_" + list[i].name + ".mat");
+                        made[list[i]] = light;
+                    }
+                    list[i] = light;
+                }
+                r.sharedMaterials = list;
+            }
         }
 
         // T74: until Duet's ridge arrives, a long heap of sand; the worm must be visible while it moves.

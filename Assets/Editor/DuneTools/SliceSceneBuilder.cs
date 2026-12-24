@@ -51,6 +51,7 @@ namespace DuneTools
             BuildBurrower(terrain);
             TripBuilder.Build(terrain, Folder); // T74
             DesertLifeBuilder.BuildSmall(terrain); // T76
+            LightFires(); // T77
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
@@ -160,7 +161,7 @@ namespace DuneTools
             smain.startLifetime = 1.6f;
             smain.startSpeed = new ParticleSystem.MinMaxCurve(2f, 5f);
             smain.startSize = new ParticleSystem.MinMaxCurve(1.2f, 3.2f);
-            smain.startColor = new Color(0.62f, 0.48f, 0.3f, 1f);
+            smain.startColor = new Color(0.97f, 0.83f, 0.60f, 1f);
             smain.gravityModifier = 0.35f;
             smain.maxParticles = 300;
             smain.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -172,7 +173,7 @@ namespace DuneTools
             sshape.angle = 25f;
             sshape.radius = 1.6f;
             sshape.rotation = new Vector3(-80f, 0f, 0f);
-            var sprayMat = FxArt.Soft(Folder, "WormSpray", particles, new Color(1.6f, 1.5f, 1.35f, 0.85f), puff);
+            var sprayMat = FxArt.Soft(Folder, "WormSpray", particles, new Color(1f, 1f, 1f, 0.85f), puff);
             sprayGo.GetComponent<ParticleSystemRenderer>().sharedMaterial = sprayMat;
             ai.spray = spray;
 
@@ -190,6 +191,23 @@ namespace DuneTools
         {
             float y = terrain.SampleHeight(new Vector3(x, 0f, z)) + terrain.transform.position.y;
             return new Vector3(x, y + above, z);
+        }
+
+        // T77: every campfire burns.
+        static void LightFires()
+        {
+            var flame = FxArt.Soft(Folder, "CampFlame", "Universal Render Pipeline/Particles/Unlit",
+                new Color(1.8f, 1.35f, 0.9f, 0.85f), FxArt.Puff(Folder));
+            foreach (var name in new[] { "Campfire", "GuildCampfire", "CampProp_Rebel_Fire" })
+            {
+                var logs = GameObject.Find(name);
+                if (logs == null) { Debug.LogWarning("[DuneTools] no fire place " + name); continue; }
+                var go = new GameObject(name + "_Flames");
+                go.transform.position = logs.transform.position + Vector3.up * 0.22f;
+                var glow = go.AddComponent<FireGlow>();
+                glow.flame = flame;
+                glow.alwaysLit = name == "GuildCampfire";
+            }
         }
 
         // T54: the real rock shelf. SafeZone must sit on the objects that carry the colliders.

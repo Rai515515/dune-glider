@@ -54,7 +54,7 @@ namespace DuneGlider.World
         static readonly float[] SkyExposure =
             { 0.50f, 0.50f, 0.45f, 0.70f, 1.15f, 1.35f, 1.15f, 0.70f, 0.50f, 0.44f, 0.48f, 0.50f, 0.50f };
         static readonly float[] Atmosphere =
-            { 1.15f, 1.15f, 1.15f, 1.12f, 1.05f, 1.05f, 1.08f, 1.20f, 1.30f, 1.25f, 1.15f, 1.15f, 1.15f };
+            { 0.70f, 0.70f, 1.15f, 1.12f, 1.05f, 1.05f, 1.08f, 1.20f, 1.30f, 1.25f, 0.95f, 0.70f, 0.70f };
 
         static readonly Color[] FogColor =
         {
@@ -159,7 +159,7 @@ namespace DuneGlider.World
             // Deep night: it becomes a cool moon coming from above.
             float moonBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-12f, -28f, pitch));
             float sunPitch = Mathf.Max(5f, pitch);
-            float moonPitch = Mathf.Max(24f, -pitch);
+            float moonPitch = Mathf.Max(50f, -pitch)   /* T77: a low moon made the night horizon green */;
             float lightPitch = Mathf.Lerp(sunPitch, moonPitch, moonBlend);
 
             if (sun != null)
