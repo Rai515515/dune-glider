@@ -41,3 +41,18 @@ Built by `scripts/env_oasis.py` (build | bake | render). Fronds and reeds are so
 - Dark shaft 3 m deep with a dark water disc at -2.6 m. Two forked trunks, crossbar thinner in the middle, wooden wheel; rope over the wheel to the bucket on the rim, slack end sags to a tie on the left post. Stone trough beside it, damp mud patch.
 - LOD 3,724 / 1,862 / 737 tris.
 - DELETE OLD FILES: Well_Albedo/Normal/MetallicSmoothness/Occlusion and fbx/Well.fbm (old per-model set); moved to art_full/retired/env_oasis.
+
+## 5.13-5.15 remade (night run, 23 Dec)
+- **PalmHair v3** (delivered as dune_p1_PalmHair_v3.zip): only the reed area changed (x 1280-1535): green blade, dry straw blade, pale gold feathery plume on a thin stem. Frond strips, grass, twigs and flowers unchanged, so the palms need nothing new.
+- **OasisBank** (new, 2048): strip set for the pool shore. U runs along the shore (4 m repeat), V = distance from the water: floor (darker toward the middle) 0-0.25 | algae line at 0.25 | wet mud with footprints 0.25-0.45 | cracked drying plates 0.45-0.7 | pale salt line 0.7-0.78 | dry sand with ripples 0.78-1.
+| Model | Size | LOD0 / LOD1 / LOD2 tris |
+|---|---|---|
+| ReedClump | 1.7 x 1.7 x 1.9 m | 928 / 432 / 208 (LODs rebuilt with fewer blades) |
+| GrassTuft | about 0.9 m wide, 0.5 m high | 96 / 60 / 24 |
+| GrassTuftB | about 1.0 m wide, 0.35 m high, drier | 96 / 60 / 24 |
+| PoolBank | X -7.0..7.6, Y +-5.05, floor 0.9 m under the water | 2,140 / 1,070 / 531 (OasisBank shore + 14 OasisProps stones) |
+| PoolWater | outline 10 cm beyond the water edge, Z -0.12 | 160, one mesh |
+- ReedClump: 64 cut-out blades (a third dry, some snapped over, short dark ones at the base) + 12 real stems with crossed plume cards. Mesh PalmHair_ReedClump (cut-out, double-sided). Wind in vertex colour (0 at the ground to 1 at the top).
+- PoolBank: outer edge slopes to 0.4 m BELOW ground all round. **Terrain must be lowered 1 m under the pool.**
+- PoolWater: UVs 1 per 2 m, vertex colour green = depth (0 at the shore, 1 deep). Material name PoolWater for the coder's water shader.
+Weak: pool outline close to an oval (the kidney notch is small); GrassTuftB reads thin from close.

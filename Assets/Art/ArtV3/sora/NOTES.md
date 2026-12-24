@@ -63,3 +63,11 @@ AO already in Albedo: 30% (baked from LOD0 onto itself, 15 cm rays). _Occlusion 
 - Sora_Hair_LOD0 carries the 8 face blendshapes too (brows/lashes follow): drive with the same weights as Sora_Skin_LOD0.
 - qa_art: PASS. Pose test (walk, sprint, board crouch, arms up, sit, head turn): no tears; capelet stays closed with arms down.
 - Weak: clothes shaped by projection, not cloth-simulated; sleeve tops bulge a little at the shoulder; shin wraps read thick from close up; small orange spot at the brow scar; hand-made pose test, not real animation clips.
+
+## 2.9 Board riding clips (fbx/Sora_BoardClips.fbx)
+- Sora_Rig (same bones, names, parents as Sora.fbx) + Sora_ClipProxy (low mesh, 6.9k tris, only so Unity imports it as Humanoid). Use the clips on Sora.fbx via the Humanoid avatar.
+- 30 fps takes: Board_Ride_Loop 3 s, Board_CarveLeft_Loop 2 s, Board_CarveRight_Loop 2 s, Board_Tuck_Loop 2 s, Board_Air_Loop 1 s, Board_Land 0.6 s (not a loop).
+- Stance: left foot forward. Ankles sit on the SandBoard sockets (0, -0.25) and (0, +0.25), deck top 0.032 above the board pivot. Parent Sora to the board with Sora's root at the board pivot.
+- CarveLeft leans toward +X (heel side), CarveRight toward -X (toe side). Swap them in code if the board turns the other way.
+- Feet drift max 0.1 mm. Loops: last frame = first frame (0 mm gap). Unity: Loop Time on for the 5 loops, off for Land. Swing_ bones are not keyed (cloth/hair sway stays free).
+- Knee bend: Ride 42-51 deg, Carve 45-61, Tuck 88-92, Air 95-99, Land peaks 94 at 0.15 s.

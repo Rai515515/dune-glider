@@ -14,15 +14,26 @@ namespace DuneTools
         {
             var mount = new GameObject("Engine");
             mount.transform.SetParent(board, false);
-            mount.transform.localPosition = new Vector3(0f, 0.05f, -0.55f);   // behind the back foot
+            mount.transform.localPosition = new Vector3(0f, 0.045f, -0.53f);   // behind the back foot
             var art = Art2.TrySpawn(Model, "BoardEngine", mount.transform);
             if (art == null) BuildSimple(folder, mount.transform);
+            else ShareMaterial(art);
 
             var trail = player.AddComponent<EngineTrail>();
             trail.board = board;
             const string particles = "Universal Render Pipeline/Particles/Unlit";
             trail.fire = FxArt.Soft(folder, "EngineFire", particles, new Color(2.2f, 1.5f, 0.9f, 0.9f), FxArt.Puff(folder));
             trail.track = FxArt.Soft(folder, "BoardTrack", particles, new Color(0.42f, 0.30f, 0.17f, 0.5f), Track(folder));
+        }
+
+        // The two fans have no set of their own; they use the engine's metal.
+        static void ShareMaterial(GameObject art)
+        {
+            Material metal = null;
+            foreach (var r in art.GetComponentsInChildren<Renderer>(true))
+                if (r.name.StartsWith("EngineMetal")) metal = r.sharedMaterial;
+            foreach (var r in art.GetComponentsInChildren<Renderer>(true))
+                if (r.name.StartsWith("Fan_") && metal != null) r.sharedMaterial = metal;
         }
 
         static void BuildSimple(string folder, Transform mount)

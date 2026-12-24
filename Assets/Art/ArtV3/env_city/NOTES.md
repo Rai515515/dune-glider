@@ -83,3 +83,31 @@ Mesh names start with the set name; the game picks the longest matching set.
 - Bench: CityPlasterA_ + CityProps_ + CityCloth_Bench. 596 / 297 / 116. 1.7 m mud bench, reed mat draped over the front, striped cushion, two loose bricks.
 - CrateStack: CityWood_ + CityProps_CrateStack, plus CityProps_CrateStackCat (sleeping grey cat, 358 tris, curled on a folded sack). 1,262 / 630 / 191 total. Four broken crates (one tipped on its side), two loose slats. Cat vertex colour R = breathing weight (back rises).
 - Ground Z = 0, front = -Y, pivot at the ground centre.
+
+## 6.1 HouseSmallB (fbx/HouseSmallB.fbx)
+- Fits the HouseSmall footprint. Meshes CityPlasterB/CityWood/CityCloth/CityProps_HouseSmallB_LOD0/1/2: 4,438 / 2,216 / 536 tris (LOD2 under 800). Uses the shared City sets already delivered.
+- Domed roof inside the parapet, round-topped faded blue door (ajar 12 deg), lattice window, outside beehive bread oven with dark mouth and soot, firewood, low stick fence with a gap at the path, drying peppers on a string (sway in vertex colour), jar, stone seat. Front = -Y, ground Z = 0, walls 0.5 m below ground.
+- Weak (honest): limewash pattern reads blotchy in strong sun, soot patch is a hard-edged dark shape, fence rails are thin.
+
+## 6.2 HouseSmallC (fbx/HouseSmallC.fbx)
+- Fits the HouseSmall footprint. Meshes CityPlasterC/CityWood/CityCloth/CityProps_HouseSmallC_LOD0/1/2: 5,728 / 2,862 / 556 tris (LOD2 under 800).
+- Workshop: 2.5 m wide open front, 1.55 m deep dark room, folding shutters opened back (blue left, grey right), workbench with vise, shelf and planks, tool pegs with saw, mallet, adze and rope coil, four clay pots hanging on ropes, striped indigo cloth half pulled across the left (sways), sawhorse with a log, leaning planks, wood chips, stool, stone sill. Roof cap added over the flat roof.
+- Weak (honest): the second shutter leaves fold flat behind the first, so the zig-zag barely shows; tools are simple shapes; curtain stripes are very bright.
+
+## 6.3 HouseTallB (fbx/HouseTallB.fbx)
+- Inside the HouseTall footprint (X -1.9..2.1, Y -2.65..2.0 with the balcony and awning), 9.5 m to the wind-tower cap. Meshes CityPlasterB/CityWood/CityCloth/CityProps_HouseTallB_LOD0/1/2: 5,226 / 2,612 / 658 tris (kept to the 6,000 / 800 tall-house limits from 23 Dec).
+- Three narrow storeys, each set back and smaller, roof caps on all three flat roofs, long lattice balcony on four brackets along the second storey with three carpets draped over the rail (sway), wind tower with slots and a stone cap, small shop niche at street level with counter, jars and an ochre awning on poles, grey plank door, blue shutters, beams poking out under the parapets.
+- Weak (honest): storeys read similar in size from the back, lattice crossing slats are very thin, the striped rug reads high-contrast.
+
+## 6.4 HouseTallC (fbx/HouseTallC.fbx)
+- Inside the HouseTall footprint (X -2.35..4.56 incl. props and ladder, Y -2.57..2.07), 5.9 m parapet, ladder top 6.25 m. Meshes CityPlasterC/CityWood/CityCloth/CityProps_HouseTallC_LOD0/1/2: 5,739 / 2,868 / 686 tris.
+- Two storeys joined over a 1.2 m wide covered passage with a low arched top (dark sides and ceiling, worn floor slabs), floor-line beams, pigeon holes with perches high on the +X wall and front, two heavy props braced against the +X wall with stone wedges, ladder up the +X side to the parapet, half-collapsed front-left corner with a scaffold (4 poles, two board platforms, lashings, hessian dust screen, basket on a rope), rubble pile and a stack of fresh mud bricks, blue door ajar, grey shutters. Roof cap clipped to the broken corner.
+- Weak (honest): rubble bricks are plain boxes, the collapse reads as a clean V notch from some angles, passage floor slabs sit slightly proud.
+
+## 6.5 Stalls (fbx/StallCloth.fbx, StallWater.fbx, StallGear.fbx)
+- Same frame, footprint (X -2.05..2.18, Y -1.25..1.58, 2.47 m) and counter as MarketStall; seller zone (X -1.2..1.2, Y -0.55..0.55, below 2 m) left empty in all three. LOD0 / LOD2: StallCloth 6,016 / 1,266, StallWater 5,864 / 1,147, StallGear 5,846 / 1,335.
+- StallCloth: indigo striped canopy, five stacks of folded cloth bolts on the counter, four rugs on a rod at the back, seven scarves on the front beam (full sway), two rolled carpets.
+- StallWater: ochre canopy, four tall jars in three-legged wooden stands, dark wet sand under them, five leather water skins on ropes, six clay cups on strings along the counter, bowls and a pitcher.
+- StallGear: rust striped canopy, three rope coils, three goggles (brass rims, dark lenses, strap), four small brass and iron lanterns on ropes, a tied bundle of tent pegs and loose pegs, two sand boards standing upright with straps, crates and a rolled tent.
+- All three are marked WEAK only because qa flags the shared rope/plaster occlusion cells as blotchy; occlusion maps are not delivered, so this does not show in the game.
+- Weak (honest): ochre canopy is plain, crates read like stone blocks, sand boards are simple shapes.

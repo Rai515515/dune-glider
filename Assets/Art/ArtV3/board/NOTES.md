@@ -12,3 +12,12 @@ Files: `fbx/SandBoard.fbx`, `blend/SandBoard.blend`, `textures/` (one 2048 URP L
 - DELETE in Unity: the old set named just `SandBoard` (SandBoard_Albedo/Normal/MetallicSmoothness/Occlusion). Old files moved to art_full/retired/board.
 - Laminated deck (8 layers visible on the edge), nose rises 13 cm, tail 5 cm; base polished pale with long scratches; brass runner rails rubbed bright on the edges; painted sun-petal motif and triangle bands, paint chipped at the edges and worn under the feet; stitched 4 cm leather straps with brass buckles; rough leather pads; small curled horn with brass cap; two tassels of 7 cut thread strips (wind value in vertex colour).
 - Scripts: art_full/scripts/sand_board.py (mesh) and tex_board.py (textures).
+
+## BoardEngine (night run, Dec 23)
+- fbx/BoardEngine.fbx, set EngineMetal (1024: brass, heat-stained brass, ribbed copper, iron, soot, leather, rope, fan steel, dark interior).
+- Size 0.30 wide x 0.20 high x 0.38 long. Pivot = centre of the bottom clamp plate (base at Z = 0). Front (intakes) -Y, exhausts +Y.
+- Place it on the SandBoard tail behind the back foot: about (0, +0.53, deck top) in the board's space; check it clears the back foot.
+- Meshes: EngineMetal_BoardEngine_LOD0/1/2 = 2,956 / 1,477 / 649 tris. Fan_L and Fan_R = 120 tris each, 6 blades, pivot at the fan centre, spin around Y. Fans use the same EngineMetal material.
+- Empties Exhaust_L / Exhaust_R at the exhaust openings (arrow along +Y) for the coder's glow and sand jets.
+- Two hammered brass barrels with riveted bands, dark heat-stained exhaust rings, ribbed copper tank with brass filler cap and iron straps, leather-wrapped feed pipes with brass ferrules, 2 iron clamps on a bolted plate, rope repair on the right barrel. No glow (coder adds it).
+- Script: art_full/scripts/board_engine.py, textures tex_engine.py.

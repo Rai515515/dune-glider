@@ -17,6 +17,7 @@ namespace DuneTools
             var tentB = BuildCheckpoint(terrain, "CheckpointTent_B", 1000f, 1000f);
             BuildRebelCamp(terrain);
             SurroundingsBuilder.Build(terrain);
+            DesertLifeBuilder.BuildLandmarks(terrain); // T76
             // T43: flatten all placed footprints together, then ground them; later pieces sample real ground.
             PlacementHelper.FlattenAndGround(terrain);
             OasisPool.Dig(terrain); // T73

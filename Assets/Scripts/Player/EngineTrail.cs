@@ -19,13 +19,21 @@ namespace DuneGlider.Player
         void Start()
         {
             slide = GetComponent<SlideController>();
-            for (int i = 0; i < 2; i++) flames[i] = Flame(i == 0 ? -1f : 1f);
+            var mouths = new Transform[2];
             if (board != null)
                 foreach (var t in board.GetComponentsInChildren<Transform>(true))
                 {
                     if (t.name.StartsWith("Fan_L")) fans[0] = t;
                     if (t.name.StartsWith("Fan_R")) fans[1] = t;
+                    if (t.name.StartsWith("Exhaust_L")) mouths[0] = t;
+                    if (t.name.StartsWith("Exhaust_R")) mouths[1] = t;
                 }
+            for (int i = 0; i < 2; i++)
+            {
+                flames[i] = Flame(i == 0 ? -1f : 1f);
+                if (mouths[i] != null)
+                    flames[i].transform.localPosition = board.InverseTransformPoint(mouths[i].position) + Vector3.back * 0.02f;
+            }
             var go = new GameObject("BoardTrack");
             line = go.AddComponent<TrailRenderer>();
             line.time = 5f;
@@ -74,7 +82,7 @@ namespace DuneGlider.Player
                 var main = flames[i].main;
                 main.startSpeedMultiplier = slide.Boosting ? 9f : 3.5f;
                 main.startSizeMultiplier = slide.Boosting ? 0.3f : 0.13f;
-                if (on && fans[i] != null) fans[i].Rotate(0f, 0f, 1400f * Time.deltaTime, Space.Self);
+                if (on && fans[i] != null) fans[i].Rotate(board.forward, 1400f * Time.deltaTime, Space.World);
             }
             Vector3 feet = transform.position + Vector3.down * 1.02f - transform.forward * 0.4f;
             line.transform.SetPositionAndRotation(feet, Quaternion.LookRotation(slide.GroundUp, transform.forward));

@@ -70,6 +70,7 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T73 | Fixes from playing the whole web build | DONE | played and checked in the live web build 2026-12-23: floating oasis pool, torn cape, square sand spray, outlines of sand patches, waking inside the tent, bars over menus, map names, readable text, lantern |
 | T74 | Engine board, follow camera, visible worm, rock islands, trip events, engines, fast-delivery bonus, sound, tips | PARTIAL | after Rahul's play test |
 | T75 | 33 Duet packs: board, city, palms, tent, safe rock, bird, sand burst, street props, people v2 | PARTIAL | more packs follow |
+| T76 | Night packs: engine, riding clips, worm v3, guild hall, camp, home, rocks, oasis, plants, animals, ruins, houses, stalls placed in the world | PARTIAL | 66 packs |
 
 ---
 

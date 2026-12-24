@@ -20,6 +20,12 @@ namespace DuneTools
             var burst = Art2.TrySpawn(Art2.SandBurst, "SandBurst", root.transform);
             if (burst != null) strike.burst = burst.transform;
             var ridge = Art2.TrySpawn(Art2.SandRidge, "SandRidge", root.transform);
+            if (ridge != null)
+            {
+                var wave = Art2.Clips(Art2.SandRidge);
+                if (wave.ContainsKey("Ridge_Loop"))
+                    AddAnimator(ridge, AnimationBuilder.Folder + "/SandRidge.controller", wave, "Ridge_Loop");
+            }
             strike.ridge = ridge != null ? ridge.transform : SimpleRidge(root.transform); // T74
             ai.strike = strike;
             AttachBirds(ai);
@@ -63,7 +69,9 @@ namespace DuneTools
             // The falling-sand sheets need see-through material; without it they look like planks.
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
                 if (r.name.StartsWith("SandFall")) r.enabled = false;
-            strike.worm = AddAnimator(model, WormController, clips, "Breach", "Dive");
+            strike.canSwim = clips.ContainsKey("Swim_Loop");
+            strike.worm = strike.canSwim ? AddAnimator(model, WormController, clips, "Breach", "Dive", "Swim_Loop")
+                : AddAnimator(model, WormController, clips, "Breach", "Dive");
             strike.breachSeconds = clips["Breach"].length;
             strike.diveSeconds = clips["Dive"].length;
         }
@@ -83,7 +91,7 @@ namespace DuneTools
             ai.flock = flock.AddComponent<BirdFlock>();
         }
 
-        static Animator AddAnimator(GameObject model, string path, Dictionary<string, AnimationClip> clips,
+        internal static Animator AddAnimator(GameObject model, string path, Dictionary<string, AnimationClip> clips,
             params string[] states)
         {
             if (AssetDatabase.LoadAssetAtPath<AnimatorController>(path) != null) AssetDatabase.DeleteAsset(path);

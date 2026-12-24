@@ -1,0 +1,6 @@
+# 7.1 PackCamel (creature_camel)
+- fbx/PackCamel.fbx: rig PackCamel_Rig (41 bones exported, Root at ground), meshes PackCamel_LOD0/1/2 (13,588 / 6,794 / 2,988 tris) on set PackCamel.
+- Tack (separate meshes, rigid on bone Spine1, halter + lead rope on Head): CampCloth_PackCamelTack_LOD0/1/2 (596/298/148, striped blanket) and CampProps_PackCamelTack_LOD0/1/2 (1,168/584/292: saddle bows, side bars, leather pads, two bags, girth rope, rope halter). They use the shared CampCloth and CampProps sets (already delivered with the camp); copies sit in textures/ only so qa can find them.
+- Clips (30 fps, in place, Root not moving): Idle 6 s (sideways chewing, ear flicks, blinks, weight shift, tail swish), Walk 1.2 s pace gait (same-side legs together, stride 1.4 m, move root ~1.15 m/s), Trot 0.8 s (diagonal pairs, stride 1.9 m, ~2.4 m/s), Sit_Down 3 s (front knees first), Sit_Idle 4 s, Stand_Up 3 s (back legs first). Stance feet are pinned in place, so set root speed to stride / clip length to avoid sliding.
+- Front = -Y, Z up, pivot at ground centre.
+- Weak (honest): no fur cards (fur is only colour + normal grain), hump and belly smooth, legs a bit thin and the walking knees bend softly like rubber, bags read lumpy. Pale cream colour.

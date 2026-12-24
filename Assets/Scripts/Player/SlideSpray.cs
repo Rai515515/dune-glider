@@ -8,7 +8,7 @@ namespace DuneGlider.Player
     {
         public float minSpeed = 3f;
         public float maxSpeed = 32f;
-        public Color sand = new Color(0.78f, 0.65f, 0.45f, 0.85f);
+        public Color sand = new Color(0.93f, 0.74f, 0.52f, 0.8f);
         public Material sprayMaterial;   // generated in SceneCommon so the shader is in the build
 
         SlideController slide;

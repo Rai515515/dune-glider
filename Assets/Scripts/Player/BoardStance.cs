@@ -77,6 +77,22 @@ namespace DuneGlider.Player
             }
         }
 
+        // T74: keeps the clip's body, but puts both feet on the (tilted) board. upright = Sora's own turn.
+        public void PlantOnly(Vector3 boardTop, Quaternion board, Quaternion upright, float ankle, float weight)
+        {
+            if (!Ready || weight <= 0.001f) return;
+            Quaternion tilt = board * Quaternion.Inverse(upright);
+            for (int i = 0; i < 2; i++)
+            {
+                float side = i == 0 ? -1f : 1f;                       // left foot rides in front
+                Quaternion animated = foot[i].rotation;
+                Vector3 spot = boardTop + board * new Vector3(0f, ankle, -side * 0.25f);
+                Vector3 pole = shin[i].position - (thigh[i].position + foot[i].position) * 0.5f;
+                Plant(i, Vector3.Lerp(foot[i].position, spot, weight), pole);
+                foot[i].rotation = Quaternion.Slerp(animated, tilt * animated, weight);
+            }
+        }
+
         void Plant(int i, Vector3 target, Vector3 pole)
         {
             float upper = Vector3.Distance(thigh[i].position, shin[i].position);

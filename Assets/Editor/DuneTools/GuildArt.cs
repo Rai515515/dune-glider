@@ -9,6 +9,8 @@ namespace DuneTools
         public static void Apply(Transform room, GameObject stairDown, GameObject stairUp, Vector3[] lampSpots, float height)
         {
             var model = Art2.TrySpawn(Art2.Guild + "GuildRoom.fbx", "GuildRoomModel", room);
+            if (model != null) SolidArt.Add(model);   // T76: pillars and ledge are solid
+            if (model != null) WallLamps(room);
             if (model != null)
                 foreach (var name in new[] { "GuildFloor", "GuildCeiling", "GuildWall_N", "GuildWall_S", "GuildWall_E", "GuildWall_W" })
                     HideLook(room.Find(name));
@@ -16,7 +18,7 @@ namespace DuneTools
 
             // Stair up: its foot stands in the doorway in the middle of the +Z wall.
             var up = Art2.TrySpawn(Art2.Guild + "GuildStair.fbx", "GuildStairModel", room);
-            if (up != null) Put(up, new Vector3(0f, 0f, 15f), 0f);
+            if (up != null) Put(up, new Vector3(0f, 0f, 15.8f), 180f);
             else GuildSteps.Steps(room);
             HideLook(stairUp.transform);
 
@@ -41,6 +43,18 @@ namespace DuneTools
                 var lamp = Art2.TrySpawn(Art2.Guild + "HangingLamp.fbx", "GuildLampModel_" + (i + 1), room);
                 Put(lamp, new Vector3(lampSpots[i].x, height, lampSpots[i].z), i * 40f); // pivot = top of the chain
             }
+        }
+
+        // T76: clay lamps on the soot marks of both side walls.
+        static void WallLamps(Transform room)
+        {
+            if (!Art2.Has(Art2.Guild + "WallLamp.fbx")) return;
+            foreach (float along in new[] { 2f, 10f, 18f, 26f })
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var lamp = Art2.TrySpawn(Art2.Guild + "WallLamp.fbx", "GuildWallLamp", room);
+                    Put(lamp, new Vector3(14.95f * side, 2.4f, side * (15f - along)), -90f * side);
+                }
         }
 
         // Keeps the model's own import rotation and only adds a turn.

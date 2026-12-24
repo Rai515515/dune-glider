@@ -10,6 +10,7 @@ namespace DuneGlider.World
         public Renderer[] renderers;
         public float lod0Fraction = 0.30f; // screen height fraction where LOD0 stops
         public float lod1Fraction = 0.10f; // screen height fraction where LOD1 stops
+        public float cullFraction = 0f;    // T76: smaller than this on the screen = not drawn at all
         public float refresh = 0.2f;
 
         class Family
@@ -69,6 +70,11 @@ namespace DuneGlider.World
             float dist = Mathf.Max(0.5f, Vector3.Distance(cam.transform.position, b.center));
             float frac = size / (2f * dist * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad));
             int target = frac >= lod0Fraction ? 0 : frac >= lod1Fraction ? 1 : 2;
+            if (frac < cullFraction)
+            {
+                foreach (var r in renderers) if (r != null) r.enabled = false;
+                return;
+            }
             foreach (var fam in families)
             {
                 int chosen = -1;

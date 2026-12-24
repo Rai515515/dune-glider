@@ -29,6 +29,12 @@ namespace DuneGlider.Creatures
             return HiddenDepth * s * s;
         }
 
+        // T76: for clips that rise by themselves: only the end sinks away.
+        public static float SinkDepth(float time, float total)
+        {
+            return time < total * 0.5f ? 0f : Depth(time, total);
+        }
+
         // Height of the thrown sand, 0..1: shoots up fast, hangs, then sinks back.
         public static float Burst01(float time)
         {

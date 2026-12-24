@@ -58,7 +58,9 @@ namespace DuneTools
             for (int i = 0; i < CityLayout.StallAngles.Length; i++)
             {
                 Vector2 p = CityLayout.StallPosition(i);
-                Place(terrain, ArtLookup.MarketStall, new Vector3(4.2f, 2.4f, 2.9f),
+                // T76: gear, water, goods and cloth each have their own stall (same order as SellerArt).
+                string own = ArtLookup.Root + "env_city/fbx/" + new[] { "StallGear", "StallWater", "MarketStall", "StallCloth" }[i % 4] + ".fbx";
+                Place(terrain, Art2.Has(own) ? own : ArtLookup.MarketStall, new Vector3(4.2f, 2.4f, 2.9f),
                     new Color(0.8f, 0.55f, 0.35f), "MarketStall_" + (i + 1), p.x, p.y,
                     CityLayout.StallYaw(i));
             }

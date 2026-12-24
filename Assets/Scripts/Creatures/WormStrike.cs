@@ -14,8 +14,9 @@ namespace DuneGlider.Creatures
 
         // T58: the first Breach frames are already in the air, and Dive starts with the head up again.
         // Skipping to these points joins the two clips where their poses match.
-        const float BreachStart = 0.4f;    // s into Breach
-        const float DiveStart = 0.71f;     // part of Dive (0..1) that matches the end of Breach
+        // T76: Duet's new worm starts below the sand and Dive follows Breach exactly, so nothing is skipped.
+        const float BreachStart = 0f;      // s into Breach
+        const float DiveStart = 0f;        // part of Dive (0..1) that matches the end of Breach
 
         float time = -1f;
         Vector3 place;
@@ -48,9 +49,11 @@ namespace DuneGlider.Creatures
             diving = false;
             var turn = Quaternion.Euler(0f, yaw, 0f);
             place = point;
-            worm.transform.SetPositionAndRotation(point + Vector3.down * WormStrikeMath.HiddenDepth, turn);
+            worm.transform.SetPositionAndRotation(point, turn);
+            swimming = false;
             Show(worm.transform, true);
-            worm.Play("Breach", 0, BreachStart / Mathf.Max(BreachStart, breachSeconds));
+            worm.Play("Breach", 0, BreachStart);
+            worm.Update(0f);
             if (burst != null) burst.SetPositionAndRotation(point, turn);
             Show(ridge, false);
             ridgeIdle = 99f;
@@ -67,13 +70,49 @@ namespace DuneGlider.Creatures
             Show(ridge, true);
         }
 
+        // T76: the back of the worm shows behind the ridge while it hunts close by.
+        public bool canSwim;
+        const float NoseLength = 17f;      // m from the worm's middle to its nose
+        bool swimming;
+
+        void UpdateSwim(bool wanted)
+        {
+            if (!canSwim || worm == null) return;
+            if (!wanted)
+            {
+                if (swimming && time < 0f) Show(worm.transform, false);
+                swimming = false;
+                return;
+            }
+            if (!swimming)
+            {
+                swimming = true;
+                Show(worm.transform, true);
+                worm.Play("Swim_Loop", 0, 0f);
+            }
+            Vector3 way = ridge.forward;
+            way.y = 0f;
+            way = way.sqrMagnitude > 0.01f ? way.normalized : Vector3.forward;
+            Vector3 middle = ridge.position - way * (NoseLength - 5f);
+            float front = Sand(middle + way * 12f), back = Sand(middle - way * 12f);
+            middle.y = Mathf.Min(Sand(middle), (front + back) * 0.5f) - 0.35f;
+            worm.transform.SetPositionAndRotation(middle,
+                Quaternion.LookRotation(way * 24f + Vector3.up * (front - back), Vector3.up));
+        }
+
+        static float Sand(Vector3 p)
+        {
+            var land = Terrain.activeTerrain;
+            return land != null ? land.SampleHeight(p) + land.transform.position.y : p.y;
+        }
+
         void Update()
         {
             float dt = Time.deltaTime;
             UpdateRidge(dt);
-            if (time < 0f) return;
+            if (time < 0f) { UpdateSwim(ridge != null && ridge.gameObject.activeSelf); return; }
             time += dt;
-            worm.transform.position = place + Vector3.down * WormStrikeMath.Depth(time, TotalSeconds);
+            worm.transform.position = place + Vector3.down * WormStrikeMath.SinkDepth(time, TotalSeconds);
             if (burst != null)
             {
                 float h = WormStrikeMath.Burst01(time);

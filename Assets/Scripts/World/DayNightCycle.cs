@@ -183,7 +183,8 @@ namespace DuneGlider.World
             if (sky != null && sky.HasProperty("_SkyTint"))
             {
                 sky.SetColor("_SkyTint", Key(hour, SkyTint));
-                sky.SetColor("_GroundColor", Key(hour, SkyGround));
+                // T76: below the horizon the sky has the haze colour, so the edge of the world is not a brown wall.
+                sky.SetColor("_GroundColor", Color.Lerp(Key(hour, SkyGround), RenderSettings.fogColor, 0.85f));
                 sky.SetFloat("_Exposure", Key(hour, SkyExposure));
                 sky.SetFloat("_AtmosphereThickness", Key(hour, Atmosphere));
             }

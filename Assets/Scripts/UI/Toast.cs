@@ -30,12 +30,12 @@ namespace DuneGlider.UI
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float width = Screen.width / scale;
             if (style == null)
-                style = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                style = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false };
             for (int i = 0; i < lines.Count; i++)
             {
                 var l = lines[lines.Count - 1 - i];
                 float a = Mathf.Clamp01((Time.time - l.start) * 6f) * Mathf.Clamp01((l.end - Time.time) * 3f);
-                var r = new Rect(width * 0.5f - 300f, 214f - i * 40f, 600f, 36f);
+                var r = new Rect(width * 0.5f - 480f, 214f - i * 40f, 960f, 36f);
                 float w = style.CalcSize(new GUIContent(l.text)).x + 36f;
                 GUI.color = new Color(0.05f, 0.035f, 0.02f, 0.62f * a);
                 GUI.DrawTexture(new Rect(width * 0.5f - w * 0.5f, r.y, w, r.height), Texture2D.whiteTexture);

@@ -50,6 +50,7 @@ namespace DuneTools
 
             BuildBurrower(terrain);
             TripBuilder.Build(terrain, Folder); // T74
+            DesertLifeBuilder.BuildSmall(terrain); // T76
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
@@ -195,7 +196,7 @@ namespace DuneTools
         static void BuildRockShelf(Vector3 ground, int index)
         {
             var shelf = Art2.TrySpawn(Art2.SafeRock, "SafeRock_" + (index + 1), null);
-            shelf.transform.position = ground;
+            shelf.transform.position = ground + Vector3.up * 0.45f;   // T76: sand used to poke over the plates
             shelf.transform.rotation = Quaternion.Euler(0f, index * 120f, 0f) * shelf.transform.rotation;
             if (shelf.GetComponentsInChildren<MeshCollider>(true).Length == 0)
                 foreach (var mf in shelf.GetComponentsInChildren<MeshFilter>(true))

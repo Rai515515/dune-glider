@@ -70,7 +70,8 @@ namespace DuneGlider.World
             if (string.IsNullOrEmpty(clipName)) return false;
             string n = clipName.Substring(clipName.LastIndexOf('|') + 1);
             return n.EndsWith("_Loop", StringComparison.Ordinal) ||
-                   n == "Idle" || n == "Walk" || n == "Trot" || n == "Run";
+                   n == "Idle" || n == "Walk" || n == "Trot" || n == "Run" || n == "Hop" || n == "Bask" ||
+                   n == "Dart" || n == "Sit_Idle" || n == "Listen" || n == "Freeze";
         }
 
         // Fixed, uneven-looking mix of model versions: the same slot always gets the same version.

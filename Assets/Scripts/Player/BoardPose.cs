@@ -87,14 +87,21 @@ namespace DuneGlider.Player
                     visual.rotation = roll * visual.rotation;
                 }
                 if (sliding && ownStance) StandOnBoard(lean, crouch, roll);
-                else if (sliding) PlaceBoardUnderFeet(lean);
+                else if (sliding) RideClip(lean, roll);
             }
         }
 
-        // T60: the board lies on the sand (or under the feet in the air) and the body is posed to stand on it.
-        float Flip => !manualOverride && slide != null && slide.IsSliding ? slide.FlipDegrees : 0f;
+        // T74: Duet's riding clips move the body; the board lies on the sand and both feet are planted on it.
+        void RideClip(float lean, Quaternion roll)
+        {
+            if (rig == null) rig = new BoardStance(animator);
+            if (!rig.Ready) { PlaceBoardUnderFeet(lean); return; }
+            Quaternion rot = BoardOnSand(lean, roll);
+            rig.PlantOnly(board.position + rot * Vector3.up * boardThickness, rot, roll * transform.rotation, footToBoard, stance);
+        }
 
-        void StandOnBoard(float lean, float crouch, Quaternion roll)
+        // Puts the board on the sand (or under the feet in the air) and returns how it is turned.
+        Quaternion BoardOnSand(float lean, Quaternion roll)
         {
             Vector3 feet = transform.position + Vector3.down;       // capsule middle to feet
             Vector3 normal = GroundNormal();
@@ -105,7 +112,15 @@ namespace DuneGlider.Player
             spot = transform.position + roll * (spot + rot * Vector3.up * 0.02f - transform.position);
             rot = roll * rot;
             board.SetPositionAndRotation(spot, rot);
+            return rot;
+        }
 
+        // T60: the board lies on the sand (or under the feet in the air) and the body is posed to stand on it.
+        float Flip => !manualOverride && slide != null && slide.IsSliding ? slide.FlipDegrees : 0f;
+
+        void StandOnBoard(float lean, float crouch, Quaternion roll)
+        {
+            Quaternion rot = BoardOnSand(lean, roll);
             if (rig == null) rig = new BoardStance(animator);
             Quaternion body = roll * transform.rotation * Quaternion.Euler(0f, stance * stanceYaw, 0f)
                                                  * Quaternion.Euler(0f, 0f, -lean * bodyLeanScale);
