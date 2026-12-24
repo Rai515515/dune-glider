@@ -13,6 +13,7 @@ namespace DuneTools
         public static void Run()
         {
             ProjectSetup.Run();
+            UiImport.EnsureImported();   // T81
 
             // 0) Art v3: create URP materials from the textures and set Humanoid character rigs.
             // Called directly (no Selection or menu item) so it works the same in cloud batch builds.

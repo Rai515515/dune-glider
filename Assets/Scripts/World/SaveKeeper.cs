@@ -21,6 +21,8 @@ namespace DuneGlider.World
             public float water = 100f, food = 100f;
         }
 
+        public static bool HasSave => !string.IsNullOrEmpty(PlayerPrefs.GetString(Key, ""));
+
         public float everySeconds = 60f;
 
         CourierState courier;
@@ -76,7 +78,7 @@ namespace DuneGlider.World
 
         public void SaveNow()
         {
-            if (off || courier == null || clock == null || (health != null && health.IsDead)) return;
+            if (off || UI.GameMenu.OnTitle || courier == null || clock == null || (health != null && health.IsDead)) return;
             dirty = false;
             next = Time.time + everySeconds;
             // Only remember safe places above ground, so nobody loads into a worm or into the guild cellar.

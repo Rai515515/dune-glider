@@ -79,7 +79,7 @@ namespace DuneGlider.World
             }
             rows.Add(new ChoiceMenu.Row("Leave", null, "", true, null));
             ChoiceMenu.Show("Guild board, day " + day,
-                courier.Data.Goal() + (story > 0 ? "\n* = moves the story on" : ""), rows);
+                courier.Data.Goal() + (story > 0 ? ". The diamond marks the story." : ""), rows);
         }
     }
 }

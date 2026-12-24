@@ -88,6 +88,8 @@ namespace DuneGlider.UI
                 case "hop": reader.touchJumpFrame = Time.frameCount + 1; break;
                 case "trip": FindAnyObjectByType<TripEvents>().ForceNext(c[1]); break;
                 case "sight": FindAnyObjectByType<WormSightings>().ShowNow(); break;
+                case "pause": GameMenu.Pause(); break;
+                case "hurt": player.GetComponent<Health>().TakeDamage(Num(c[1])); break;
                 case "speed": Time.timeScale = Num(c[1]); break;
             }
             Report(player, clock, courier);

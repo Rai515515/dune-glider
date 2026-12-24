@@ -94,8 +94,7 @@ namespace DuneGlider.Player
             var gear = new List<string>();
             foreach (var item in ItemBook.All)
                 if (item.max == 1 && p.Has(item.id)) gear.Add(item.name);
-            ChoiceMenu.Show("Your bag", p.money + " coins.  Gear: " +
-                (gear.Count > 0 ? string.Join(", ", gear.ToArray()) : "none yet"), rows);
+            ChoiceMenu.Show("Your bag", gear.Count > 0 ? "Gear: " + string.Join(", ", gear.ToArray()) : "No gear yet. The sellers in the square have plenty.", rows);
         }
     }
 }

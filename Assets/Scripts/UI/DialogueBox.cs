@@ -1,5 +1,8 @@
-// Bottom-of-screen dialogue box. Static Show(); Interact or tap advances the lines.
+// Talking: the words at the bottom, letter by letter, while the camera looks at the speaker's face (T81).
+// Static Show(); Interact or a tap first finishes the line, then goes on to the next one.
+using DuneGlider.CameraRig;
 using DuneGlider.Player;
+using DuneGlider.Sound;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,6 +10,8 @@ namespace DuneGlider.UI
 {
     public class DialogueBox : MonoBehaviour
     {
+        const float LettersPerSecond = 58f;
+
         static DialogueBox instance;
 
         string speaker;
@@ -14,13 +19,14 @@ namespace DuneGlider.UI
         int index;
         System.Action onDone;
         GameObject owner;
+        Transform head;
         bool open;
         int openedFrame;
+        float openedAt, lineAt;
         PlayerInputReader input;
-        GUIStyle speakerStyle, lineStyle, hintStyle;
 
-        // True while anything that needs the player's hands is open: talking, a menu (T66) or the map (T71).
-        public static bool IsOpen => (instance != null && instance.open) || ChoiceMenu.IsOpen || MapScreen.IsOpen;
+        // True while anything that needs the player's hands is open: talking, a menu, the map or the title/pause screen.
+        public static bool IsOpen => (instance != null && instance.open) || ChoiceMenu.IsOpen || MapScreen.IsOpen || GameMenu.IsOpen || ActCard.StoryOpen;
 
         // T66: the press that closed a box or menu must not use the thing in front of Sora again.
         public static int ClosedFrame = -1;
@@ -38,13 +44,25 @@ namespace DuneGlider.UI
             if (lines == null || lines.Length == 0) { onDone?.Invoke(); return; }
             if (instance == null)
                 instance = new GameObject("DialogueBox").AddComponent<DialogueBox>();
-            instance.speaker = speaker;
-            instance.lines = lines;
-            instance.index = 0;
-            instance.onDone = onDone;
-            instance.owner = owner;
-            instance.open = true;
-            instance.openedFrame = Time.frameCount;
+            var me = instance;
+            if (!me.open) me.openedAt = Ui.Now;
+            me.useGUILayout = false;
+            me.speaker = speaker;
+            me.lines = lines;
+            me.index = 0;
+            me.lineAt = Ui.Now;
+            me.onDone = onDone;
+            me.owner = owner;
+            me.head = HeadOf(owner);
+            me.open = true;
+            me.openedFrame = Time.frameCount;
+            Sfx.Play(Sfx.Open, 0.25f);
+        }
+
+        static Transform HeadOf(GameObject who)
+        {
+            var body = who != null ? who.GetComponentInChildren<Animator>() : null;
+            return body != null && body.isHuman ? body.GetBoneTransform(HumanBodyBones.Head) : null;
         }
 
         // Closes the box without calling onDone (used by the photo tour).
@@ -57,22 +75,44 @@ namespace DuneGlider.UI
             instance.owner = null;
         }
 
+        int Shown => Mathf.FloorToInt((Ui.Now - lineAt) * LettersPerSecond);
+
         void Update()
         {
             if (!open) return;
+            LookAtSpeaker();
             if (input == null) input = FindAnyObjectByType<PlayerInputReader>();
             if (Time.frameCount == openedFrame) return; // the press that opened it must not skip line 1
 
             bool advance = input != null && input.enabled && input.InteractPressed;
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) advance = true;
             if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame) advance = true;
-            if (advance) Next();
+            if (!advance) return;
+            if (Shown < (lines[index] ?? "").Length) { lineAt = -999f; return; }
+            Next();
+        }
+
+        // Over Sora's shoulder, close to the face. People without a head bone keep the normal camera.
+        void LookAtSpeaker()
+        {
+            if (owner == null || head == null) return;
+            Vector3 ahead = owner.transform.forward;
+            ahead.y = 0f;
+            if (ahead.sqrMagnitude < 0.01f) return;
+            ahead.Normalize();
+            Vector3 right = Vector3.Cross(Vector3.up, ahead), face = head.position + Vector3.up * 0.06f;
+            Vector3 place = face + ahead * 1.55f + right * 0.8f + Vector3.up * 0.04f;
+            if (Physics.Linecast(face + ahead * 0.45f, place, out var wall, ~0, QueryTriggerInteraction.Ignore) &&
+                wall.transform.root != owner.transform.root && wall.distance < 1f) return;   // no room for it
+            // The face sits a little left of the middle and above the words.
+            ThirdPersonCamera.Shot(place, face - right * 0.02f + Vector3.down * 0.2f, 38f, 3.2f);
         }
 
         void Next()
         {
             index++;
-            if (index < lines.Length) return;
+            lineAt = Ui.Now;
+            if (index < lines.Length) { Sfx.Play(Sfx.Tick, 0.18f); return; }
             open = false;
             ClosedFrame = Time.frameCount;
             var done = onDone;
@@ -84,30 +124,49 @@ namespace DuneGlider.UI
 
         void OnGUI()
         {
-            if (!open || lines == null) return;
-            float scale = Screen.height / 720f;
-            if (scale <= 0f) return;
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            float width = Screen.width / scale;
+            if (!open || lines == null || !Ui.Painting) return;
+            GUI.depth = 0;
+            float width = Ui.Width, ease = Ui.Ease(openedAt, 0.4f);
+            // Cinema bars.
+            Ui.Fill(new Rect(0f, 0f, width, 54f * ease), Color.black);
+            Ui.Image("fade_down", new Rect(0f, 430f, width, 290f), new Color(0.02f, 0.02f, 0.06f, 0.82f * ease));
 
-            if (speakerStyle == null)
+            float w = Mathf.Min(width - 150f, 960f), x = (width - w) * 0.5f, y = 528f;
+            Ui.Alpha = ease;
+            Ui.Shift = new Vector2(0f, 40f * (1f - ease));
+            Ui.Panel(new Rect(x, y, w, 160f));
+            Ui.Band(new Rect(x + 34f, y - 1f, w - 68f, 14f));
+            float name = Ui.Measure(speaker, Face.Head, 25f) + 52f;
+            Ui.Plate(new Rect(x + 34f, y - 28f, name, 44f), Ui.Madder, 11f);
+            Ui.Edge(new Rect(x + 34f, y - 28f, name, 44f), Ui.Brass, 11f);
+            Ui.Text(new Rect(x + 34f, y - 28f, name, 44f), speaker, Face.Head, 25f, Ui.Ivory, TextAnchor.MiddleCenter);
+
+            string line = lines[Mathf.Clamp(index, 0, lines.Length - 1)] ?? "";
+            int n = Shown;
+            // The hidden rest of the line stays in place, clear, so words never jump to the next row.
+            string shown = n >= line.Length ? line : line.Substring(0, WordEnd(line, n));
+            Ui.Text(new Rect(x + 40f, y + 34f, w - 80f, 92f), shown, Face.Body, 26f, Ui.Ivory, TextAnchor.UpperLeft, true);
+
+            for (int i = 0; i < lines.Length && lines.Length > 1; i++)
+                Ui.Icon("diamond", x + 46f + i * 18f, y + 136f, 14f, i <= index ? Ui.Brass : Ui.Fade(Ui.Ivory, 0.28f));
+            if (n >= line.Length)
             {
-                speakerStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
-                lineStyle = new GUIStyle(GUI.skin.label) { fontSize = 19, wordWrap = true };
-                hintStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.LowerRight };
+                float nod = Ui.Pulse(5f);
+                if (PlayerInputReader.TouchMode)
+                    Ui.Text(new Rect(x + w - 190f, y + 122f, 130f, 28f), "Tap", Face.Bold, 17f, Ui.Fade(Ui.Ivory, 0.75f), TextAnchor.MiddleRight);
+                else Ui.KeyCap(x + w - 88f, y + 123f, "E", 26f);
+                Ui.IconTurned("arrow", x + w - 40f + nod * 5f, y + 136f, 22f, 90f, Ui.Brass);
             }
+            Ui.Alpha = 1f;
+            Ui.Shift = Vector2.zero;
+        }
 
-            float w = Mathf.Min(width - 120f, 900f);
-            float x = (width - w) / 2f;
-            float y = 510f;
-            float h = 180f;
-            GUI.color = new Color(0.05f, 0.04f, 0.03f, 0.95f);
-            GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            GUI.Label(new Rect(x + 24f, y + 12f, w - 48f, 30f), speaker ?? "", speakerStyle);
-            int i = Mathf.Clamp(index, 0, lines.Length - 1);
-            GUI.Label(new Rect(x + 24f, y + 46f, w - 48f, 86f), lines[i] ?? "", lineStyle);
-            GUI.Label(new Rect(x + 24f, y + 140f, w - 48f, 26f), "[E] / tap: next", hintStyle);
+        // Whole words appear, so a half word never wraps and jumps.
+        static int WordEnd(string line, int n)
+        {
+            n = Mathf.Clamp(n, 0, line.Length);
+            while (n < line.Length && line[n] != ' ') n++;
+            return n;
         }
     }
 }

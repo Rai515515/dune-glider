@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dune Glider</title>
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#121428">
+<link rel="icon" href="TemplateData/icon.png">
+<link rel="apple-touch-icon" href="TemplateData/icon.png">
+<style>
+@font-face{font-family:Head;src:url(TemplateData/Head.woff2) format("woff2")}
+@font-face{font-family:Body;src:url(TemplateData/Body.woff2) format("woff2")}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#121428;overflow:hidden;color:#f6ead0;font-family:Body,Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#unity-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;background:#121428;outline:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(4vh,30px);padding:5vh 24px;
+ background:radial-gradient(ellipse 90% 70% at 50% 108%,#7a3524 0%,#3a2338 42%,rgba(18,20,40,0) 75%),#121428;transition:opacity .9s ease;z-index:2}
+#load.done{opacity:0;pointer-events:none}
+#load img{width:min(78vw,118vh,680px);height:auto}
+#track{width:min(74vw,620px);height:26px;border:2px solid #e2a842;padding:3px;background:#0c0e1e}
+#bar{height:100%;width:0;background:url(TemplateData/kilim.png) left center/auto 100% repeat-x;transition:width .25s linear}
+#say{font:20px/1.4 Head,Georgia,serif;min-height:56px;max-width:620px;text-align:center;margin:0;text-wrap:balance}
+#how{font-size:16px;opacity:.75;margin:0;min-height:22px;text-align:center}
+#warn{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:90vw;background:#b23628;color:#f6ead0;padding:10px 16px;font-size:16px;display:none;z-index:3}
+@media (max-height:420px){#say{font-size:17px;min-height:26px}#track{height:20px}}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="load">
+  <img src="TemplateData/logo.png" alt="Dune Glider" width="1000" height="460">
+  <div id="track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="bar"></div></div>
+  <p id="say"></p>
+  <p id="how">Loading</p>
+</div>
+<div id="warn"></div>
+<script>
+var canvas = document.querySelector("#unity-canvas"), load = document.querySelector("#load"), bar = document.querySelector("#bar"),
+    track = document.querySelector("#track"), say = document.querySelector("#say"), how = document.querySelector("#how"), warn = document.querySelector("#warn");
+var phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+var tips = ["Worms hear noise. Stand still and they forget you.", "Rock is the only safe ground. Learn where it is.",
+  "Hop off a crest, then press again for a backflip and extra speed.", "Late work pays half. Fast work pays more.",
+  "A sandstorm hides you, too. The worm hears less in the wind.", "The nights freeze. Buy a cloak, or sleep in a tent."];
+var n = Math.floor(Math.random() * tips.length);
+function tip() { say.textContent = tips[n++ % tips.length]; }
+tip();
+var turn = setInterval(tip, 6500);
+
+function unityShowBanner(msg, type) {
+  if (type != "error") { console.warn(msg); return; }
+  warn.textContent = msg; warn.style.display = "block";
+}
+
+var buildUrl = "Build";
+var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+var config = {
+  arguments: [],
+  dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+  frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+  workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+  codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+  symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+  streamingAssetsUrl: "StreamingAssets",
+  companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+  productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+  productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+  showBanner: unityShowBanner,
+  // Phone screens have up to three dots where the eye sees one; two are enough and much faster.
+  devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+};
+
+var script = document.createElement("script");
+script.src = loaderUrl;
+script.onload = () => {
+  createUnityInstance(canvas, config, (progress) => {
+    var p = Math.round(100 * progress);
+    bar.style.width = p + "%";
+    track.setAttribute("aria-valuenow", p);
+    how.textContent = p < 90 ? "Loading " + p + "%" + (phone ? "  \u00b7  turn your phone sideways" : "") : "Raising the dunes";
+  }).then((unityInstance) => {
+    clearInterval(turn);
+    setTimeout(() => load.classList.add("done"), 350);
+  }).catch((message) => { warn.textContent = message; warn.style.display = "block"; });
+};
+script.onerror = () => { warn.textContent = "The game could not be loaded. Please reload the page."; warn.style.display = "block"; };
+document.body.appendChild(script);
+</script>
+</body>
+</html>

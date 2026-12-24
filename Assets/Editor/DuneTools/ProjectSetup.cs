@@ -36,6 +36,9 @@ namespace DuneTools
             // Browser build: GitHub Pages cannot label compressed files, so let the page unpack them itself
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.template = "PROJECT:Dune";   // T81: our own loading page (Assets/WebGLTemplates/Dune)
+            PlayerSettings.SplashScreen.show = false;          // the title screen follows the loading page directly
+            PlayerSettings.SplashScreen.backgroundColor = new Color(0.07f, 0.08f, 0.16f);
 
             // Shorter shadows on phones keep the frame rate up; PC gets a sharper, longer shadow map (T45).
             for (int i = 0; i < QualitySettings.names.Length; i++)

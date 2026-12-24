@@ -21,6 +21,10 @@ namespace DuneGlider.World
             GetComponent<Interactable>().Used += who => { if (!DialogueBox.IsOpen) Open(); };
         }
 
+        string Greeting => shop == ItemBook.Gear ? "Engines, wax and brass for your board."
+            : shop == ItemBook.Straps ? "Cloth, leather and light for the open desert."
+            : shop == ItemBook.Drinks ? "Cool water, carried up from the deep well." : "Sweet dates for a long road.";
+
         void Open()
         {
             if (courier == null) return;
@@ -40,7 +44,7 @@ namespace DuneGlider.World
             rows.Add(new ChoiceMenu.Row("Talk", null, "", chat != null && chat.Length > 0,
                 () => DialogueBox.Show(speaker, chat, null, gameObject)));
             rows.Add(new ChoiceMenu.Row("Leave", null, "", true, null));
-            ChoiceMenu.Show(speaker, "You have " + p.money + " coins.", rows);
+            ChoiceMenu.Show(speaker, Greeting, rows);
         }
     }
 }

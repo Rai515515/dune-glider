@@ -9,7 +9,8 @@ namespace DuneGlider.Sound
     public class Sfx : MonoBehaviour
     {
         public const string Coin = "coin", Hop = "hop", Land = "land", Boost = "boost", Bad = "bad", Good = "good",
-            Roar = "roar", Engine = "engine", Wind = "wind", Sand = "sand", Step = "step";
+            Roar = "roar", Engine = "engine", Wind = "wind", Sand = "sand", Step = "step",
+            Tick = "tick", Open = "open";      // T81: menus
 
         const int Rate = 22050;
         static Sfx instance;
@@ -58,7 +59,7 @@ namespace DuneGlider.Sound
         {
             if (clips.TryGetValue(name, out var c) && c != null) return c;
             float seconds = name == Coin ? 0.35f : name == Hop ? 0.3f : name == Land ? 0.35f : name == Boost ? 0.9f :
-                name == Bad ? 0.5f : name == Good ? 0.9f : name == Roar ? 2.6f : name == Step ? 0.14f : 2f;
+                name == Bad ? 0.5f : name == Good ? 0.9f : name == Roar ? 2.6f : name == Step ? 0.14f : name == Tick ? 0.05f : name == Open ? 0.32f : 2f;
             c = AudioClip.Create("sfx_" + name, (int)(Rate * seconds), 1, Rate, false);
             c.SetData(Wave(name, (int)(Rate * seconds)), 0);
             clips[name] = c;
@@ -101,6 +102,13 @@ namespace DuneGlider.Sound
                     case Step:
                         low += (noise - low) * 0.25f;
                         s = low * 0.9f * Mathf.Sin(Mathf.PI * k);
+                        break;
+                    case Tick:
+                        s = (Sin(980f, t) * 0.5f + Sin(1960f, t) * 0.25f) * (1f - k) * (1f - k);   // a wooden bead
+                        break;
+                    case Open:                                                                    // two plucked strings
+                        s = (Sin(294f, t) + 0.5f * Sin(588f, t)) * Mathf.Exp(-13f * t) * 0.35f +
+                            (t > 0.07f ? (Sin(440f, t) + 0.5f * Sin(880f, t)) * Mathf.Exp(-13f * (t - 0.07f)) * 0.35f * Mathf.Min(1f, (t - 0.07f) * 400f) : 0f);
                         break;
                     case Boost:
                         low += (noise - low) * (0.05f + 0.35f * k);

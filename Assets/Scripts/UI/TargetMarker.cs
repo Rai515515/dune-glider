@@ -12,10 +12,10 @@ namespace DuneGlider.UI
         CourierState courier;
         Camera cam;
         Survival.Health health;
-        GUIStyle style;
 
         void Start()
         {
+            useGUILayout = false;
             courier = GetComponent<CourierState>();
             cam = Camera.main;
             health = GetComponent<Survival.Health>();
@@ -23,7 +23,7 @@ namespace DuneGlider.UI
 
         void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint || cam == null || courier == null || !courier.HasCargo) return;
+            if (!Ui.Painting || cam == null || courier == null || !courier.HasCargo) return;
             if (DialogueBox.IsOpen || (health != null && health.IsDead)) return;
             var goal = MapPlace.TargetPosition(courier.CurrentJob.targetId);
             if (!goal.HasValue) return;
@@ -32,23 +32,22 @@ namespace DuneGlider.UI
             float metres = new Vector2(to.x, to.z).magnitude;
             if (metres < hideWithin) return;
 
-            float scale = Mathf.Max(1f, Screen.height) / 720f;
-            float width = Screen.width / scale;
+            GUI.depth = 12;
+            float width = Ui.Width;
             Vector3 s = cam.WorldToScreenPoint(goal.Value + Vector3.up * 2.6f);
-            float x = s.x / scale, y = 720f - s.y / scale;
+            float x = s.x / Ui.Scale, y = 720f - s.y / Ui.Scale;
             if (s.z < 0f) { x = width - x; y = 600f; x = x < width * 0.5f ? 0f : width; }
-            x = Mathf.Clamp(x, 40f, width - 40f);
-            y = Mathf.Clamp(y, 150f, 470f);
+            float side = x < 44f ? -1f : x > width - 44f ? 1f : 0f;
+            x = Mathf.Clamp(x, 44f, width - 44f);
+            y = Mathf.Clamp(y, 178f, 430f);
 
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            if (style == null) style = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.UpperCenter };
-            GUI.color = new Color(0f, 0f, 0f, 0.8f);
-            GUI.DrawTexture(new Rect(x - 6f, y - 6f, 12f, 12f), Texture2D.whiteTexture);
-            GUI.Label(new Rect(x - 58.5f, y + 6.5f, 120f, 26f), Mathf.RoundToInt(metres) + " m", style);
-            GUI.color = new Color(1f, 0.8f, 0.45f, 1f);
-            GUI.DrawTexture(new Rect(x - 4f, y - 4f, 8f, 8f), Texture2D.whiteTexture);
-            GUI.Label(new Rect(x - 60f, y + 5f, 120f, 26f), Mathf.RoundToInt(metres) + " m", style);
-            GUI.color = Color.white;
+            float beat = Ui.Pulse(3f);
+            Ui.Icon("diamond", x, y, 40f + beat * 4f, Ui.Fade(Ui.Ink, 0.85f));
+            Ui.Icon("diamond", x, y, 30f + beat * 3f, Ui.Madder);
+            Ui.Icon("diamond", x, y, 14f, Ui.Ivory);
+            if (side != 0f) Ui.IconTurned("arrow", x + side * 29f, y, 22f, side * 90f, Ui.Brass);
+            string text = metres < 1000f ? Mathf.RoundToInt(metres) + " m" : (metres / 1000f).ToString("0.0") + " km";
+            Ui.Text(new Rect(x - 60f, y + 20f, 120f, 24f), text, Face.Head, 18f, Ui.Ivory, TextAnchor.MiddleCenter, false, 0.9f);
         }
     }
 }

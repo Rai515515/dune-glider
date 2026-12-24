@@ -22,6 +22,22 @@ namespace DuneGlider.CameraRig
         // Set by scripts (e.g. the worm rumble) each frame; the camera shakes and then decays it.
         public static float Shake;
 
+        // T81: a film shot (talking close-up, title screen). Call it every frame while it lasts; the camera
+        // glides there at "speed" (1 = one second) and glides back by itself.
+        static Vector3 shotPlace, shotLook;
+        static float shotFov, shotSpeed;
+        static int shotFrame = -10;
+        float shot, fovNow;
+
+        public static void Shot(Vector3 place, Vector3 lookAt, float fov, float speed)
+        {
+            shotPlace = place;
+            shotLook = lookAt;
+            shotFov = fov;
+            shotSpeed = speed;
+            shotFrame = Time.frameCount;
+        }
+
         // T58: extra metres to back off (the worm strike). Set back to 0 when done.
         public static float PullBack;
 
@@ -71,7 +87,7 @@ namespace DuneGlider.CameraRig
 
             if (input != null && !UI.DialogueBox.IsOpen)
             {
-                Vector2 look = input.Look;
+                Vector2 look = input.Look * UI.GameSettings.Look;
                 yaw += look.x;
                 pitch = Mathf.Clamp(pitch - look.y, minPitch, maxPitch);
                 if (look.sqrMagnitude > 0.0004f) lookedAt = Time.time;
@@ -108,9 +124,22 @@ namespace DuneGlider.CameraRig
             {
                 float wide = Mathf.Lerp(baseFov, maxFov, Mathf.Clamp01(speed / fovFullSpeed)) +
                              (riding && slide.Boosting ? 4f : 0f);
-                view.fieldOfView = Mathf.Lerp(view.fieldOfView, wide, 1f - Mathf.Exp(-4f * dt));
+                fovNow = fovNow < 1f ? wide : Mathf.Lerp(fovNow, wide, 1f - Mathf.Exp(-4f * dt));
+                view.fieldOfView = fovNow;
             }
+            TakeShot(dt);
             ApplyShake(dt);
+        }
+
+        void TakeShot(float dt)
+        {
+            bool on = Time.frameCount - shotFrame <= 1;
+            shot = Mathf.MoveTowards(shot, on ? 1f : 0f, dt * (on ? shotSpeed : shotSpeed > 50f ? 0.7f : 2.6f));
+            if (shot <= 0f) return;
+            float k = Mathf.SmoothStep(0f, 1f, shot);
+            transform.position = Vector3.Lerp(transform.position, shotPlace, k);
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(shotLook - shotPlace), k);
+            if (view != null) view.fieldOfView = Mathf.Lerp(fovNow, shotFov, k);
         }
 
         void FollowBehind(bool riding, float speed, float dt)
@@ -147,6 +176,7 @@ namespace DuneGlider.CameraRig
 
         void ApplyShake(float dt)
         {
+            if (!UI.GameSettings.Shake) Shake = 0f;
             if (Shake <= 0.0001f) return;
             float t = Time.time * 35f;
             Vector3 offset = new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f) *

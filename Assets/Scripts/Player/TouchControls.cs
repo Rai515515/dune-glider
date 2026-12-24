@@ -18,18 +18,18 @@ namespace DuneGlider.Player
 
         public float smallButton = 84f;      // MAP and BAG (T71)
 
-        enum Role { Stick, Look, Jump, Board, Boost, Use, Map, Bag }
+        enum Role { Stick, Look, Jump, Board, Boost, Use, Map, Bag, Pause }
 
         readonly Dictionary<int, Role> fingers = new Dictionary<int, Role>();
         PlayerInputReader input;
         SlideController slide;
         Vector2 stickCentre, stickKnob;
-        GUIStyle label;
 
         void Awake()
         {
             input = GetComponent<PlayerInputReader>();
             slide = GetComponent<SlideController>();
+            useGUILayout = false;
         }
 
         bool Riding => slide != null && slide.IsSliding;
@@ -54,20 +54,21 @@ namespace DuneGlider.Player
             switch (role)
             {
                 case Role.Jump: return new Vector2(w - 90f, 600f);
-                case Role.Boost: return new Vector2(w - 230f, 630f);
-                case Role.Board: return Riding ? new Vector2(w - 252f, 122f) : new Vector2(w - 230f, 630f);
+                case Role.Boost: return new Vector2(w - 236f, 630f);
+                case Role.Board: return Riding ? new Vector2(w - 362f, 660f) : new Vector2(w - 236f, 630f);
                 case Role.Use: return new Vector2(w - 90f, 450f);
-                case Role.Map: return new Vector2(w - 60f, 122f);
-                case Role.Bag: return new Vector2(w - 156f, 122f);
+                case Role.Map: return new Vector2(w - 156f, 168f);
+                case Role.Bag: return new Vector2(w - 254f, 168f);
+                case Role.Pause: return new Vector2(w - 58f, 168f);
                 default: return new Vector2(w - 370f, 610f);
             }
         }
 
-        float SizeOf(Role role) { return role == Role.Map || role == Role.Bag || (role == Role.Board && Riding) ? smallButton : buttonSize; }
+        float SizeOf(Role role) { return role == Role.Map || role == Role.Bag || role == Role.Pause || (role == Role.Board && Riding) ? smallButton : buttonSize; }
 
         Role Pick(Vector2 p)
         {
-            for (Role r = Role.Jump; r <= Role.Bag; r++)
+            for (Role r = Role.Jump; r <= Role.Pause; r++)
                 if (Shown(r) && Vector2.Distance(p, Button(r)) < SizeOf(r) * 0.6f) return r;
             return p.x < Width * 0.4f ? Role.Stick : Role.Look;
         }
@@ -109,6 +110,7 @@ namespace DuneGlider.Player
                     if (began && role == Role.Board) input.touchBoardFrame = Time.frameCount;
                     if (began && role == Role.Use) input.touchInteractFrame = Time.frameCount;
                     if (began && role == Role.Map) input.touchMapFrame = Time.frameCount;
+                    if (began && role == Role.Pause) input.touchPauseFrame = Time.frameCount;
                     if (began && role == Role.Bag) input.touchBagFrame = Time.frameCount;
                 }
 
@@ -132,29 +134,64 @@ namespace DuneGlider.Player
 
         void OnGUI()
         {
-            if (!PlayerInputReader.TouchMode && !Application.isMobilePlatform) return;
-            GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1f));
-            if (label == null)
-                label = new GUIStyle(GUI.skin.box) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
-
+            if (!Ui.Painting || (!PlayerInputReader.TouchMode && !Application.isMobilePlatform)) return;
+            GUI.depth = 8;
             if (Screen.height > Screen.width)
-                GUI.Box(new Rect(Width / 2f - 180f, 300f, 360f, 50f), "Turn your phone sideways", label);
+            {
+                Ui.Fill(new Rect(0f, 0f, Width, 720f), Ui.Fade(Ui.Ink, 0.9f));
+                Ui.Icon("flip", Width * 0.5f, 300f, 90f, Ui.Brass);
+                Ui.Text(new Rect(0f, 360f, Width, 40f), "Turn your phone sideways", Face.Head, Mathf.Min(26f, Width / 15f), Ui.Ivory, TextAnchor.MiddleCenter);
+                return;
+            }
 
             if (DialogueBox.IsOpen) return;
-            for (Role r = Role.Jump; r <= Role.Bag; r++)
-                if (Shown(r)) Box(Button(r), SizeOf(r), Name(r));
+            for (Role r = Role.Jump; r <= Role.Pause; r++)
+                if (Shown(r)) Disc(r);
 
             bool held = fingers.ContainsValue(Role.Stick);
-            Vector2 centre = held ? stickCentre : new Vector2(150f, 570f);
-            Box(centre, stickRadius * 2f, "");
-            Box(held ? stickKnob : centre, 60f, "");
+            Vector2 centre = held ? stickCentre : new Vector2(150f, 570f), knob = held ? stickKnob : centre;
+            float big = stickRadius * 2.35f;
+            Ui.Image("stick", new Rect(centre.x - big * 0.5f, centre.y - big * 0.5f, big, big), Ui.Fade(Color.white, held ? 0.95f : 0.7f));
+            Ui.Image(held ? "disc_on" : "disc", new Rect(knob.x - 38f, knob.y - 38f, 76f, 76f), Ui.Fade(Color.white, held ? 1f : 0.85f));
         }
 
-        void Box(Vector2 centre, float size, string text)
+        string Picture(Role role)
         {
-            GUI.color = new Color(1f, 1f, 1f, 0.85f);
-            GUI.Box(new Rect(centre.x - size / 2f, centre.y - size / 2f, size, size), text, label);
-            GUI.color = Color.white;
+            switch (role)
+            {
+                case Role.Jump: return Riding && slide.InAir ? "flip" : "hop";
+                case Role.Board: return "board";
+                case Role.Boost: return "boost";
+                case Role.Use: return DebugHud.PromptActive && DebugHud.Prompt.StartsWith("Talk") ? "talk" : "use";
+                case Role.Map: return "map";
+                case Role.Bag: return "bag";
+                default: return "pause";
+            }
+        }
+
+        void Disc(Role role)
+        {
+            Vector2 c = Button(role);
+            bool small = SizeOf(role) == smallButton, down = fingers.ContainsValue(role);
+            bool call = role == Role.Use && DebugHud.PromptActive;      // something to use right here
+            float size = SizeOf(role) * (small ? 0.94f : 0.93f) * (down ? 0.93f : 1f);
+            if (call) Ui.Image("glow", new Rect(c.x - size, c.y - size, size * 2f, size * 2f), Ui.Fade(Ui.Brass, 0.5f + 0.4f * Ui.Pulse(4f)));
+            Ui.Image(down || call ? "disc_on" : "disc", new Rect(c.x - size * 0.5f, c.y - size * 0.5f, size, size), Color.white);
+            if (role == Role.Boost) Ui.Ring(c.x, c.y, size * 1.12f, slide.Fuel, slide.Boosting ? new Color(1f, 0.55f, 0.2f) : slide.Fuel > 0.98f ? Ui.Teal : Ui.Brass);
+            bool quiet = role == Role.Boost && slide.InCity;
+            Color ink = quiet ? Ui.Fade(Ui.Ivory, 0.4f) : Ui.Ivory;
+            if (small)
+            {
+                if (role == Role.Board)
+                {
+                    Ui.Icon("board", c.x, c.y - 7f, 34f, ink);
+                    Ui.Text(new Rect(c.x - 40f, c.y + 8f, 80f, 20f), "OFF", Face.Head, 14f, ink, TextAnchor.MiddleCenter);
+                }
+                else Ui.Icon(Picture(role), c.x, c.y, 44f, ink);
+                return;
+            }
+            Ui.Icon(Picture(role), c.x, c.y - 10f, 60f, ink);
+            Ui.Text(new Rect(c.x - 60f, c.y + 21f, 120f, 24f), Name(role), Face.Head, 18f, ink, TextAnchor.MiddleCenter);
         }
     }
 }

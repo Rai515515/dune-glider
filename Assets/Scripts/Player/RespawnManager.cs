@@ -4,6 +4,7 @@
 using DuneGlider.CameraRig;
 using DuneGlider.Creatures;
 using DuneGlider.Survival;
+using DuneGlider.UI;
 using DuneGlider.World;
 using UnityEngine;
 
@@ -16,7 +17,7 @@ namespace DuneGlider.Player
         public float fadeSeconds = 2f;
         public float timePenaltySeconds = 120f;   // real s skipped on death
         public float noticeSeconds = 4f;
-        public string noticeText = "You wake at the checkpoint. 2 hours lost.";
+        public string noticeText = "You wake at the nearest tent. Two hours are gone, your cargo is safe.";
 
         Health health;
         DayNightCycle dayNight;
@@ -26,7 +27,7 @@ namespace DuneGlider.Player
         bool swallowed;
         const float SwallowSeconds = 0.35f;       // s until the worm's body covers Sora
         float noticeUntil;
-        GUIStyle noticeStyle;
+        bool eaten;
 
         void Awake()
         {
@@ -38,6 +39,7 @@ namespace DuneGlider.Player
         public void ShowDeathFor(float seconds)
         {
             hold = Mathf.Max(0f, seconds);
+            eaten = true;
         }
 
         // 0 = clear, 1 = black.
@@ -111,6 +113,7 @@ namespace DuneGlider.Player
         {
             deadTime = -1f;
             hold = 0f;
+            eaten = false;
             ThirdPersonCamera.PullBack = 0f;
             if (swallowed) Swallow(false);
             Freeze(false);
@@ -169,35 +172,31 @@ namespace DuneGlider.Player
 
         void OnGUI()
         {
-            float scale = Screen.height / 720f;
-            if (scale <= 0f) return;
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            float width = Screen.width / scale;
-
+            if (!Ui.Painting) return;
+            GUI.depth = -8;
+            float width = Ui.Width;
             if (fade > 0f)
             {
-                GUI.color = new Color(0f, 0f, 0f, fade);
-                GUI.DrawTexture(new Rect(0f, 0f, width, 720f), Texture2D.whiteTexture);
-                GUI.color = Color.white;
+                Ui.Fill(new Rect(0f, 0f, width, 720f), new Color(0f, 0f, 0f, fade));
+                if (deadTime >= 0f)
+                {
+                    Ui.Alpha = Mathf.Clamp01(fade * 1.6f - 0.5f);
+                    Ui.Icon(eaten ? "worm" : "skull", width * 0.5f, 286f, 96f, Ui.Madder);
+                    Ui.Text(new Rect(0f, 344f, width, 60f), eaten ? "The worm was faster" : "The desert took you", Face.Head, 44f, Ui.Ivory, TextAnchor.MiddleCenter);
+                    Ui.Ornament(width * 0.5f, 418f, 420f, Ui.Fade(Ui.Brass, 0.8f));
+                    Ui.Alpha = 1f;
+                }
             }
 
-            if (Time.time < noticeUntil)
-            {
-                if (noticeStyle == null)
-                {
-                    noticeStyle = new GUIStyle(GUI.skin.label)
-                    {
-                        fontSize = 22,
-                        alignment = TextAnchor.MiddleCenter,
-                        wordWrap = true
-                    };
-                    noticeStyle.normal.textColor = Color.white;
-                }
-                GUI.color = new Color(0.04f, 0.03f, 0.02f, 0.75f);
-                GUI.DrawTexture(new Rect(width * 0.5f - 340f, 292f, 680f, 64f), Texture2D.whiteTexture);
-                GUI.color = Color.white;
-                GUI.Label(new Rect(width * 0.5f - 320f, 304f, 640f, 44f), noticeText, noticeStyle);
-            }
+            float left = noticeUntil - Time.time;
+            if (left <= 0f || DialogueBox.IsOpen) return;
+            Ui.Alpha = Mathf.Clamp01(left * 2f);
+            float text = Ui.Measure(noticeText, Face.Bold, 23f), w = text + 84f;
+            Ui.Plate(new Rect(width * 0.5f - w * 0.5f, 290f, w, 50f), Ui.Fade(Ui.Ink, 0.88f), 11f);
+            Ui.Edge(new Rect(width * 0.5f - w * 0.5f, 290f, w, 50f), Ui.Fade(Ui.Brass, 0.7f), 11f);
+            Ui.Icon("tent", width * 0.5f - w * 0.5f + 34f, 315f, 34f, Ui.Brass);
+            Ui.Text(new Rect(width * 0.5f - w * 0.5f + 64f, 290f, text + 10f, 50f), noticeText, Face.Bold, 23f, Ui.Ivory);
+            Ui.Alpha = 1f;
         }
     }
 }
