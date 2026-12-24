@@ -147,12 +147,19 @@ namespace DuneTools
                 new[] { "North alley smells of bread and clay.", "A good place to buy dates for the road.",
                         "Keep to the middle when the stalls open." }
             };
+            // T80: the townspeople take turns; Duet's next ones join as soon as their files are here.
+            var people = new System.Collections.Generic.List<string> { ArtLookup.Villager };
+            foreach (var who in new[] { "A", "B", "C", "D" })
+            {
+                string art = ArtLookup.Root + "npc_town_" + who.ToLowerInvariant() + "/fbx/Town" + who + ".fbx";
+                if (Art2.Has(art)) people.Add(art);
+            }
             for (int i = 0; i < CityLayout.VillagerSpots.Length; i++)
             {
                 Vector2 spot = CityLayout.VillagerSpots[i];
                 Vector2 p = CityLayout.Point(spot.x, spot.y);
                 float yaw = CityLayout.YawToward(p.x, p.y, CityLayout.CenterX, CityLayout.CenterZ);
-                SpawnNpc(terrain, ArtLookup.Villager, new Color(0.6f, 0.55f, 0.45f), "Villager_" + (i + 1),
+                SpawnNpc(terrain, people[i % people.Count], new Color(0.6f, 0.55f, 0.45f), "Villager_" + (i + 1),
                     p.x, p.y, yaw, "Villager", villagerLines[i % villagerLines.Length]);
             }
         }

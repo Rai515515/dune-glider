@@ -74,6 +74,7 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T77 | Street props, 7 new; street lamps and campfires lit at night; blue night sky; stronger sandstorm; pale dust; worm leaps sooner | DONE | played and checked in the live web build 2026-12-24 |
 | T78 | Oasis Elder model and staff | DONE | played and checked in the live web build 2026-12-24 |
 | T79 | Clearer phone buttons, worm leaps closer (60-115 m) | PARTIAL | web build started 2026-12-24, look not checked |
+| T80 | Townspeople take turns (TownA in; TownB-D join when their files arrive) | PARTIAL | web build started 2026-12-24, look not checked |
 
 ---
 
