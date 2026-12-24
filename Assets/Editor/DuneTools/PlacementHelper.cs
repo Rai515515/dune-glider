@@ -193,7 +193,7 @@ namespace DuneTools
         // shaft, roots) belong under the sand. The pool bank keeps the old rule, its water is tuned to it.
         static bool StandsOnPivot(GameObject go)
         {
-            if (go.name == "OasisBank") return false;
+            if (go.name == "OasisBank" || go.name == "OasisElderStaff") return false;   // T78: the staff's pivot is its grip
             if (PrefabUtility.IsPartOfModelPrefab(go)) return true;
             foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
                 if (mf.sharedMesh != null && ArtRules.SharedSetOf(mf.sharedMesh.name) != null) return true;

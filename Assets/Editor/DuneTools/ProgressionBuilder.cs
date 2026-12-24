@@ -49,6 +49,14 @@ namespace DuneTools
                 new[] { "The water is free. It always was.", "Sit. Drink. The desert is in no hurry." },
                 new[] { "The water remembers you, Courier.", "Go well. Walk softly." });
             Mark(elder, "Oasis", JobBook.Elder);
+            // T78: his staff stands in the sand at his right hand (it uses the city's wood texture).
+            const string staffArt = ArtLookup.Root + "env_city/fbx/OasisElderStaff.fbx";
+            if (Art2.Has(staffArt))
+            {
+                Vector3 hand = elder.transform.position + elder.transform.right * 0.5f + elder.transform.forward * 0.15f;
+                var staff = ArtLookup.Spawn(staffArt, PrimitiveType.Cylinder, Vector3.one, Color.grey, "OasisElderStaff");
+                PlacementHelper.PlaceOnTerrain(terrain, staff, hand.x, hand.z, 0f);
+            }
 
             // Hessa waits beside the road, just outside the city gate.
             Vector2 spot = CityLayout.Center + CityLayout.Outward * 98f + CityLayout.SideDir * 14f;
