@@ -152,7 +152,7 @@ namespace DuneGlider.Player
 
         void Box(Vector2 centre, float size, string text)
         {
-            GUI.color = new Color(1f, 1f, 1f, 0.65f);
+            GUI.color = new Color(1f, 1f, 1f, 0.85f);
             GUI.Box(new Rect(centre.x - size / 2f, centre.y - size / 2f, size, size), text, label);
             GUI.color = Color.white;
         }

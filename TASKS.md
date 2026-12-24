@@ -68,9 +68,12 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T71 | Map (M) + target marker | DONE | cloud PASS, played in the web build. worm grounds never shown |
 | T72 | Test helper for the web build | DONE | TestBridge.cs, only with "dunetest" in the address |
 | T73 | Fixes from playing the whole web build | DONE | played and checked in the live web build 2026-12-23: floating oasis pool, torn cape, square sand spray, outlines of sand patches, waking inside the tent, bars over menus, map names, readable text, lantern |
-| T74 | Engine board, follow camera, visible worm, rock islands, trip events, engines, fast-delivery bonus, sound, tips | PARTIAL | after Rahul's play test |
-| T75 | 33 Duet packs: board, city, palms, tent, safe rock, bird, sand burst, street props, people v2 | PARTIAL | more packs follow |
-| T76 | Night packs: engine, riding clips, worm v3, guild hall, camp, home, rocks, oasis, plants, animals, ruins, houses, stalls placed in the world | PARTIAL | 66 packs |
+| T74 | Engine board, follow camera, visible worm, rock islands, trip events, engines, fast-delivery bonus, sound, tips | DONE | played and checked in the live web build 2026-12-24; feel and real speed are for Rahul |
+| T75 | 33 Duet packs: board, city, palms, tent, safe rock, bird, sand burst, street props, people v2 | DONE | played and checked in the live web build 2026-12-24 |
+| T76 | Night packs: engine, riding clips, worm v3, guild hall, camp, home, rocks, oasis, plants, animals, ruins, houses, stalls placed in the world | DONE | 66 packs; played and checked in the live web build 2026-12-24 |
+| T77 | Street props, 7 new; street lamps and campfires lit at night; blue night sky; stronger sandstorm; pale dust; worm leaps sooner | DONE | played and checked in the live web build 2026-12-24 |
+| T78 | Oasis Elder model and staff | DONE | played and checked in the live web build 2026-12-24 |
+| T79 | Clearer phone buttons, worm leaps closer (60-115 m) | PARTIAL | web build started 2026-12-24, look not checked |
 
 ---
 

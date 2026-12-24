@@ -97,7 +97,7 @@ namespace DuneGlider.Creatures
         // For the automatic test only.
         public void ShowNow() { wait = 0f; }
 
-        // In front of the camera, 90 to 150 m away, never on a safe place.
+        // In front of the camera, 60 to 115 m away, never on a safe place.
         bool PickPlace()
         {
             var view = Camera.main;
@@ -107,7 +107,7 @@ namespace DuneGlider.Creatures
             for (int i = 0; i < 24; i++)
             {
                 Vector3 dir = Quaternion.Euler(0f, Random.Range(-32f, 32f), 0f) * ahead.normalized;
-                to = OnSand(player.position + dir * Random.Range(75f, 160f));
+                to = OnSand(player.position + dir * Random.Range(60f, 115f));
                 if (SafeZoneQuery.OnSafeRock(to) || Hidden(view.transform.position, to + Vector3.up * 8f)) continue;
                 Vector3 side = Vector3.Cross(Vector3.up, dir) * (Random.value < 0.5f ? -1f : 1f);
                 from = OnSand(to + side * 65f);
