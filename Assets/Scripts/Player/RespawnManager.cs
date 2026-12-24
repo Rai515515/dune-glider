@@ -17,7 +17,7 @@ namespace DuneGlider.Player
         public float fadeSeconds = 2f;
         public float timePenaltySeconds = 120f;   // real s skipped on death
         public float noticeSeconds = 4f;
-        public string noticeText = "You wake at the nearest tent. Two hours are gone, your cargo is safe.";
+        public string noticeText = "You wake at the nearest tent. Two hours are gone.";
 
         Health health;
         DayNightCycle dayNight;
@@ -28,6 +28,7 @@ namespace DuneGlider.Player
         const float SwallowSeconds = 0.35f;       // s until the worm's body covers Sora
         float noticeUntil;
         bool eaten;
+        string shownNotice = "";
 
         void Awake()
         {
@@ -145,6 +146,8 @@ namespace DuneGlider.Player
             if (dayNight == null) dayNight = FindAnyObjectByType<DayNightCycle>();
             if (dayNight != null) dayNight.SkipRealSeconds(timePenaltySeconds);
 
+            var load = GetComponent<Courier.CourierState>();
+            shownNotice = load != null && load.HasCargo ? noticeText.TrimEnd('.') + ", but your cargo is safe." : noticeText;
             noticeUntil = Time.time + noticeSeconds;
 
             // Cargo is kept: CourierState is not touched.
@@ -191,11 +194,11 @@ namespace DuneGlider.Player
             float left = noticeUntil - Time.time;
             if (left <= 0f || DialogueBox.IsOpen) return;
             Ui.Alpha = Mathf.Clamp01(left * 2f);
-            float text = Ui.Measure(noticeText, Face.Bold, 23f), w = text + 84f;
+            float text = Ui.Measure(shownNotice, Face.Bold, 23f), w = text + 84f;
             Ui.Plate(new Rect(width * 0.5f - w * 0.5f, 290f, w, 50f), Ui.Fade(Ui.Ink, 0.88f), 11f);
             Ui.Edge(new Rect(width * 0.5f - w * 0.5f, 290f, w, 50f), Ui.Fade(Ui.Brass, 0.7f), 11f);
             Ui.Icon("tent", width * 0.5f - w * 0.5f + 34f, 315f, 34f, Ui.Brass);
-            Ui.Text(new Rect(width * 0.5f - w * 0.5f + 64f, 290f, text + 10f, 50f), noticeText, Face.Bold, 23f, Ui.Ivory);
+            Ui.Text(new Rect(width * 0.5f - w * 0.5f + 64f, 290f, text + 10f, 50f), shownNotice, Face.Bold, 23f, Ui.Ivory);
             Ui.Alpha = 1f;
         }
     }

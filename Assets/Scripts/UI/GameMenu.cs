@@ -28,7 +28,7 @@ namespace DuneGlider.UI
             public System.Func<string> value;          // text on the right
         }
 
-        const float SunsetHour = 18.05f;               // the light on the title screen
+        const float SunsetHour = 17.35f;               // the light on the title screen
 
         static readonly string[] Opening =
         {
@@ -393,7 +393,7 @@ namespace DuneGlider.UI
         {
             float width = Ui.Width, a = Ui.Ease(openedAt, 1.6f);
             for (int i = 0; i < 2; i++) Ui.Image("fade_side", new Rect(0f, 0f, width * 0.66f, 720f), new Color(0.03f, 0.035f, 0.09f, 0.8f));
-            Ui.Vignette(new Color(0.03f, 0.03f, 0.08f, 0.55f));
+            Ui.Vignette(new Color(0.03f, 0.03f, 0.08f, 0.35f));
             Ui.Band(new Rect(0f, 690f, width, 30f));
             if (a < 1f) Ui.Fill(new Rect(0f, 0f, width, 720f), new Color(0.02f, 0.02f, 0.05f, 1f - a));
         }

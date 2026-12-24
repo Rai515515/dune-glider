@@ -29,7 +29,7 @@ namespace DuneGlider.UI
         {
             if (lines.Count == 0 || !Ui.Painting || DialogueBox.IsOpen) return;
             GUI.depth = 5;
-            float x = Ui.Width * 0.5f, y = 196f;
+            float x = Ui.Width * 0.5f, y = ActCard.BannerOpen ? 440f : 196f;      // under the big banner, not behind it
             for (int i = lines.Count - 1; i >= 0; i--)
             {
                 var l = lines[i];

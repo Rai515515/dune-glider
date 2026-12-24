@@ -101,11 +101,11 @@ namespace DuneGlider.UI
             if (ahead.sqrMagnitude < 0.01f) return;
             ahead.Normalize();
             Vector3 right = Vector3.Cross(Vector3.up, ahead), face = head.position + Vector3.up * 0.06f;
-            Vector3 place = face + ahead * 1.55f + right * 0.8f + Vector3.up * 0.04f;
+            Vector3 place = face + ahead * 1.3f + right * 0.42f + Vector3.up * 0.03f;
             if (Physics.Linecast(face + ahead * 0.45f, place, out var wall, ~0, QueryTriggerInteraction.Ignore) &&
                 wall.transform.root != owner.transform.root && wall.distance < 1f) return;   // no room for it
             // The face sits a little left of the middle and above the words.
-            ThirdPersonCamera.Shot(place, face - right * 0.02f + Vector3.down * 0.2f, 38f, 3.2f);
+            ThirdPersonCamera.Shot(place, face - right * 0.02f + Vector3.down * 0.19f, 43f, 3.2f);
         }
 
         void Next()

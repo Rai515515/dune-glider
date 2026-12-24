@@ -77,7 +77,7 @@ namespace DuneGlider.UI
         void OnGUI()
         {
             if (!Ui.Painting) return;
-            if (DialogueBox.IsOpen) { shownAt = -1f; return; }
+            if (DialogueBox.IsOpen || (health != null && health.IsDead)) { shownAt = -1f; return; }
             if (shownAt < 0f) shownAt = Ui.Now;
             GUI.depth = 15;
             float width = Ui.Width, enter = Ui.Ease(shownAt, 0.45f);
@@ -95,7 +95,7 @@ namespace DuneGlider.UI
             Danger(width * 0.5f);
             Ui.Shift = Vector2.zero;
             if (ridePanel > 0f) Ride(width * 0.5f);
-            if (PromptActive) PromptPill(width * 0.5f);
+            if (PromptActive && !ActCard.BannerOpen) PromptPill(width * 0.5f);
             if (!PlayerInputReader.TouchMode) Keys(width);
             if (GameSettings.ShowFps)
                 Ui.Text(new Rect(20f, 690f, 120f, 22f), Mathf.RoundToInt(fps) + " FPS", Face.Bold, 15f, Ui.Fade(Ui.Ivory, 0.7f), TextAnchor.MiddleLeft, false, 0.8f);

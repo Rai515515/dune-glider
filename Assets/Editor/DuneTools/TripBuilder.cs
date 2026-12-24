@@ -26,7 +26,9 @@ namespace DuneTools
             beam.transform.localScale = new Vector3(0.5f, 7f, 0.5f);
             trips.parcel = Hide(parcel, trips.transform);
 
-            var gold = EngineArt.Metal(folder, "TripCoin", new Color(0.95f, 0.70f, 0.25f), 0.7f);
+            var gold = EngineArt.Metal(folder, "TripCoin", new Color(0.98f, 0.70f, 0.22f), 0.7f);
+            gold.EnableKeyword("_EMISSION");                       // T81: coins shine from far away
+            gold.SetColor("_EmissionColor", new Color(0.75f, 0.42f, 0.08f));
             gold.EnableKeyword("_EMISSION");
             gold.SetColor("_EmissionColor", new Color(0.55f, 0.34f, 0.08f));
             var coin = SceneCommon.Shape(PrimitiveType.Cylinder, "TripCoin", gold, false);

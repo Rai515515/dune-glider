@@ -4,14 +4,16 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-T64-T78 DONE, T79 in the last web build. Engine board, visible worm, trip events, engines to buy, sound, about 100 Duet packs placed. T49 still open: FPS list on the laptop.
+T64-T81 DONE. Engine board, visible worm, trip events, engines to buy, sound, about 100 Duet packs placed. T49 still open: FPS list on the laptop.
 
 ## Last session
 - Date: 2026-12-24
 - Tool: claude (cloud chat; the laptop was off)
-- Task: T74-T79
+- Task: T74-T81
 - What was done: see TASKS.md. Checked by playing the web build: ride, boost, backflip, wind gate, coins, parcel, sandstorm, worm leap + hunt + death, first job with the fast bonus, one board job taken, engine bought, traveller talk, phone layout, day and night looks. Not checked: feel, sound, real phone speed, dust-devil lift. The whole story was replayed to the ending on 2026-12-24 (jumping between places).
 - Test trap: in the headless test browser the frame rate halves after the first key press (pointer lock with fake mouse moves). Run document.exitPointerLock() before measuring.
+
+- Interface (T81): colours, letters and icons live in Assets/Scripts/UI/Ui.cs; title and pause in GameMenu.cs; art and licences in Assets/Art/Ui. The icon credit must stay in the game. Test page with title: ?dunetest&dunetitle.
 
 ## Next step
 Rahul plays it on his phone and says what is boring, too hard or slow. Then tune SlideController (speed), TripMath (events), JobBook.cs, ItemBook.cs, TerritoryMath (worm). Then T49.

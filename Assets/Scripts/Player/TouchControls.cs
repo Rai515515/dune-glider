@@ -23,12 +23,14 @@ namespace DuneGlider.Player
         readonly Dictionary<int, Role> fingers = new Dictionary<int, Role>();
         PlayerInputReader input;
         SlideController slide;
+        Survival.Health life;
         Vector2 stickCentre, stickKnob;
 
         void Awake()
         {
             input = GetComponent<PlayerInputReader>();
             slide = GetComponent<SlideController>();
+            life = GetComponent<Survival.Health>();
             useGUILayout = false;
         }
 
@@ -144,7 +146,7 @@ namespace DuneGlider.Player
                 return;
             }
 
-            if (DialogueBox.IsOpen) return;
+            if (DialogueBox.IsOpen || (life != null && life.IsDead)) return;
             for (Role r = Role.Jump; r <= Role.Pause; r++)
                 if (Shown(r)) Disc(r);
 

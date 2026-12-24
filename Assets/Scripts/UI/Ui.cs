@@ -69,6 +69,13 @@ namespace DuneGlider.UI
             GUI.color = QualitySettings.activeColorSpace == ColorSpace.Linear ? c.linear : c;
         }
 
+        // Letters are different: Unity converts their colour itself (seen in the web build).
+        static void Pen(Color c)
+        {
+            c.a *= Alpha;
+            GUI.color = c;
+        }
+
         static Rect Pixels(Rect r)
         {
             float s = Scale;
@@ -213,10 +220,10 @@ namespace DuneGlider.UI
             if (shadow > 0f)
             {
                 float d = Mathf.Max(1f, size * 0.055f * Scale);
-                Tint(new Color(0.03f, 0.03f, 0.08f, c.a * shadow));
+                Pen(new Color(0.03f, 0.03f, 0.08f, c.a * shadow));
                 GUI.Label(new Rect(p.x + d, p.y + d, p.width, p.height), text, style);
             }
-            Tint(c);
+            Pen(c);
             GUI.Label(p, text, style);
             GUI.color = Color.white;
         }
@@ -244,7 +251,10 @@ namespace DuneGlider.UI
             foreach (var item in ItemBook.All)
                 if (item.name == words) return item.id == ItemBook.Water ? "flask" : item.id;
             string w = words.ToLowerInvariant();
-            if (Has(w, "leave", "close", "not now", "back")) return "leave";
+            if (words == "Back" || Has(w, "leave", "close", "not now")) return "leave";
+            if (Has(w, "tap boost", "hold boost", "hold shift")) return "boost";
+            if (Has(w, "steer", "ride your", "no room for the board")) return "board";
+            if (Has(w, "landing")) return "hop";
             if (Has(w, "take it", "yes", "keep my game")) return "check";
             if (Has(w, "talk")) return "talk";
             if (Has(w, "sleep", "tent")) return Has(w, "sleep") ? "sleep" : "camp_kit";

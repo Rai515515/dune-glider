@@ -37,6 +37,8 @@ namespace DuneGlider.UI
             instance.page = 0;
         }
 
+        public static bool BannerOpen => instance != null && instance.pages == null && !string.IsNullOrEmpty(instance.text);
+
         // Story cards hold the player still; a press goes on to the next one.
         public static bool StoryOpen => instance != null && instance.pages != null;
 

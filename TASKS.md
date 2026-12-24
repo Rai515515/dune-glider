@@ -75,7 +75,7 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T78 | Oasis Elder model and staff | DONE | played and checked in the live web build 2026-12-24 |
 | T79 | Clearer phone buttons, worm leaps closer (60-115 m) | DONE | seen in the live web build 2026-12-24 |
 | T80 | Townspeople take turns (TownA-D in) | PARTIAL | TownA seen in the web build; B, C and D not seen yet |
-| T81 | New interface: title screen, pause, settings, help, credits, HUD, compass, worm meter, talking close-ups, shop, map, cards, phone buttons, loading page | PARTIAL | all drawing goes through UI/Ui.cs; art + licences in Assets/Art/Ui; web build started 2026-12-24, not seen in the game yet |
+| T81 | New interface: title screen, pause, settings, help, credits, HUD, compass, worm meter, talking close-ups, shop, map, cards, phone buttons, loading page | DONE | all drawing goes through UI/Ui.cs; art + licences in Assets/Art/Ui; seen in the live web build on computer and phone size 2026-12-24; last small fixes in the build after it |
 
 ---
 
