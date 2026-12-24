@@ -14,7 +14,7 @@ namespace DuneTools
         public static void Build(Terrain terrain, string folder)
         {
             var trips = new GameObject("TripEvents").AddComponent<TripEvents>();
-            trips.dust = FxArt.Soft(folder, "TripDust", Particles, new Color(1f, 1f, 1f, 0.75f), FxArt.Puff(folder));
+            trips.dust = FxArt.Soft(folder, "TripDust", Particles, new Color(1.5f, 1.42f, 1.3f, 0.8f), FxArt.Puff(folder));
 
             var parcel = ArtLookup.Spawn(Crates, PrimitiveType.Cube, Vector3.one, new Color(0.5f, 0.35f, 0.2f), "TripParcel");
             var glow = FxArt.Soft(folder, "TripBeam", Particles, new Color(1f, 0.78f, 0.35f, 0.42f),

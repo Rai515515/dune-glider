@@ -171,7 +171,7 @@ namespace DuneGlider.World
 
             RenderSettings.fog = true;
             RenderSettings.fogColor = Key(hour, FogColor);
-            RenderSettings.fogDensity = Key(hour, FogDensity) * (1f + 7f * Storm);
+            RenderSettings.fogDensity = Key(hour, FogDensity) * (1f + 16f * Storm);
             if (Storm > 0f) RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, RenderSettings.fogColor * new Color(0.92f, 0.76f, 0.56f), Storm);
 
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;

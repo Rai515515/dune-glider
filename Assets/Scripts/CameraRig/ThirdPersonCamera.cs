@@ -25,8 +25,8 @@ namespace DuneGlider.CameraRig
         // T58: extra metres to back off (the worm strike). Set back to 0 when done.
         public static float PullBack;
 
-        public float rideExtraDistance = 1.6f;   // m
-        public float ridePitch = 15f;            // degrees it settles at behind the board
+        public float rideExtraDistance = 0.7f;   // m
+        public float ridePitch = 10f;            // degrees it settles at behind the board
         public float rideFollowSeconds = 0.3f;   // s to swing behind the board
         public float lookHoldSeconds = 1.2f;     // s after you look around before it swings back
 
@@ -88,9 +88,9 @@ namespace DuneGlider.CameraRig
             float ease = Mathf.SmoothStep(0f, 1f, ride);
             pull = Mathf.Lerp(pull, PullBack, 1f - Mathf.Exp(-5f * dt));
             if (PullBack <= 0f && pull < 0.05f) pull = 0f;
-            float reach = distance + pull + ease * (rideExtraDistance + Mathf.InverseLerp(12f, 32f, speed) * 1.4f);
+            float reach = distance + pull + ease * (rideExtraDistance + Mathf.InverseLerp(12f, 32f, speed) * 1.2f);
 
-            Quaternion turn = Quaternion.Euler(Mathf.Lerp(pitch, Mathf.Max(pitch, 6f), ease), yaw, 0f);
+            Quaternion turn = Quaternion.Euler(Mathf.Lerp(pitch, Mathf.Max(pitch, 0f), ease), yaw, 0f);
             Vector3 back = turn * Vector3.back;
             float free = FreeReach(pivot, back, reach);
             reachNow = free < reachNow ? free : Mathf.Lerp(reachNow, free, 1f - Mathf.Exp(-5f * dt));
@@ -120,7 +120,7 @@ namespace DuneGlider.CameraRig
             {
                 yaw = Mathf.SmoothDampAngle(yaw, behind, ref yawSpeed, rideFollowSeconds, 220f, dt);
                 float slope = Vector3.SignedAngle(Vector3.up, slide.GroundUp, target.right);   // plus = downhill
-                float wanted = Mathf.Clamp(ridePitch + slope * 0.45f, 6f, 30f);
+                float wanted = Mathf.Clamp(ridePitch + slope * 0.55f, 0f, 28f);
                 pitch = Mathf.SmoothDamp(pitch, wanted, ref pitchSpeed, 0.5f, 60f, dt);
                 return;
             }

@@ -7,7 +7,7 @@ namespace DuneGlider.World
 {
     public static class CityFill
     {
-        public enum Prop { PalmTall, PalmYoung, Supplies, WindScreen, Well, Clothes, Jars, Crates, Cart, Bench }
+        public enum Prop { PalmTall, PalmYoung, Supplies, WindScreen, Well, Clothes, Jars, Crates, Cart, Bench, Baskets, Firewood, Trough, Arch, Rubble, Lamp, Awning }
 
         public struct Item
         {
@@ -19,7 +19,8 @@ namespace DuneGlider.World
         const float Clearance = 1.2f;      // m of walking room around every back-row piece
         const float WallKeepOut = 4f;      // m kept free along the inside of the city wall
         static readonly float[] RingRadii = { 34f, 46f, 58f, 70f };
-        static readonly Prop[] YardProps = { Prop.PalmTall, Prop.Clothes, Prop.Jars, Prop.PalmYoung, Prop.Cart, Prop.Supplies, Prop.Crates, Prop.Well, Prop.Bench, Prop.WindScreen };
+        static readonly Prop[] YardProps = { Prop.PalmTall, Prop.Clothes, Prop.Jars, Prop.PalmYoung, Prop.Cart, Prop.Supplies, Prop.Crates, Prop.Well, Prop.Bench, Prop.WindScreen,
+            Prop.Rubble, Prop.Firewood, Prop.Arch, Prop.Trough, Prop.Baskets };
 
         // Half diagonal of a footprint (m), so any rotation fits.
         public static float Reach(Item i)
@@ -83,6 +84,58 @@ namespace DuneGlider.World
             foreach (float a in new[] { 91f, 271f }) list.Add(At(a, 17.5f, Prop.Bench));   // T74
             foreach (float a in new[] { 60f, 305f }) list.Add(At(a, 17f, Prop.Jars));
             return list;
+        }
+
+        // T77: lamps at the street mouths and along the street edges.
+        public static List<Item> StreetLamps()
+        {
+            var list = new List<Item>();
+            for (int s = 0; s < CityLayout.Streets.Length; s++)
+            {
+                var st = CityLayout.Streets[s];
+                int n = s;
+                for (float along = 19.5f; along < st.REnd; along += 17f, n++)
+                    list.Add(OnStreet(st, along, (n % 2 == 0 ? 1f : -1f) * (st.Width * 0.5f - 0.2f), Prop.Lamp));
+            }
+            return list;
+        }
+
+        // Shade sails across the narrow alleys, hung only where a house stands on both sides.
+        public static List<Item> Awnings()
+        {
+            var list = new List<Item>();
+            var houses = CityLayout.BuildHouseSlots();
+            for (int s = 1; s < CityLayout.Streets.Length; s++)
+            {
+                var st = CityLayout.Streets[s];
+                float last = -99f;
+                for (float along = 26f; along < st.REnd - 4f; along += 1f)
+                {
+                    if (along - last < 20f || !HouseBeside(houses, s, 0, along) || !HouseBeside(houses, s, 1, along)) continue;
+                    list.Add(OnStreet(st, along, 0f, Prop.Awning));
+                    last = along;
+                }
+            }
+            return list;
+        }
+
+        static bool HouseBeside(List<CityLayout.HouseSlot> houses, int street, int side, float along)
+        {
+            foreach (var h in houses)
+            {
+                float half = (h.Tall ? CityLayout.TallWidth : CityLayout.SmallWidth) * 0.5f;
+                if (h.StreetIndex == street && h.Side == side && Mathf.Abs(h.Along - along) <= half - 1.85f + 0.3f) return true;
+            }
+            return false;
+        }
+
+        // Local X of the piece points across the street.
+        static Item OnStreet(CityLayout.StreetDef st, float along, float across, Prop kind)
+        {
+            Vector2 d = CityLayout.Dir(st.AngleOffset);
+            var side = new Vector2(-d.y, d.x);
+            Vector2 p = CityLayout.Center + d * along + side * across;
+            return new Item { X = p.x, Z = p.y, Yaw = Mathf.Atan2(-side.y, side.x) * Mathf.Rad2Deg, Kind = kind };
         }
 
         static Item At(float angle, float radius, Prop kind)

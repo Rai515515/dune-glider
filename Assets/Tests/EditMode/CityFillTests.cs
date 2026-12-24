@@ -33,6 +33,20 @@ namespace DuneGlider.Tests
         }
 
         [Test]
+        public void LampsKeepTheStreetFreeAndAwningsHaveWalls()
+        {
+            Assert.Greater(CityFill.StreetLamps().Count, 10);
+            Assert.Greater(CityFill.Awnings().Count, 1);
+            foreach (var i in CityFill.StreetLamps())
+            {
+                foreach (var h in CityLayout.BuildHouseSlots())
+                    Assert.IsFalse(CityLayout.HouseContains(h, i.X, i.Z, 0.2f));
+                Vector2 near = CityLayout.Center + CityLayout.Dir(0f) * Vector2.Dot(new Vector2(i.X, i.Z) - CityLayout.Center, CityLayout.Dir(0f));
+                Assert.Greater(Vector2.Distance(near, new Vector2(i.X, i.Z)), 2.5f);
+            }
+        }
+
+        [Test]
         public void PiecesStayInsideTheWallAndApart()
         {
             var all = CityFill.BackRows();

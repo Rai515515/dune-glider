@@ -222,20 +222,36 @@ namespace DuneGlider.World
             DayNightCycle.Storm = TripMath.Storm01(storm, stormSeconds);
             if (stormDust == null)
             {
-                stormDust = Particles("StormDust", 60f, 1.6f, 4f, 9f, 260);
+                stormDust = Particles("StormDust", 60f, 1.4f, 0.25f, 0.8f, 420);
                 var shape = stormDust.shape;
                 shape.shapeType = ParticleSystemShapeType.Box;
                 shape.scale = new Vector3(50f, 9f, 50f);
                 var speed = stormDust.velocityOverLifetime;
                 speed.enabled = true;
-                speed.x = 19f; speed.y = 0.5f; speed.z = 7f;
+                speed.x = 24f; speed.y = 0.5f; speed.z = 9f;
+                // Long flying streaks, not round clouds.
+                var look = stormDust.GetComponent<ParticleSystemRenderer>();
+                look.renderMode = ParticleSystemRenderMode.Stretch;
+                look.lengthScale = 5f;
+                look.velocityScale = 0.12f;
             }
             stormDust.transform.position = here + new Vector3(-14f, 3f, -4f);
             var emission = stormDust.emission;
-            emission.rateOverTime = 90f * DayNightCycle.Storm;
+            emission.rateOverTime = 300f * DayNightCycle.Storm;
             if (storm < stormSeconds) return;
             storm = -1f;
             DayNightCycle.Storm = 0f;
+        }
+
+        // The sky has no fog, so a thin sand-coloured veil covers the whole view.
+        void OnGUI()
+        {
+            if (DayNightCycle.Storm <= 0.01f || Event.current.type != EventType.Repaint) return;
+            GUI.depth = 20;
+            Color fog = RenderSettings.fogColor;
+            GUI.color = new Color(fog.r, fog.g * 0.92f, fog.b * 0.8f, (0.36f + 0.06f * Mathf.Sin(Time.time * 1.7f)) * DayNightCycle.Storm);
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = Color.white;
         }
 
         GameObject Whirl(Vector3 at)

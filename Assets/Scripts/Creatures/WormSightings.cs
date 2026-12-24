@@ -13,8 +13,8 @@ namespace DuneGlider.Creatures
     public class WormSightings : MonoBehaviour
     {
         public float seenWithin = 480f;        // m from the middle of its ground
-        public float minWait = 40f;            // s between leaps far away
-        public float maxWait = 70f;
+        public float minWait = 25f;            // s between leaps far away
+        public float maxWait = 45f;
         public float runSeconds = 3.5f;        // s the ridge runs before the leap
 
         BurrowerAI worm;
@@ -94,6 +94,9 @@ namespace DuneGlider.Creatures
             else wait = 2f;
         }
 
+        // For the automatic test only.
+        public void ShowNow() { wait = 0f; }
+
         // In front of the camera, 90 to 150 m away, never on a safe place.
         bool PickPlace()
         {
@@ -101,14 +104,15 @@ namespace DuneGlider.Creatures
             if (view == null) return false;
             Vector3 ahead = view.transform.forward;
             ahead.y = 0f;
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < 24; i++)
             {
-                Vector3 dir = Quaternion.Euler(0f, Random.Range(-24f, 24f), 0f) * ahead.normalized;
-                to = OnSand(player.position + dir * Random.Range(90f, 150f));
-                if (SafeZoneQuery.OnSafeRock(to) || Hidden(view.transform.position, to + Vector3.up * 7f)) continue;
+                Vector3 dir = Quaternion.Euler(0f, Random.Range(-32f, 32f), 0f) * ahead.normalized;
+                to = OnSand(player.position + dir * Random.Range(75f, 160f));
+                if (SafeZoneQuery.OnSafeRock(to) || Hidden(view.transform.position, to + Vector3.up * 8f)) continue;
                 Vector3 side = Vector3.Cross(Vector3.up, dir) * (Random.value < 0.5f ? -1f : 1f);
                 from = OnSand(to + side * 65f);
                 run = 0f;
+                Debug.Log("[Worm] sighting " + Vector3.Distance(to, player.position).ToString("0") + " m away");
                 return true;
             }
             return false;

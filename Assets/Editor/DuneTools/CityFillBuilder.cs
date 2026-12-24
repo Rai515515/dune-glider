@@ -20,6 +20,10 @@ namespace DuneTools
                 Place(terrain, art[ArtRules.VariantIndex(houses, art.Count)], "BackHouse_" + houses, i, 1f, true);
             }
             foreach (var i in CityFill.SquareDressing()) PlaceProp(terrain, i, "SquareProp_" + (++props));
+            int street = 0;
+            foreach (var i in CityFill.StreetLamps()) PlaceProp(terrain, i, "StreetLamp_" + (++street));
+            foreach (var i in CityFill.Awnings()) PlaceProp(terrain, i, "StreetAwning_" + (++street));
+            Debug.Log("[DuneTools] city street pieces=" + street);
             Debug.Log("[DuneTools] city fill: houses=" + houses + " props=" + props);
         }
 
@@ -36,6 +40,13 @@ namespace DuneTools
                 case CityFill.Prop.Crates: PlaceNew(terrain, "CrateStack", name, i, true); break;
                 case CityFill.Prop.Cart: PlaceNew(terrain, "HandCart", name, i, true); break;
                 case CityFill.Prop.Bench: PlaceNew(terrain, "Bench", name, i, true); break;
+                case CityFill.Prop.Baskets: PlaceNew(terrain, "BasketGroup", name, i, false); break;
+                case CityFill.Prop.Firewood: PlaceNew(terrain, "Firewood", name, i, false); break;
+                case CityFill.Prop.Trough: PlaceNew(terrain, "Trough", name, i, true); break;
+                case CityFill.Prop.Arch: PlaceNew(terrain, "ArchPassage", name, i, true); break;
+                case CityFill.Prop.Rubble: PlaceNew(terrain, "RubbleCorner", name, i, true); break;
+                case CityFill.Prop.Awning: PlaceNew(terrain, "StreetAwning", name, i, false); break;
+                case CityFill.Prop.Lamp: PlaceLamp(terrain, name, i); break;
                 default: Place(terrain, ArtLookup.Well, name, i, 1f, true); break;
             }
         }
@@ -45,6 +56,17 @@ namespace DuneTools
         {
             string path = ArtLookup.Root + "env_city/fbx/" + model + ".fbx";
             if (Art2.Has(path)) Place(terrain, path, name, i, 1f, solid);
+        }
+
+        static void PlaceLamp(Terrain terrain, string name, CityFill.Item i)
+        {
+            PlaceNew(terrain, "StreetLantern", name, i, true);
+            var post = GameObject.Find(name);
+            if (post == null) return;
+            var glow = new GameObject("Glow");
+            glow.transform.SetParent(post.transform, false);
+            glow.transform.localPosition = new Vector3(0f, 2.1f, 0.3f);
+            glow.AddComponent<NightLamp>();
         }
 
         static void Place(Terrain terrain, string path, string name, CityFill.Item i, float scale, bool solid)

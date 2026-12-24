@@ -172,7 +172,7 @@ namespace DuneTools
             sshape.angle = 25f;
             sshape.radius = 1.6f;
             sshape.rotation = new Vector3(-80f, 0f, 0f);
-            var sprayMat = FxArt.Soft(Folder, "WormSpray", particles, new Color(0.95f, 0.88f, 0.75f, 0.8f), puff);
+            var sprayMat = FxArt.Soft(Folder, "WormSpray", particles, new Color(1.6f, 1.5f, 1.35f, 0.85f), puff);
             sprayGo.GetComponent<ParticleSystemRenderer>().sharedMaterial = sprayMat;
             ai.spray = spray;
 

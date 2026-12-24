@@ -111,3 +111,14 @@ Mesh names start with the set name; the game picks the longest matching set.
 - StallGear: rust striped canopy, three rope coils, three goggles (brass rims, dark lenses, strap), four small brass and iron lanterns on ropes, a tied bundle of tent pegs and loose pegs, two sand boards standing upright with straps, crates and a rolled tent.
 - All three are marked WEAK only because qa flags the shared rope/plaster occlusion cells as blotchy; occlusion maps are not delivered, so this does not show in the game.
 - Weak (honest): ochre canopy is plain, crates read like stone blocks, sand boards are simple shapes.
+
+## 6.6 Street props, rest (fbx/BasketGroup, StreetAwning, StreetLantern, Firewood, Trough, ArchPassage, RubbleCorner)
+- LOD0 tris: BasketGroup 1,348, StreetAwning 1,340, StreetLantern 730, Firewood 772, Trough 560, ArchPassage 1,466 (limit 3,500), RubbleCorner 1,084. All on the shared City sets, pivot at ground centre.
+- BasketGroup: round basket with an indigo napkin, tall lidded basket, flat tray with four loaves, one upside down.
+- StreetAwning: 5 x 3 m hessian sail at 3 m, 40 cm sag, two patches, gathered corners with knots, ropes and iron rings (put the rings on wall hooks), loose rope ends; sway in vertex colour. Marked WEAK only because qa flags the rope occlusion cell; occlusion maps are not delivered.
+- StreetLantern: 2.6 m pole leaning back about 6 deg, arm with brace, brass lantern on a chain with dark glass, moth specks, stone wedges; lantern parts sway lightly.
+- Firewood: one lying and one standing tied bundle, six loose branches (some forked), chips.
+- Trough: stone trough with hollow, rim lips, dark water at 34 cm, wet line, floating and scattered straw, a hay clump.
+- ArchPassage: 4 m wide, 4.5 m high, 0.7 m deep mud arch, 2.7 m opening, exposed brick ring and patch, beams through the top, lamp hook, stone footings. Ends are flat to butt against two houses.
+- RubbleCorner: L-shaped broken wall stub with jagged tops, fallen bricks, stones, a fallen beam, sand drifted into the corner.
+- Weak (honest): trough stone texture reads like crazy paving, arch bricks sit loosely, standing firewood bundle reads like one post from afar.
