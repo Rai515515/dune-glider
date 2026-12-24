@@ -10,7 +10,7 @@ T64-T78 DONE, T79 in the last web build. Engine board, visible worm, trip events
 - Date: 2026-12-24
 - Tool: claude (cloud chat; the laptop was off)
 - Task: T74-T79
-- What was done: see TASKS.md. Checked by playing the web build: ride, boost, backflip, wind gate, coins, parcel, sandstorm, worm leap + hunt + death, first job with the fast bonus, one board job taken, engine bought, traveller talk, phone layout, day and night looks. Not checked: feel, sound, real phone speed, dust-devil lift, chapters 2-3 again after the engine board.
+- What was done: see TASKS.md. Checked by playing the web build: ride, boost, backflip, wind gate, coins, parcel, sandstorm, worm leap + hunt + death, first job with the fast bonus, one board job taken, engine bought, traveller talk, phone layout, day and night looks. Not checked: feel, sound, real phone speed, dust-devil lift. The whole story was replayed to the ending on 2026-12-24 (jumping between places).
 - Test trap: in the headless test browser the frame rate halves after the first key press (pointer lock with fake mouse moves). Run document.exitPointerLock() before measuring.
 
 ## Next step

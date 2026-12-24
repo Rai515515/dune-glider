@@ -73,8 +73,8 @@ oasis, (Sandbuck, spear, Burrower — parked/reworked below), respawn, quality l
 | T76 | Night packs: engine, riding clips, worm v3, guild hall, camp, home, rocks, oasis, plants, animals, ruins, houses, stalls placed in the world | DONE | 66 packs; played and checked in the live web build 2026-12-24 |
 | T77 | Street props, 7 new; street lamps and campfires lit at night; blue night sky; stronger sandstorm; pale dust; worm leaps sooner | DONE | played and checked in the live web build 2026-12-24 |
 | T78 | Oasis Elder model and staff | DONE | played and checked in the live web build 2026-12-24 |
-| T79 | Clearer phone buttons, worm leaps closer (60-115 m) | PARTIAL | web build started 2026-12-24, look not checked |
-| T80 | Townspeople take turns (TownA in; TownB-D join when their files arrive) | PARTIAL | web build started 2026-12-24, look not checked |
+| T79 | Clearer phone buttons, worm leaps closer (60-115 m) | DONE | seen in the live web build 2026-12-24 |
+| T80 | Townspeople take turns (TownA-C in; TownD joins when its file arrives) | PARTIAL | TownA seen in the web build; B and C in the build started 2026-12-24, not seen yet |
 
 ---
 
