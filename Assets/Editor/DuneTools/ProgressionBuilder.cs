@@ -20,6 +20,7 @@ namespace DuneTools
             BuildShops();
             BuildBeds(terrain);
             BuildPlaces(terrain);
+            StoryBuilder.BuildPeople(terrain);   // T82
 
             player.AddComponent<CampKit>().template = BuildCampTemplate();
             player.AddComponent<GearEffects>();
@@ -27,6 +28,7 @@ namespace DuneTools
             player.AddComponent<MapScreen>();
             player.AddComponent<TargetMarker>();
             player.AddComponent<SaveKeeper>();
+            player.AddComponent<StoryTeller>();   // T82
             Debug.Log("[DuneTools] PROGRESSION OK");
         }
 
@@ -37,7 +39,8 @@ namespace DuneTools
             {
                 var talk = leader.AddComponent<ClientTalk>();
                 talk.id = JobBook.Rebel;
-                talk.speaker = "Rebel Leader";
+                talk.speaker = "Victoria";
+                leader.GetComponent<Interactable>().prompt = "Talk to Victoria";
                 talk.idleLines = new[] { "Rest by the fire, Courier.", "When there is work, I will tell you." };
                 Mark(leader, "Rebel camp", JobBook.Rebel);
             }
@@ -45,7 +48,7 @@ namespace DuneTools
             Vector2 oasis = DesertTerrainBuilder.Oasis;
             var elderSpot = oasis + new Vector2(-4.4f, -12.2f);
             var elder = Client(terrain, Art2.Has(ElderArt) ? ElderArt : ArtLookup.FoodSeller, "OasisElder", elderSpot,
-                Yaw(oasis, elderSpot), "Oasis Elder", JobBook.Elder,
+                Yaw(oasis, elderSpot), "Elder Lincon", JobBook.Elder,
                 new[] { "The water is free. It always was.", "Sit. Drink. The desert is in no hurry." },
                 new[] { "The water remembers you, Courier.", "Go well. Walk softly." });
             Mark(elder, "Oasis", JobBook.Elder);

@@ -10,14 +10,13 @@ namespace DuneGlider.World
     public class GuildJobGiver : MonoBehaviour
     {
         public string jobId = JobBook.FirstId;
-        public string client = "Guild Master";
+        public string client = "Ruggerd";
         public string cargoName = JobBook.Powder;
-        public string targetName = "the Rebel Leader";
+        public string targetName = "Victoria, the Rebel Leader";
         public int payout = 120;
         public float dueHour = 20f;
         public string[] busyLines = { "You already carry a parcel.", "Deliver it first. Then we talk." };
         public string[] boardLines = { "Back in one piece. Good.", "Here is what the board has today." };
-        public string[] lastLines = { "Sit down, Courier. This one is different." };
 
         NpcTalk talk;
         CourierState courier;
@@ -31,6 +30,7 @@ namespace DuneGlider.World
             clock = FindAnyObjectByType<DayNightCycle>();
             firstLines = talk.lines;
             talk.onDone = OnTalkDone;
+            talk.instead = () => courier != null && StoryTeller.TryPlay(courier, JobBook.Guild, gameObject);
             if (courier != null) courier.Changed += PickLines;
             PickLines();
         }
@@ -44,8 +44,7 @@ namespace DuneGlider.World
         {
             if (talk == null || courier == null) return;
             talk.lines = courier.HasCargo ? busyLines
-                : !courier.Act1Done ? firstLines
-                : courier.Data.Chapter == 3 ? lastLines : boardLines;
+                : !courier.Act1Done ? firstLines : boardLines;
         }
 
         void OnTalkDone()

@@ -13,6 +13,9 @@ namespace DuneGlider.World
         // Optional runtime hook (set in Start by a neighbour script), called when the last line closes.
         [System.NonSerialized] public System.Action onDone;
 
+        // T82: asked first; true = a story scene plays instead of the usual lines.
+        [System.NonSerialized] public System.Func<bool> instead;
+
         void Start()
         {
             var interact = GetComponent<Interactable>();
@@ -22,6 +25,7 @@ namespace DuneGlider.World
         void OnUsed(GameObject who)
         {
             if (DialogueBox.IsOpen) return;
+            if (instead != null && instead()) return;
             DialogueBox.Show(speaker, lines, () => { if (onDone != null) onDone(); }, gameObject);
         }
     }

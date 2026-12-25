@@ -1,8 +1,10 @@
 // Talking: the words at the bottom, letter by letter, while the camera looks at the speaker's face (T81).
+// T82: a line may say who speaks: "Sora|words". "|words" is told by nobody. The camera cuts to the speaker.
 // Static Show(); Interact or a tap first finishes the line, then goes on to the next one.
 using DuneGlider.CameraRig;
 using DuneGlider.Player;
 using DuneGlider.Sound;
+using DuneGlider.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -19,8 +21,10 @@ namespace DuneGlider.UI
         int index;
         System.Action onDone;
         GameObject owner;
+        GameObject focus;     // who speaks this line
         Transform head;
-        bool open;
+        bool open, black;
+        string who, words;    // this line: name and words
         int openedFrame;
         float openedAt, lineAt;
         PlayerInputReader input;
@@ -32,7 +36,7 @@ namespace DuneGlider.UI
         public static int ClosedFrame = -1;
 
         // The GameObject whose dialogue is open (used by NpcAnimator to play the talk clip).
-        public static GameObject Owner => instance != null && instance.open ? instance.owner : null;
+        public static GameObject Owner => instance != null && instance.open ? instance.focus : null;
 
         public static void Show(string speaker, string[] lines, System.Action onDone)
         {
@@ -50,13 +54,41 @@ namespace DuneGlider.UI
             me.speaker = speaker;
             me.lines = lines;
             me.index = 0;
-            me.lineAt = Ui.Now;
             me.onDone = onDone;
             me.owner = owner;
+            me.focus = owner;
+            me.black = false;
             me.head = HeadOf(owner);
+            me.Speak();
             me.open = true;
             me.openedFrame = Time.frameCount;
             Sfx.Play(Sfx.Open, 0.25f);
+        }
+
+        // T82: a story scene. black = it happens far away, so only the words are shown.
+        public static void Scene(string[] lines, bool black, System.Action onDone, GameObject owner)
+        {
+            Show("", lines, onDone, owner);
+            if (instance != null && instance.open) instance.black = black;
+        }
+
+        // Splits "Name|words" and turns the camera to that person.
+        void Speak()
+        {
+            string line = lines[index] ?? "";
+            int cut = line.IndexOf('|');
+            who = cut >= 0 ? line.Substring(0, cut) : speaker;
+            words = cut >= 0 ? line.Substring(cut + 1) : line;
+            lineAt = Ui.Now;
+            if (cut == 0) return;                       // told, not spoken: the camera stays
+            focus = cut < 0 || who == speaker ? owner : StoryActor.Find(who, Sora());
+            head = HeadOf(focus);
+        }
+
+        GameObject Sora()
+        {
+            if (input == null) input = FindAnyObjectByType<PlayerInputReader>();
+            return input != null ? input.gameObject : null;
         }
 
         static Transform HeadOf(GameObject who)
@@ -72,7 +104,7 @@ namespace DuneGlider.UI
             instance.open = false;
             instance.lines = null;
             instance.onDone = null;
-            instance.owner = null;
+            instance.owner = instance.focus = null;
         }
 
         int Shown => Mathf.FloorToInt((Ui.Now - lineAt) * LettersPerSecond);
@@ -88,22 +120,22 @@ namespace DuneGlider.UI
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) advance = true;
             if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame) advance = true;
             if (!advance) return;
-            if (Shown < (lines[index] ?? "").Length) { lineAt = -999f; return; }
+            if (Shown < words.Length) { lineAt = -999f; return; }
             Next();
         }
 
         // Over Sora's shoulder, close to the face. People without a head bone keep the normal camera.
         void LookAtSpeaker()
         {
-            if (owner == null || head == null) return;
-            Vector3 ahead = owner.transform.forward;
+            if (black || focus == null || head == null) return;
+            Vector3 ahead = focus.transform.forward;
             ahead.y = 0f;
             if (ahead.sqrMagnitude < 0.01f) return;
             ahead.Normalize();
             Vector3 right = Vector3.Cross(Vector3.up, ahead), face = head.position + Vector3.up * 0.06f;
             Vector3 place = face + ahead * 1.3f + right * 0.42f + Vector3.up * 0.03f;
             if (Physics.Linecast(face + ahead * 0.45f, place, out var wall, ~0, QueryTriggerInteraction.Ignore) &&
-                wall.transform.root != owner.transform.root && wall.distance < 1f) return;   // no room for it
+                wall.transform.root != focus.transform.root && wall.distance < 1f) return;   // no room for it
             // The face sits a little left of the middle and above the words.
             ThirdPersonCamera.Shot(place, face - right * 0.02f + Vector3.down * 0.19f, 43f, 3.2f);
         }
@@ -111,14 +143,13 @@ namespace DuneGlider.UI
         void Next()
         {
             index++;
-            lineAt = Ui.Now;
-            if (index < lines.Length) { Sfx.Play(Sfx.Tick, 0.18f); return; }
+            if (index < lines.Length) { Speak(); Sfx.Play(Sfx.Tick, 0.18f); return; }
             open = false;
             ClosedFrame = Time.frameCount;
             var done = onDone;
             onDone = null;
             lines = null;
-            owner = null;
+            owner = focus = null;
             if (done != null) done();
         }
 
@@ -127,6 +158,7 @@ namespace DuneGlider.UI
             if (!open || lines == null || !Ui.Painting) return;
             GUI.depth = 0;
             float width = Ui.Width, ease = Ui.Ease(openedAt, 0.4f);
+            if (black) Ui.Fill(new Rect(0f, 0f, width, 720f), Color.black);
             // Cinema bars.
             Ui.Fill(new Rect(0f, 0f, width, 54f * ease), Color.black);
             Ui.Image("fade_down", new Rect(0f, 430f, width, 290f), new Color(0.02f, 0.02f, 0.06f, 0.82f * ease));
@@ -136,19 +168,22 @@ namespace DuneGlider.UI
             Ui.Shift = new Vector2(0f, 40f * (1f - ease));
             Ui.Panel(new Rect(x, y, w, 160f));
             Ui.Band(new Rect(x + 34f, y - 1f, w - 68f, 14f));
-            float name = Ui.Measure(speaker, Face.Head, 25f) + 52f;
-            Ui.Plate(new Rect(x + 34f, y - 28f, name, 44f), Ui.Madder, 11f);
-            Ui.Edge(new Rect(x + 34f, y - 28f, name, 44f), Ui.Brass, 11f);
-            Ui.Text(new Rect(x + 34f, y - 28f, name, 44f), speaker, Face.Head, 25f, Ui.Ivory, TextAnchor.MiddleCenter);
+            if (!string.IsNullOrEmpty(who))
+            {
+                float name = Ui.Measure(who, Face.Head, 25f) + 52f;
+                Ui.Plate(new Rect(x + 34f, y - 28f, name, 44f), who == StoryActor.Sora ? Ui.Indigo : Ui.Madder, 11f);
+                Ui.Edge(new Rect(x + 34f, y - 28f, name, 44f), Ui.Brass, 11f);
+                Ui.Text(new Rect(x + 34f, y - 28f, name, 44f), who, Face.Head, 25f, Ui.Ivory, TextAnchor.MiddleCenter);
+            }
 
-            string line = lines[Mathf.Clamp(index, 0, lines.Length - 1)] ?? "";
+            string line = words;
             int n = Shown;
             // The hidden rest of the line stays in place, clear, so words never jump to the next row.
             string shown = n >= line.Length ? line : line.Substring(0, WordEnd(line, n));
-            Ui.Text(new Rect(x + 40f, y + 34f, w - 80f, 92f), shown, Face.Body, 26f, Ui.Ivory, TextAnchor.UpperLeft, true);
+            Ui.Text(new Rect(x + 40f, y + 34f, w - 80f, 92f), shown, Face.Body, 26f, string.IsNullOrEmpty(who) ? Ui.Fade(Ui.Ivory, 0.72f) : Ui.Ivory, TextAnchor.UpperLeft, true);
 
             for (int i = 0; i < lines.Length && lines.Length > 1; i++)
-                Ui.Icon("diamond", x + 46f + i * 18f, y + 136f, 14f, i <= index ? Ui.Brass : Ui.Fade(Ui.Ivory, 0.28f));
+                Ui.Icon("diamond", x + 46f + i * Mathf.Min(18f, 640f / lines.Length), y + 136f, 14f, i <= index ? Ui.Brass : Ui.Fade(Ui.Ivory, 0.28f));
             if (n >= line.Length)
             {
                 float nod = Ui.Pulse(5f);

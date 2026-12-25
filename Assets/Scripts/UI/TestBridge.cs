@@ -86,6 +86,17 @@ namespace DuneGlider.UI
                 case "ride": steerHome = true; goal = new Vector2(Num(c[1]), Num(c[2])); break;
                 case "board": reader.touchBoardFrame = Time.frameCount + 1; break;
                 case "hop": reader.touchJumpFrame = Time.frameCount + 1; break;
+                case "step":        // T82: everything before this story step counts as done
+                    courier.Data.act1Done = true;
+                    foreach (var j in JobBook.Story()) if (!courier.Data.IsDone(j.id)) courier.Data.done.Add(j.id);
+                    foreach (var s in StoryFlow.Steps)
+                    {
+                        if (s.id == c[1]) break;
+                        if (!courier.Data.IsDone(s.id)) courier.Data.done.Add(s.id);
+                    }
+                    courier.Data.hasJob = false;
+                    courier.Earn(0);
+                    break;
                 case "trip": FindAnyObjectByType<TripEvents>().ForceNext(c[1]); break;
                 case "sight": FindAnyObjectByType<WormSightings>().ShowNow(); break;
                 case "pause": GameMenu.Pause(); break;
@@ -107,7 +118,8 @@ namespace DuneGlider.UI
                       " kmh=" + (player.GetComponent<SlideController>().SlideSpeed * 3.6f).ToString("0") + " air=" + player.GetComponent<SlideController>().InAir +
                       " t=" + Time.time.ToString("0.0") + " yaw=" + player.transform.eulerAngles.y.ToString("0") + " hour=" + clock.Hour.ToString("0.00") + " day=" + DayClock.DayNumber(clock.realSeconds) +
                       " chapter=" + d.Chapter + " money=" + d.money + " trust=" + d.trust[0] + d.trust[1] + d.trust[2] +
-                      " job=" + (d.hasJob ? d.job.id : "-") + " items=" + string.Join(",", d.items.ToArray()) +
+                      " job=" + (d.hasJob ? d.job.id : "-") + " step=" + (StoryFlow.Next(d) != null ? StoryFlow.Next(d).id : "-") +
+                      " items=" + string.Join(",", d.items.ToArray()) +
                       " health=" + health.Current.ToString("0") + " water=" + meters.Water.ToString("0") +
                       " cold=" + meters.Freezing + " alert=" + (worm != null ? worm.Alert.ToString("0.00") : "?") +
                       " worm=" + (worm != null ? worm.TerritoryCenter.ToString("0") : "?") +

@@ -1,0 +1,79 @@
+// T82: moves the story on: puts people on the stage, starts scenes and hands Sora the story deliveries.
+// The order is in Courier/StoryFlow.cs.
+using System.Collections.Generic;
+using DuneGlider.Courier;
+using DuneGlider.Player;
+using DuneGlider.Survival;
+using DuneGlider.UI;
+using UnityEngine;
+
+namespace DuneGlider.World
+{
+    public class StoryTeller : MonoBehaviour
+    {
+        public float pause = 0.8f;    // s of quiet before something starts by itself
+
+        CourierState courier;
+        PlayerInteractor hands;
+        Health health;
+        float quiet;
+
+        void Start()
+        {
+            courier = GetComponent<CourierState>();
+            hands = GetComponent<PlayerInteractor>();
+            health = GetComponent<Health>();
+            if (courier == null) { enabled = false; return; }
+            courier.Changed += SetStage;
+            SetStage();
+        }
+
+        void OnDestroy() { if (courier != null) courier.Changed -= SetStage; }
+
+        void SetStage()
+        {
+            if (StoryActor.SetStage(courier.Data) && hands != null) hands.Refresh();
+        }
+
+        void Update()
+        {
+            if (DialogueBox.IsOpen || ActCard.BannerOpen || courier.HasCargo || (health != null && health.IsDead)) { quiet = 0f; return; }
+            var step = StoryFlow.Next(courier.Data);
+            if (step == null || step.who != null) { quiet = 0f; return; }
+            quiet += Time.deltaTime;
+            if (quiet < pause) return;
+            quiet = 0f;
+            if (step.lines != null) { Play(courier, step, null); return; }
+            var job = StoryFlow.JobFor(step.id);
+            if (job == null) return;
+            courier.TakeJob(job);
+            Toast.Show("You carry: " + JobBook.Title(job), 5f);
+        }
+
+        // Plays the scene this person has for you. False = nothing right now.
+        public static bool TryPlay(CourierState courier, string who, GameObject owner)
+        {
+            var step = StoryFlow.SceneWith(courier.Data, who);
+            if (step == null) return false;
+            Play(courier, step, owner);
+            return true;
+        }
+
+        static void Play(CourierState courier, StoryStep step, GameObject owner)
+        {
+            DialogueBox.Scene(step.lines, step.black, () =>
+            {
+                if (!courier.Data.IsDone(step.id)) courier.Data.done.Add(step.id);
+                courier.Earn(0);    // tells the screen, the stage and the save
+                if (step.card != null) ActCard.Show(step.card, 5f);
+            }, owner);
+        }
+
+        public static void TheEnd()
+        {
+            var pages = new List<string>(ScriptEnd.Ending);
+            pages.AddRange(ScriptEnd.WeeksLater);
+            ActCard.Story(pages.ToArray(), 7f);
+        }
+    }
+}

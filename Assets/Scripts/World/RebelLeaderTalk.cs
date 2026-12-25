@@ -8,7 +8,7 @@ namespace DuneGlider.World
     [RequireComponent(typeof(Interactable))]
     public class RebelLeaderTalk : MonoBehaviour
     {
-        public string speaker = "Rebel Leader";
+        public string speaker = "Victoria";
         public string[] cargoLines;
         public string[] emptyLines;
         public string cardText = "ACT 1 COMPLETE \u2014 the desert is yours";

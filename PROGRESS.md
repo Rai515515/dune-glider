@@ -4,23 +4,21 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-T64-T81 DONE. Engine board, visible worm, trip events, engines to buy, sound, about 100 Duet packs placed. T49 still open: FPS list on the laptop.
+T64-T82 done in code. T82 = the final story (6 chapters). T49 still open: FPS list on the laptop.
 
 ## Last session
-- Date: 2026-12-24
-- Tool: claude (cloud chat; the laptop was off)
-- Task: T74-T81
-- What was done: see TASKS.md. Checked by playing the web build: ride, boost, backflip, wind gate, coins, parcel, sandstorm, worm leap + hunt + death, first job with the fast bonus, one board job taken, engine bought, traveller talk, phone layout, day and night looks. Not checked: feel, sound, real phone speed, dust-devil lift. The whole story was replayed to the ending on 2026-12-24 (jumping between places).
-- Test trap: in the headless test browser the frame rate halves after the first key press (pointer lock with fake mouse moves). Run document.exitPointerLock() before measuring.
-
+- Date: 2026-12-25
+- Tool: claude (cloud chat)
+- Task: T82
+- What was done: the whole final script is in the game as data and scenes. The order was played through to the ending in a rules test outside Unity. NOT seen running yet: camera cuts between speakers, where people stand, the new places (outpost, healer, families, quarry gate, western ruins, meeting place).
+- Test: web page with ?dunetest, SendMessage("TestBridge","Run","step <id>") jumps to a story step (ids in StoryFlow.cs).
 - Interface (T81): colours, letters and icons live in Assets/Scripts/UI/Ui.cs; title and pause in GameMenu.cs; art and licences in Assets/Art/Ui. The icon credit must stay in the game. Test page with title: ?dunetest&dunetitle.
+- Test trap: in the headless test browser the frame rate halves after the first key press. Run document.exitPointerLock() before measuring.
 
 ## Next step
-Rahul plays it on his phone and says what is boring, too hard or slow. Then tune SlideController (speed), TripMath (events), JobBook.cs, ItemBook.cs, TerritoryMath (worm). Then T49.
-Automatic test: open the web page with ?dunetest in the address and call SendMessage("TestBridge", "Run", "state") (see UI/TestBridge.cs).
+T83 (install Duet's new packs), then watch every story step in the web build, then T84.
 New art: join + sha256-check the zips, then `tools/install_art.sh <ready folder> <pack>`. Skip dune_old_* packs.
-- APK: artifact `Build-Android` of run 50580564998 (kept 14 days from 2026-12-20).
-- Web: https://rai515515.github.io/dune-glider/
+- Web: https://rai515515.github.io/dune-glider/ (publish only after Rahul says yes)
 - Photo tour rerun: `tools/phototour.sh` (needs a fetched Linux build; default log `~/.config/unity3d/RahulGames/DuneGlider/Player.log`).
 
 ## Problems

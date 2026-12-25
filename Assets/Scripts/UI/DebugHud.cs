@@ -185,16 +185,16 @@ namespace DuneGlider.UI
                 for (int i = 0; i < Progress.GroupNames.Length; i++)
                 {
                     float cx = x + 66f + i * 76f;
-                    bool full = data.trust[i] >= Progress.TrustForChapter3;
+                    bool full = data.StoryRuns(i) >= Progress.TrustForChapter3;
                     Ui.Icon(Ui.GroupIcons[i], cx, y + 28f, 30f, full ? Ui.Brass : Ui.Ivory);
                     for (int k = 0; k < Progress.TrustForChapter3; k++)
-                        Ui.Icon("diamond", cx + 26f + k * 13f, y + 28f, 15f, data.trust[i] > k ? Ui.Brass : Ui.Fade(Ui.Ivory, 0.3f));
+                        Ui.Icon("diamond", cx + 26f + k * 13f, y + 28f, 15f, data.StoryRuns(i) > k ? Ui.Brass : Ui.Fade(Ui.Ivory, 0.3f));
                 }
                 return;
             }
             string goal = data.Goal();
             float wide = 66f + Ui.Measure(goal, Face.Bold, 18f);
-            Card(x, y, wide, Ui.Brass, data.Chapter == 4 ? "camel" : "story");
+            Card(x, y, wide, Ui.Brass, data.Chapter == Progress.FreeRoam ? "camel" : "story");
             Ui.Text(new Rect(x + 50f, y, wide, 56f), goal, Face.Bold, 18f, Ui.Ivory);
         }
 

@@ -20,26 +20,78 @@ namespace DuneGlider.Tests
 
         static readonly string[] Givers = { JobBook.Hessa, JobBook.Elder, JobBook.Rebel, JobBook.Guild };
 
+        // Plays the story from the first trust job to the ending, the way StoryTeller does.
         [Test]
         public void StoryCanBeFinished()
         {
             var p = AfterAct1();
-            int runs = 0;
-            while (p.Chapter < 4)
+            int runs = 0, chapter = 2;
+            while (!p.finished)
             {
-                DeliveryJob next = null;
-                foreach (var giver in Givers)
+                Assert.Less(++runs, 80);
+                Assert.GreaterOrEqual(p.Chapter, chapter);     // the story never goes back
+                chapter = p.Chapter;
+                var step = StoryFlow.Next(p);
+                if (step != null && step.lines != null) { p.done.Add(step.id); continue; }
+                DeliveryJob next = step != null ? StoryFlow.JobFor(step.id) : null;
+                for (int g = 0; next == null && g < Givers.Length; g++)
                 {
-                    var offers = JobBook.OffersFrom(p, giver);
-                    if (offers.Count > 0) { next = offers[0]; break; }
+                    var offers = JobBook.OffersFrom(p, Givers[g]);
+                    if (offers.Count > 0) next = offers[0];
                 }
-                Assert.IsNotNull(next, "stuck in chapter " + p.Chapter + " after " + runs + " runs");
+                Assert.IsNotNull(next, "stuck in chapter " + p.Chapter);
                 p.Take(next);
                 Assert.Greater(p.Complete(false), 0);
-                Assert.Less(++runs, 20);
             }
-            Assert.IsTrue(p.finished);
-            Assert.AreEqual(0, JobBook.OffersFrom(p, JobBook.Guild).Count);
+            Assert.AreEqual(Progress.FreeRoam, p.Chapter);
+            Assert.AreEqual("welcome", StoryFlow.SceneWith(p, JobBook.Guild).id);
+            p.done.Add("welcome");
+            Assert.IsNull(StoryFlow.Next(p));
+            Assert.AreEqual(3, JobBook.Board(p, 9).Count);
+        }
+
+        [Test]
+        public void EveryStoryStepIsComplete()
+        {
+            var ids = new HashSet<string>();
+            foreach (var s in StoryFlow.Steps)
+            {
+                Assert.IsTrue(ids.Add(s.id), s.id);
+                if (s.lines != null)
+                {
+                    Assert.Greater(s.lines.Length, 0, s.id);
+                    foreach (var line in s.lines) Assert.GreaterOrEqual(line.IndexOf('|'), 0, s.id + ": " + line);
+                    if (s.who != null) Assert.IsNotEmpty(s.goal, s.id);
+                    continue;
+                }
+                var job = StoryFlow.JobFor(s.id);
+                Assert.IsNotNull(job, s.id);
+                Assert.AreEqual(s.id, job.id);
+                Assert.AreNotEqual("someone", job.targetName, s.id);
+                Assert.Greater(job.doneLines.Length, 0, s.id);
+            }
+        }
+
+        [Test]
+        public void ScenesWaitForEmptyHandsAndTheRightPerson()
+        {
+            var p = AfterAct1();
+            foreach (var j in JobBook.Story()) p.done.Add(j.id);
+            Assert.AreEqual("palace", StoryFlow.Next(p).id);
+            p.done.Add("palace");
+            Assert.IsNull(StoryFlow.SceneWith(p, JobBook.Rebel));
+            Assert.IsNotNull(StoryFlow.SceneWith(p, JobBook.Guild));
+            p.Take(JobBook.Board(p, 1)[0]);
+            Assert.IsNull(StoryFlow.SceneWith(p, JobBook.Guild));
+        }
+
+        [Test]
+        public void GamesFinishedBeforeTheWarStayFinished()
+        {
+            var p = AfterAct1();
+            p.finished = true;
+            Assert.AreEqual(Progress.FreeRoam, p.Chapter);
+            Assert.AreEqual("welcome", StoryFlow.Next(p).id);
         }
 
         [Test]
@@ -52,14 +104,13 @@ namespace DuneGlider.Tests
         }
 
         [Test]
-        public void LastShipmentWaitsForAllThreeGroups()
+        public void BoardJobsDoNotReplaceTheTrustDeliveries()
         {
             var p = AfterAct1();
-            p.trust = new[] { 5, 5, 1 };
+            p.trust = new[] { 5, 5, 5 };
             Assert.AreEqual(2, p.Chapter);
-            p.trust[2] = 2;
+            foreach (var j in JobBook.Story()) p.done.Add(j.id);
             Assert.AreEqual(3, p.Chapter);
-            Assert.AreEqual(JobBook.FinalId, JobBook.OffersFrom(p, JobBook.Guild)[0].id);
         }
 
         [Test]
@@ -67,7 +118,6 @@ namespace DuneGlider.Tests
         {
             var ids = new HashSet<string>();
             var jobs = JobBook.Story();
-            jobs.Add(JobBook.Final());
             foreach (var job in jobs)
             {
                 Assert.IsTrue(ids.Add(job.id), job.id);

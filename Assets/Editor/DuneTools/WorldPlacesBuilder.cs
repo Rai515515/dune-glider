@@ -1,4 +1,5 @@
 // Places the Slice 1 world from GAME_PLAN.md: city, home, tents, rebel camp, NPCs and safe zones.
+using DuneGlider.Courier;
 using DuneGlider.Animation;
 using DuneGlider.World;
 using UnityEditor;
@@ -18,6 +19,7 @@ namespace DuneTools
             BuildRebelCamp(terrain);
             SurroundingsBuilder.Build(terrain);
             DesertLifeBuilder.BuildLandmarks(terrain); // T76
+            StoryBuilder.BuildProps(terrain); // T82
             // T43: flatten all placed footprints together, then ground them; later pieces sample real ground.
             PlacementHelper.FlattenAndGround(terrain);
             OasisPool.Dig(terrain); // T73
@@ -83,14 +85,9 @@ namespace DuneTools
         {
             // Rebel Leader: takes the cargo if the Courier carries it, pays out and ends Act 1.
             var leader = SpawnNpc(terrain, ArtLookup.RebelLeader, new Color(0.7f, 0.3f, 0.3f), "RebelLeader", 1252f, 1250f,
-                YawTo(1252f, 1250f, 1150f, 1150f), "Rebel Leader", null, false);
+                YawTo(1252f, 1250f, 1150f, 1150f), "Victoria", null, false);
             var leaderTalk = leader.AddComponent<RebelLeaderTalk>();
-            leaderTalk.cargoLines = new[]
-            {
-                "So the guild sent the Powder of Petals.",
-                "Good timing, Courier. The camp can breathe again.",
-                "Take your pay. The desert is yours now."
-            };
+            leaderTalk.cargoLines = ScriptTrust.FirstDone;
             leaderTalk.emptyLines = new[]
             {
                 "Come back when you have something for me."
@@ -103,7 +100,7 @@ namespace DuneTools
             return SpawnNpcAt(path, colour, name, x, Ground(terrain, x, z), z, yaw, speaker, lines, talk);
         }
 
-        static GameObject SpawnNpcAt(string path, Color colour, string name, float x, float groundY, float z,
+        internal static GameObject SpawnNpcAt(string path, Color colour, string name, float x, float groundY, float z,
             float yaw, string speaker, string[] lines, bool talk)
         {
             bool art = HasArt(path);
@@ -212,12 +209,7 @@ namespace DuneTools
 
             // Guild Master inside, facing the arrival point; gives the Act 1 job after talking.
             var master = SpawnNpcAt(ArtLookup.GuildMaster, new Color(0.55f, 0.42f, 0.3f), "GuildMaster",
-                gx, floorY, gz + 8f, 0f, "Guild Master", new[]
-                {
-                    "Welcome to the guild, Courier.",
-                    "An urgent parcel: Powder of Petals for the Rebel Leader at the eastern camp.",
-                    "Have it in her hands by 20:00. Late work pays half."
-                }, true);
+                gx, floorY, gz + 8f, 0f, "Ruggerd", ScriptTrust.FirstOffer, true);
             master.AddComponent<GuildJobGiver>();
             master.GetComponent<Interactable>().range = 4.5f; // the prompt shows on arrival
 

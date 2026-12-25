@@ -30,13 +30,6 @@ namespace DuneGlider.UI
 
         const float SunsetHour = 17.35f;               // the light on the title screen
 
-        static readonly string[] Opening =
-        {
-            "The royals banned the Powder of Petals, because it heals what nothing else can.",
-            "The worms smell it through the sand. No rider outruns them. Only rock is safe.",
-            "You are Sora, a courier. Somebody out there is waiting."
-        };
-
         static GameMenu instance;
         static bool skipTitle, opening;
 
@@ -89,7 +82,7 @@ namespace DuneGlider.UI
             if (skipTitle)
             {
                 skipTitle = false;
-                if (opening) ActCard.Story(Opening, 5.2f);
+                if (opening) ActCard.Story(ScriptTrust.Opening, 7.5f);
                 opening = false;
                 return;
             }
@@ -158,7 +151,7 @@ namespace DuneGlider.UI
             {
                 case Page.Title:
                     if (SaveKeeper.HasSave)
-                        Add("Continue", "play", Leave, (courier.Data.Chapter > 3 ? "Free roam" : "Chapter " + courier.Data.Chapter) + "   Day " + DayClock.DayNumber(heldClock < 0f ? clock.realSeconds : heldClock) + "   " + courier.Money + " coins");
+                        Add("Continue", "play", Leave, (courier.Data.Chapter >= Progress.FreeRoam ? "Free roam" : "Chapter " + courier.Data.Chapter) + "   Day " + DayClock.DayNumber(heldClock < 0f ? clock.realSeconds : heldClock) + "   " + courier.Money + " coins");
                     Add("New journey", "board", () => { if (SaveKeeper.HasSave) Go(Page.NewGame); else StartNew(); });
                     Add("How to ride", "book", () => Go(Page.Help));
                     Add("Settings", "gear", () => Go(Page.Settings));

@@ -34,6 +34,7 @@ namespace DuneGlider.World
                 return;
             }
             if (courier.HasCargo && courier.CurrentJob.targetId == id) { Receive(); return; }
+            if (StoryTeller.TryPlay(courier, id, gameObject)) return;
             var offers = JobBook.OffersFrom(courier.Data, id);
             if (offers.Count > 0 && !courier.HasCargo) { Offer(courier, speaker, offers[0], gameObject); return; }
             DialogueBox.Show(speaker, idleLines, null, gameObject);
@@ -47,10 +48,10 @@ namespace DuneGlider.World
             {
                 int before = courier.Data.Chapter;
                 int earned = courier.CompleteJob(dayNight != null ? dayNight.Hour : 12f);
-                if (ending) { ActCard.Story(JobBook.Ending, 5.5f); return; }
+                if (ending) { StoryTeller.TheEnd(); return; }
                 string text = "+" + earned + " coins";
                 if (job.trustGroup >= 0) text += "\n" + Progress.GroupNames[job.trustGroup] + " trust you more";
-                if (before == 2 && courier.Data.Chapter == 3) text = "ALL THREE TRUST YOU\nThe Guild Master is waiting";
+                if (before == 2 && courier.Data.Chapter == 3) text = "ALL THREE COMMUNITIES TRUST YOU\nBut the royal government has noticed";
                 ActCard.Show(text, 5f);
             }, gameObject);
         }

@@ -33,16 +33,25 @@ namespace DuneGlider.Courier
             return true;
         }
 
-        // 1 = first powder run, 2 = earn trust, 3 = the last shipment, 4 = free roam after the ending.
+        public const int FreeRoam = 6;
+
+        // Story deliveries done for one group (the guild board does not count).
+        public int StoryRuns(int group)
+        {
+            int n = 0;
+            foreach (var id in JobBook.TrustRuns[group]) if (IsDone(id)) n++;
+            return n;
+        }
+
+        // 1 = first run, 2 = earn trust, 3 = the truth, 4 = the war, 5 = the last shipment, 6 = free roam.
         public int Chapter
         {
             get
             {
                 if (!act1Done) return 1;
-                if (finished) return 4;
-                for (int i = 0; i < Groups; i++)
-                    if (trust[i] < TrustForChapter3) return 2;
-                return 3;
+                if (finished) return FreeRoam;
+                var next = StoryFlow.Next(this);
+                return next != null ? next.chapter : 2;
             }
         }
 
@@ -100,14 +109,15 @@ namespace DuneGlider.Courier
             if (hasJob) return "Take the " + job.cargoName + " to " + job.targetName;
             switch (Chapter)
             {
-                case 1: return "Find the Guild Master below the domed hall in the city";
+                case 1: return "Find Ruggerd, the Guild Master, below the domed hall in the city";
                 case 2:
                     var parts = new List<string>();
                     for (int i = 0; i < Groups; i++)
-                        parts.Add(GroupNames[i] + " " + Math.Min(trust[i], TrustForChapter3) + "/" + TrustForChapter3);
+                        parts.Add(GroupNames[i] + " " + StoryRuns(i) + "/" + TrustForChapter3);
                     return "Earn trust: " + string.Join(", ", parts.ToArray());
-                case 3: return "The Guild Master has one last shipment";
-                default: return "The desert is yours";
+                default:
+                    var next = StoryFlow.Next(this);
+                    return next != null && next.goal != null ? next.goal : "The desert is yours";
             }
         }
 

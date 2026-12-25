@@ -312,3 +312,8 @@ Rahul: do not wait for the play test of Slice 1; build the progression of the wh
 - Only powder draws worms by smell. Ordinary cargo does not.
 - Tune words and pay in `Courier/JobBook.cs`, prices and effects in `Courier/ItemBook.cs`, cold in `Survival/ColdMath.cs`.
 - Still open: real story scenes, more side stories, animals + knife, sound pass, the Elder's own model (Duet 8.3).
+
+## T82-T84 - Rahul's final story "The Powder of Petals" (2026-12-25)
+- **T82** (DONE in code, see PROGRESS for the cloud result) New names (Victoria, Ruggerd, Elder Lincon, Gary, Maisy), Sora speaks, lines are "Name|words", scenes with several people, chapters 1-6. Order: `Courier/StoryFlow.cs`. Words: `Courier/Script*.cs`. Places and people: `Editor/DuneTools/StoryBuilder.cs`. Runs: `World/StoryTeller.cs`, `World/StoryActor.cs`.
+- **T83** (TODO) Install Duet's Scout and Healer and the _v2/_v3 fixes from Drive. Regent Vael and the Royal Captain have no model yet: TownB and CityGuard stand in; `npc_regent_vael/fbx/RegentVael.fbx` and `npc_royal_captain/fbx/RoyalCaptain.fbx` are used as soon as they exist.
+- **T84** (TODO) Ending as pictures instead of text cards; settlements change after the alliance; Red Crossing hints in early talk; Sora's idle lines; guard and villager lines before/after the ending; royal patrols on the roads.

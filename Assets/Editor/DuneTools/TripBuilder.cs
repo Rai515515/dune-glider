@@ -41,10 +41,10 @@ namespace DuneTools
                 new Color(0.75f, 0.25f, 0.18f), "TripPole");
             trips.pole = Hide(pole, trips.transform);
 
-            Traveller(terrain, 1, "Oru", 556f, 528f, 1200f, 1200f, ArtLookup.Villager,
+            Traveller(terrain, 1, "Gary", 556f, 528f, 1200f, 1200f, ArtLookup.Villager,
                 new[] { "Hey! You with the noisy board!", "My cart sank, my water is gone, and the city is a long walk.", "Could you spare a flask?" },
-                new[] { "I will name my next goat after you." });
-            Traveller(terrain, 2, "Mirren", 1092f, 1066f, 300f, 300f, ArtLookup.GearSeller,
+                new[] { "I will name my next goat after you.", "And believe me, that's an honour." });
+            Traveller(terrain, 2, "Maisy", 1092f, 1066f, 300f, 300f, ArtLookup.GearSeller,
                 new[] { "Quiet! I felt the ground move an hour ago.", "I have not dared to walk on. And I am so thirsty." },
                 new[] { "Stay on the rocks, Courier. I mean it." });
             Traveller(terrain, 3, "Dast", 812f, 486f, 420f, 260f, ArtLookup.FoodSeller,
