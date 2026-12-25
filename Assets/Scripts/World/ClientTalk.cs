@@ -43,6 +43,11 @@ namespace DuneGlider.World
         void Receive()
         {
             var job = courier.CurrentJob;
+            if (job.id == StoryFlow.GuideId && !Families.Safe)
+            {
+                DialogueBox.Show(speaker, new[] { "Where are the families?", "Sora|Behind me. I'll bring them." }, null, gameObject);
+                return;
+            }
             bool ending = job.id == JobBook.FinalId;
             DialogueBox.Show(speaker, job.doneLines, () =>
             {

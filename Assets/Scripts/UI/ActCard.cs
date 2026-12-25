@@ -1,4 +1,5 @@
 // Big message across the screen (reward, "ACT 1 COMPLETE") and story cards on black.
+using DuneGlider.World;
 using UnityEngine;
 
 namespace DuneGlider.UI
@@ -12,6 +13,7 @@ namespace DuneGlider.UI
         string[] pages;          // T66: more cards after this one, on a black screen
         int page;
         float pageSeconds;
+        FilmMark[] film;         // T84: a camera place per page; a page without one is black
 
         // T48: text currently on the card (used by the playtest bot report).
         public static string CurrentText => instance != null ? instance.text : null;
@@ -29,12 +31,13 @@ namespace DuneGlider.UI
         }
 
         // T66: story cards one after the other on a black screen (the ending, "Day 3" after sleeping).
-        public static void Story(string[] messages, float secondsEach)
+        public static void Story(string[] messages, float secondsEach, FilmMark[] film = null)
         {
             if (messages == null || messages.Length == 0) return;
             Show(messages[0], secondsEach);
             instance.pages = messages;
             instance.page = 0;
+            instance.film = film;
         }
 
         public static bool BannerOpen => instance != null && instance.pages == null && !string.IsNullOrEmpty(instance.text);
@@ -42,8 +45,14 @@ namespace DuneGlider.UI
         // Story cards hold the player still; a press goes on to the next one.
         public static bool StoryOpen => instance != null && instance.pages != null;
 
+        public static bool Filming => instance != null && instance.Mark != null;
+
+        FilmMark Mark => pages != null && film != null && page < film.Length ? film[page] : null;
+
         void Update()
         {
+            var mark = Mark;
+            if (mark != null) mark.Shoot(Time.time - pageAt);
             if (pages != null && Time.time - pageAt > 0.7f && endTime - Time.time > 0.5f && GameMenu.AnyPress()) endTime = Time.time + 0.45f;
             if (Time.time < endTime) return;
             if (pages != null && page + 1 < pages.Length)
@@ -91,10 +100,24 @@ namespace DuneGlider.UI
             Ui.Text(new Rect(0f, y + 60f, width, 34f), small, Face.Bold, 26f, Ui.Ivory, TextAnchor.MiddleCenter);
         }
 
+        // The words under a picture; every cut goes through black.
+        void FilmPage(float width, float since, float left)
+        {
+            float dark = Mathf.Max(1f - Mathf.Clamp01((since - 0.15f) * 1.3f), 1f - Mathf.Clamp01(left * 2.2f));
+            Ui.Image("glow", new Rect(-width * 0.2f, 470f, width * 1.4f, 420f), Ui.Fade(Ui.Ink, 0.9f));
+            Ui.Fill(new Rect(0f, 0f, width, 62f), Color.black);
+            Ui.Fill(new Rect(0f, 658f, width, 62f), Color.black);
+            Ui.Alpha = Mathf.Clamp01(since * 1.4f - 0.4f);
+            Ui.Text(new Rect(width * 0.5f - 470f, 540f, 940f, 110f), text, Face.Head, 32f, Ui.Ivory, TextAnchor.MiddleCenter, true);
+            Ui.Alpha = 1f;
+            Ui.Fill(new Rect(0f, 0f, width, 720f), Ui.Fade(Color.black, dark));
+        }
+
         void StoryPage()
         {
             float width = Ui.Width, since = Time.time - pageAt, left = endTime - Time.time;
             bool last = page + 1 >= pages.Length;
+            if (Mark != null) { FilmPage(width, since, left); return; }
             // Only the very last page fades back to the game.
             Ui.Fill(new Rect(0f, 0f, width, 720f), Ui.Fade(Color.black, last ? Mathf.Clamp01(left * 1.6f) : 1f));
             float a = Mathf.Clamp01(since * 1.4f) * Mathf.Clamp01(left * 1.8f);

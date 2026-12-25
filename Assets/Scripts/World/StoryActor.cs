@@ -14,6 +14,7 @@ namespace DuneGlider.World
 
         public string speaker = "";
         public string[] steps;           // StoryFlow ids; empty = always there
+        public string from, until;       // instead of steps: there from one step on (until another)
 
         void Awake() { All.Add(this); }
         void OnDestroy() { All.Remove(this); }
@@ -25,7 +26,7 @@ namespace DuneGlider.World
             foreach (var a in All)
             {
                 if (a == null) continue;
-                bool on = StoryFlow.OnStage(progress, a.steps);
+                bool on = string.IsNullOrEmpty(a.from) ? StoryFlow.OnStage(progress, a.steps) : StoryFlow.Between(progress, a.from, a.until);
                 if (a.gameObject.activeSelf == on) continue;
                 a.gameObject.SetActive(on);
                 changed = true;

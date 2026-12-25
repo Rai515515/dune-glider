@@ -181,6 +181,19 @@ namespace DuneTools
             tree.children = children;
         }
 
+        static void Gait(AnimatorStateMachine sm, AnimatorState idle, string name, AnimationClip clip, int value, float speed)
+        {
+            var state = sm.AddState(name);
+            state.motion = clip;
+            state.speed = speed;
+            var go = idle.AddTransition(state);
+            go.hasExitTime = false; go.duration = 0.2f; go.hasFixedDuration = true;
+            go.AddCondition(AnimatorConditionMode.Equals, value, "Gait");
+            var stop = state.AddTransition(idle);
+            stop.hasExitTime = false; stop.duration = 0.25f; stop.hasFixedDuration = true;
+            stop.AddCondition(AnimatorConditionMode.NotEqual, value, "Gait");
+        }
+
         static void BuildNpc(Dictionary<string, AnimationClip> clips, string path, AnimationClip idleClip)
         {
             if (AssetDatabase.LoadAssetAtPath<AnimatorController>(path) != null)
@@ -194,6 +207,11 @@ namespace DuneTools
             sm.defaultState = idle;
             var talk = sm.AddState("Talk");
             talk.motion = ClipOrFallback(clips, IdleTalk);
+
+            // T84: people who walk and run.
+            ctrl.AddParameter("Gait", AnimatorControllerParameterType.Int);
+            Gait(sm, idle, "Walk", ClipOrFallback(clips, WalkLoop), 1, 1f);
+            Gait(sm, idle, "Run", ClipOrFallback(clips, JogLoop), 2, 4.4f / CharacterAnimMath.JogClipSpeed);
 
             var toTalk = idle.AddTransition(talk);
             toTalk.hasExitTime = false; toTalk.duration = 0.3f; toTalk.hasFixedDuration = true;

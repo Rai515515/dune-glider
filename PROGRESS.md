@@ -4,19 +4,19 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-T64-T82 done in code. T82 = the final story (6 chapters). T49 still open: FPS list on the laptop.
+T64-T84 done in code. T82 = the final story (6 chapters), T84 = the world around it. T49 still open: FPS list on the laptop.
 
 ## Last session
 - Date: 2026-12-25
 - Tool: claude (cloud chat)
-- Task: T82
+- Task: T82-T84
 - What was done: the whole final script is in the game as data and scenes. The order was played through to the ending in a rules test outside Unity. NOT seen running yet: camera cuts between speakers, where people stand, the new places (outpost, healer, families, quarry gate, western ruins, meeting place).
 - Test: web page with ?dunetest, SendMessage("TestBridge","Run","step <id>") jumps to a story step (ids in StoryFlow.cs).
 - Interface (T81): colours, letters and icons live in Assets/Scripts/UI/Ui.cs; title and pause in GameMenu.cs; art and licences in Assets/Art/Ui. The icon credit must stay in the game. Test page with title: ?dunetest&dunetitle.
 - Test trap: in the headless test browser the frame rate halves after the first key press. Run document.exitPointerLock() before measuring.
 
 ## Next step
-T83 (install Duet's new packs), then watch every story step in the web build, then T84.
+T85: watch every story step and the ending in the web build ("step <id>", "film"), fix what looks wrong.
 New art: join + sha256-check the zips, then `tools/install_art.sh <ready folder> <pack>`. Skip dune_old_* packs.
 - Web: https://rai515515.github.io/dune-glider/ (publish only after Rahul says yes)
 - Photo tour rerun: `tools/phototour.sh` (needs a fetched Linux build; default log `~/.config/unity3d/RahulGames/DuneGlider/Player.log`).

@@ -7,6 +7,7 @@ namespace DuneGlider.Courier
     public static class JobBook
     {
         public const string Guild = "guild", Rebel = "rebel_leader", Elder = "oasis_elder", Hessa = "outskirts";
+        public const string WelcomeId = "welcome";    // the first talk after the ending
         public const string FirstId = "act1_petals", FinalId = "final_shipment";
         public const string Powder = "Powder of Petals";
         public const float DueHour = 20f;
@@ -23,6 +24,7 @@ namespace DuneGlider.Courier
                 case StoryFlow.Field: return "the healer behind the causeway";
                 case StoryFlow.Evac: return "Hessa and the families";
                 case StoryFlow.Quarry: return "Elder Lincon at the quarry gate";
+                case StoryFlow.Stranded: return "the stranded families";
                 case StoryFlow.West: return "Victoria at the western ruins";
                 case StoryFlow.Centre: return "the meeting place in the middle";
                 default: return "someone";

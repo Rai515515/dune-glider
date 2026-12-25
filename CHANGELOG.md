@@ -8,7 +8,8 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
-2026-12-25 | claude (chat) | T82 | final story: new names, Sora speaks, scenes, six chapters, war and last-shipment deliveries, new places | cloud RUNNING | DONE
+2026-12-25 | claude (chat) | T83+T84 | Healer and repaired people; families, patrols, changing settlements, filmed ending | cloud RUNNING | DONE
+2026-12-25 | claude (chat) | T82 | final story: new names, Sora speaks, scenes, six chapters, war and last-shipment deliveries, new places | cloud PASS | DONE
 2026-12-24 | claude (chat) | T80+T81 | four townspeople; new interface, title screen, pause and settings, compass, worm meter, talking close-ups, loading page | web build live and checked | DONE
 2026-12-24 | claude (chat) | T74-T79 | engine board, follow camera, worm you can see, trip events, engines, bonus, sound; about 100 Duet packs; lamps, campfires, storm | cloud PASS for T76, web builds live and checked up to T78 | DONE
 2026-12-23 | claude (chat) | T72+T73 | test helper; played the web build from first job to ending; fixed pool, cape, spray, sand patches, respawn spot, menus, map, text, lantern | cloud PASS, web build live and checked | DONE

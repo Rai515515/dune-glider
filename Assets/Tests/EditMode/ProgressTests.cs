@@ -86,6 +86,38 @@ namespace DuneGlider.Tests
         }
 
         [Test]
+        public void ThingsComeAndGoWithTheStory()
+        {
+            var p = AfterAct1();
+            Assert.IsFalse(StoryFlow.Between(p, "ultimatum", null));
+            foreach (var j in JobBook.Story()) p.done.Add(j.id);
+            foreach (var id in new[] { "palace", "truth", "council", "ultimatum" }) p.done.Add(id);
+            Assert.AreEqual("prepare", StoryFlow.Next(p).id);
+            Assert.IsTrue(StoryFlow.Between(p, "ultimatum", null));
+            Assert.IsTrue(StoryFlow.Between(p, "prepare", JobBook.WelcomeId));
+            Assert.IsFalse(StoryFlow.Between(p, JobBook.WelcomeId, null));
+            p.finished = true;
+            Assert.IsFalse(StoryFlow.Between(p, "prepare", JobBook.WelcomeId));
+            Assert.IsTrue(StoryFlow.Between(p, JobBook.WelcomeId, null));
+            p.done.Add(JobBook.WelcomeId);
+            Assert.IsTrue(StoryFlow.Between(p, JobBook.WelcomeId, null));
+        }
+
+        [Test]
+        public void PatrolsAndFamilies()
+        {
+            Assert.AreEqual(PaceMath.Still, PaceMath.Gait(30f, false, 0.6f));    // no light, no steps
+            Assert.AreEqual(PaceMath.Run, PaceMath.Gait(30f, true, 0.6f));
+            Assert.AreEqual(PaceMath.Still, PaceMath.Gait(0.3f, true, 0.6f));
+            float alert = 0f;
+            for (int i = 0; i < 100; i++) alert = PaceMath.Watch(alert, true, 0.02f, 1.7f);
+            Assert.AreEqual(1f, alert, 0.001f);
+            Assert.Less(PaceMath.Watch(alert, false, 0.5f, 1.7f), 1f);
+            Assert.AreEqual(12, PaceMath.Fine(12, 30));
+            Assert.AreEqual(30, PaceMath.Fine(500, 30));
+        }
+
+        [Test]
         public void GamesFinishedBeforeTheWarStayFinished()
         {
             var p = AfterAct1();

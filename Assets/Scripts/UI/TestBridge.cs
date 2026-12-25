@@ -97,6 +97,7 @@ namespace DuneGlider.UI
                     courier.Data.hasJob = false;
                     courier.Earn(0);
                     break;
+                case "film": StoryTeller.TheEnd(); break;
                 case "trip": FindAnyObjectByType<TripEvents>().ForceNext(c[1]); break;
                 case "sight": FindAnyObjectByType<WormSightings>().ShowNow(); break;
                 case "pause": GameMenu.Pause(); break;

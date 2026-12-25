@@ -12,7 +12,9 @@ namespace DuneGlider.Animation
 
         static readonly int TalkingId = Animator.StringToHash("Talking");
         static readonly int IdleStateId = Animator.StringToHash("Idle");
+        static readonly int GaitId = Animator.StringToHash("Gait");
         bool wasTalking;
+        int gait;
 
         void Start()
         {
@@ -42,6 +44,17 @@ namespace DuneGlider.Animation
                       " avatar=" + (animator.avatar != null) + " human=" + animator.isHuman +
                       " guard=" + isGuard + " startPhase=" + phase.ToString("0.000") + " ok=" + ok);
         }
+
+        // T84: 0 = stands, 1 = walks, 2 = runs (PaceMath).
+        public void Move(int newGait)
+        {
+            if (animator == null || newGait == gait) return;
+            gait = newGait;
+            animator.SetInteger(GaitId, gait);
+        }
+
+        // A person who was hidden starts again from the beginning.
+        void OnDisable() { gait = 0; wasTalking = false; }
 
         void Update()
         {

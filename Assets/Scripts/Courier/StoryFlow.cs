@@ -17,7 +17,8 @@ namespace DuneGlider.Courier
 
     public static class StoryFlow
     {
-        public const string Outpost = "outpost", Field = "field", Evac = "evac", Quarry = "quarry", West = "west", Centre = "centre";
+        public const string Outpost = "outpost", Field = "field", Evac = "evac", Quarry = "quarry", West = "west", Centre = "centre",
+            Stranded = "stranded", GuideId = "war_guide";
 
         static StoryStep Scene(int chapter, string id, string who, string[] lines, string goal, string card = null, bool black = false)
         {
@@ -51,6 +52,7 @@ namespace DuneGlider.Courier
             Run(4, "war_return"),
             Scene(4, "held", null, Join(ScriptWar.Held, ScriptWar.WormAttack), null),
             Run(4, "war_lantern"),
+            Run(4, GuideId),
             Scene(4, "rescue", null, ScriptWar2.Rescue, null),
             Scene(4, "regent", null, ScriptWar2.RegentArrives, null),
             Scene(4, "battle", null, ScriptWar2.Battle, null),
@@ -67,7 +69,7 @@ namespace DuneGlider.Courier
             Run(5, "last_west"),
             Run(5, JobBook.FinalId),
 
-            Scene(6, "welcome", JobBook.Guild, ScriptEnd.WelcomeBack, "Ruggerd has the board ready at the guild")
+            Scene(6, JobBook.WelcomeId, JobBook.Guild, ScriptEnd.WelcomeBack, "Ruggerd has the board ready at the guild")
         };
 
         public static int IndexOf(string id)
@@ -106,6 +108,14 @@ namespace DuneGlider.Courier
             return s != null && System.Array.IndexOf(steps, s.id) >= 0;
         }
 
+        // From one step on, until another one (null = for good). Used by things that come and go with the story.
+        public static bool Between(Progress p, string from, string until)
+        {
+            var next = Next(p);
+            int now = p.finished ? IndexOf(JobBook.WelcomeId) : next != null ? IndexOf(next.id) : -1;
+            return now >= IndexOf(from) && (string.IsNullOrEmpty(until) || now < IndexOf(until));
+        }
+
         static DeliveryJob War(string id, string from, string to, string cargo, int pay, float pull, params string[] done)
         {
             return JobBook.Make(id, from, to, cargo, pay, -1, pull, null, new string[0], done);
@@ -134,7 +144,10 @@ namespace DuneGlider.Courier
                     return War(id, JobBook.Elder, JobBook.Rebel, "Elder's answer", 40, 0f,
                         "Sora|The Elder is with us. The quarry route is ours.");
                 case "war_lantern":
-                    return War(id, JobBook.Rebel, Quarry, "guide lantern", 60, 1.2f,
+                    return War(id, JobBook.Rebel, Stranded, "guide lantern", 40, 1f,
+                        "Mother|We saw the sand move. We can't cross that.", "Sora|You can. Follow the light, and stay close to me.");
+                case GuideId:
+                    return War(id, Stranded, Quarry, "last families", 60, 1f,
                         "Sora|Follow the light! Stay on the stone!", "Elder Lincon|The gate is moving. Bring them through!");
                 case "war_crate":
                     return War(id, Quarry, Outpost, "last crate of medicine", 60, 1.2f,

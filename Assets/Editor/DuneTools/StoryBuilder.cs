@@ -18,7 +18,10 @@ namespace DuneTools
             TownC = ArtLookup.Root + "npc_town_c/fbx/TownC.fbx", TownD = ArtLookup.Root + "npc_town_d/fbx/TownD.fbx";
         const string Ruins = ArtLookup.Root + "env_ruins/fbx/";
 
-        static readonly Vector2 Camp = new Vector2(1250f, 1250f), Outpost = new Vector2(1180f, 925f),
+        // Where the last families wait: open sand, 62 m from the quarry gate.
+        internal static readonly Vector2 Waiting_Families = new Vector2(793f, 1137f);
+
+        internal static readonly Vector2 Camp = new Vector2(1250f, 1250f), Outpost = new Vector2(1180f, 925f),
             Field = new Vector2(1136f, 1022f), Evac = new Vector2(1014f, 1012f), Quarry = new Vector2(733f, 1122f),
             West = new Vector2(474f, 706f), Centre = new Vector2(920f, 981f);
 
@@ -32,15 +35,20 @@ namespace DuneTools
             Prop(terrain, Ruins + "RuinDoor.fbx", "Quarry_Gate", Quarry + new Vector2(8f, 9f), Quarry);
             Prop(terrain, ArtLookup.SupplyPile, "Centre_Supplies", Centre + new Vector2(6f, 7f), Centre);
             Prop(terrain, ArtLookup.Banner, "Centre_Banner", Centre + new Vector2(-6f, 7f), Centre);
+            StoryWorldBuilder.BuildProps(terrain);     // T84
         }
 
-        static void Prop(Terrain terrain, string art, string name, Vector2 at, Vector2 lookAt)
+        internal static GameObject Prop(Terrain terrain, string art, string name, Vector2 at, Vector2 lookAt)
         {
-            if (!Art2.Has(art)) return;
+            if (!Art2.Has(art)) return null;
             var go = ArtLookup.Spawn(art, PrimitiveType.Cube, Vector3.one, Color.grey, name);
             SolidArt.Add(go);
             PlacementHelper.PlaceOnTerrain(terrain, go, at.x, at.y, Yaw(at, lookAt));
+            return go;
         }
+
+        internal static string VaelArt => Or(Vael, TownB);
+        internal static string ElderArt => Or(Elder, ArtLookup.FoodSeller);
 
         public static void BuildPeople(Terrain terrain)
         {
@@ -116,11 +124,11 @@ namespace DuneTools
             // The quarry gate, where the Regent arrives.
             Vector2 q = Quarry + new Vector2(5f, -6f);
             Waiting(terrain, "Quarry_Lincon", Or(Elder, ArtLookup.FoodSeller), "Elder Lincon", Quarry, q, StoryFlow.Quarry, "Quarry gate",
-                "This gate stays open now.", "war_lantern", "rescue", "regent", "battle", "war_crate", "last_south", "last_quarry", "last_west");
+                "This gate stays open now.", "war_lantern", StoryFlow.GuideId, "rescue", "regent", "battle", "war_crate", "last_south", "last_quarry", "last_west");
             Person(terrain, "Quarry_Victoria", ArtLookup.RebelLeader, "Victoria", Quarry + new Vector2(4f, 1.5f), q,
-                "war_lantern", "rescue", "regent", "battle", "war_crate");
-            Person(terrain, "Quarry_Rebel", TownA, "Rebel Soldier", Quarry + new Vector2(8f, 0f), q, "war_lantern", "rescue", "regent", "battle", "war_crate");
-            Person(terrain, "Quarry_Royal", ArtLookup.CityGuard, "Royal Soldier", Quarry + new Vector2(11f, -5f), Quarry, "war_lantern", "rescue", "regent", "battle", "war_crate");
+                "war_lantern", StoryFlow.GuideId, "rescue", "regent", "battle", "war_crate");
+            Person(terrain, "Quarry_Rebel", TownA, "Rebel Soldier", Quarry + new Vector2(8f, 0f), q, "war_lantern", StoryFlow.GuideId, "rescue", "regent", "battle", "war_crate");
+            Person(terrain, "Quarry_Royal", ArtLookup.CityGuard, "Royal Soldier", Quarry + new Vector2(11f, -5f), Quarry, "war_lantern", StoryFlow.GuideId, "rescue", "regent", "battle", "war_crate");
             Person(terrain, "Quarry_Vael", Or(Vael, TownB), "Regent Vael", q + new Vector2(1f, -5f), Quarry, "regent", "battle", "war_crate");
 
             // The last shipment.
@@ -134,13 +142,14 @@ namespace DuneTools
             Person(terrain, "Centre_Vael", Or(Vael, TownB), "Regent Vael", c + new Vector2(3f, -4.5f), Centre, JobBook.FinalId);
             Person(terrain, "Centre_Royal", ArtLookup.CityGuard, "", c + new Vector2(-5f, -5f), Centre, JobBook.FinalId);
 
-            foreach (var p in new[] { Outpost, Field, Quarry, West, Centre }) Safe(terrain, p);
+            StoryWorldBuilder.BuildPeople(terrain);    // T84
+            foreach (var p in new[] { Outpost, Field, Quarry, West, Centre, Waiting_Families }) Safe(terrain, p);
             Debug.Log("[DuneTools] STORY OK");
         }
 
         static string Or(string art, string standIn) => Art2.Has(art) ? art : standIn;
         static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
-        static float Yaw(Vector2 from, Vector2 to) => Mathf.Atan2(to.x - from.x, to.y - from.y) * Mathf.Rad2Deg;
+        internal static float Yaw(Vector2 from, Vector2 to) => Mathf.Atan2(to.x - from.x, to.y - from.y) * Mathf.Rad2Deg;
 
         static void Named(GameObject go, string speaker)
         {
@@ -155,15 +164,16 @@ namespace DuneTools
         }
 
         // Only part of a scene: nothing to press.
-        static void Person(Terrain terrain, string name, string art, string speaker, Vector2 at, Vector2 lookAt, params string[] steps)
+        internal static GameObject Person(Terrain terrain, string name, string art, string speaker, Vector2 at, Vector2 lookAt, params string[] steps)
         {
             var npc = WorldPlacesBuilder.SpawnNpc(terrain, art, Color.grey, name, at.x, at.y, Yaw(at, lookAt), speaker, null, false);
             Object.DestroyImmediate(npc.GetComponent<Interactable>());
             Stage(npc, speaker, steps);
+            return npc;
         }
 
         // Takes a story delivery.
-        static void Waiting(Terrain terrain, string name, string art, string speaker, Vector2 at, Vector2 lookAt, string id,
+        internal static GameObject Waiting(Terrain terrain, string name, string art, string speaker, Vector2 at, Vector2 lookAt, string id,
             string label, string idle, params string[] steps)
         {
             var npc = WorldPlacesBuilder.SpawnNpc(terrain, art, Color.grey, name, at.x, at.y, Yaw(at, lookAt), speaker, null, false);
@@ -175,6 +185,7 @@ namespace DuneTools
             place.label = label;
             place.targetId = id;
             Stage(npc, speaker, steps);
+            return npc;
         }
 
         // Stone under the sand: the worm cannot take you while people talk.

@@ -1,5 +1,6 @@
 // T82: moves the story on: puts people on the stage, starts scenes and hands Sora the story deliveries.
 // The order is in Courier/StoryFlow.cs.
+using System.Collections;
 using System.Collections.Generic;
 using DuneGlider.Courier;
 using DuneGlider.Player;
@@ -50,7 +51,7 @@ namespace DuneGlider.World
             var job = StoryFlow.JobFor(step.id);
             if (job == null) return;
             courier.TakeJob(job);
-            Toast.Show("You carry: " + JobBook.Title(job), 5f);
+            Toast.Show("Next: " + JobBook.Title(job), 5f);
         }
 
         // Sora thinks out loud on long rides.
@@ -82,11 +83,25 @@ namespace DuneGlider.World
             }, owner);
         }
 
+        // The ending is filmed in the late afternoon; the game goes on in the morning.
+        IEnumerator Light()
+        {
+            var clock = FindAnyObjectByType<DayNightCycle>();
+            if (clock == null) yield break;
+            clock.SkipRealSeconds(DayClock.RealSecondsUntilHour(clock.realSeconds, 16.6f));
+            while (ActCard.Filming) yield return null;
+            clock.SkipRealSeconds(DayClock.RealSecondsUntilHour(clock.realSeconds, 7f));
+        }
+
         public static void TheEnd()
         {
             var pages = new List<string>(ScriptEnd.Ending);
             pages.AddRange(ScriptEnd.WeeksLater);
-            ActCard.Story(pages.ToArray(), 7f);
+            var film = new FilmMark[pages.Count];
+            for (int i = 0; i < film.Length; i++) film[i] = FilmMark.For(i);
+            ActCard.Story(pages.ToArray(), 7f, film);
+            var teller = FindAnyObjectByType<StoryTeller>();
+            if (teller != null) teller.StartCoroutine(teller.Light());
         }
     }
 }
