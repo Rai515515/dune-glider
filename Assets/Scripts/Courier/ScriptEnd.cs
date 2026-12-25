@@ -102,5 +102,18 @@ namespace DuneGlider.Courier
             "A few weeks later. The roads are open. The settlements are rebuilding.",
             "The desert remains dangerous. But there is work to be done. And the guild is waiting.",
         };
+
+        public static readonly string[] GuardAfter =
+        {
+            "Powder shipment?",
+            "Sora|Yes.",
+            "Keep it sealed. The eastern road is clear.",
+        };
+
+        public static readonly string[] VillagersAfter =
+        {
+            "My brother works in the oasis now.",
+            "Another villager|Strange how quickly things change when people stop fighting.",
+        };
     }
 }

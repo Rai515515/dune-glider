@@ -189,5 +189,35 @@ namespace DuneGlider.Courier
             "After a terrible disaster, the royals banned the Powder of Petals. The palace still keeps its supply. Beyond its walls, people die waiting for medicine.",
             "You are Sora. A courier with a simple job. Somewhere in the desert, somebody is waiting.",
         };
+
+        public static readonly string[] GuardBefore =
+        {
+            "State your cargo.",
+            "Sora|Ordinary supplies.",
+            "Then keep moving. Don't make trouble.",
+        };
+
+        public static readonly string[] VillagersBefore =
+        {
+            "Do you think the rebels will win?",
+            "Another villager|I just want the medicine to reach my family.",
+        };
+
+        public static readonly string[] Thoughts =
+        {
+            "Someone is waiting at the other end.",
+            "Keep to the stone. The sand remembers.",
+            "One more delivery.",
+            "I used to think this was just a job.",
+            "The desert hasn't changed. We have.",
+            "I wonder what the settlements are doing today.",
+        };
+
+        // The first three fit from the start, the next two once Sora has chosen a side, the last one in peace.
+        public static string Thought(Progress p, int roll)
+        {
+            int fit = p.finished ? 6 : p.Chapter >= 4 ? 5 : 3;
+            return Thoughts[roll % fit];
+        }
     }
 }

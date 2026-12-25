@@ -12,7 +12,6 @@ namespace DuneTools
         // Optional art: used when the file is there, else a person who is already in the game stands in.
         const string Vael = ArtLookup.Root + "npc_regent_vael/fbx/RegentVael.fbx";
         const string Captain = ArtLookup.Root + "npc_royal_captain/fbx/RoyalCaptain.fbx";
-        const string Scout = ArtLookup.Root + "npc_scout/fbx/Scout.fbx";
         const string Healer = ArtLookup.Root + "npc_healer/fbx/Healer.fbx";
         const string Elder = ArtLookup.Root + "npc_oasis_elder/fbx/OasisElder.fbx";
         const string TownA = ArtLookup.Root + "npc_town_a/fbx/TownA.fbx", TownB = ArtLookup.Root + "npc_town_b/fbx/TownB.fbx",
@@ -49,6 +48,22 @@ namespace DuneTools
             var master = GameObject.Find("GuildMaster");
             if (master != null) Named(master, "Ruggerd");
 
+            // T84: people in the city talk differently once the war is over.
+            int villager = 0;
+            foreach (var talk in Object.FindObjectsByType<NpcTalk>(FindObjectsSortMode.InstanceID))
+            {
+                if (talk.speaker == "Gate Guard")
+                {
+                    talk.lines = ScriptTrust.GuardBefore;
+                    talk.afterEnding = ScriptEnd.GuardAfter;
+                }
+                else if (talk.speaker.Contains("Villager"))
+                {
+                    if (villager++ == 0) talk.lines = ScriptTrust.VillagersBefore;
+                    talk.afterEnding = ScriptEnd.VillagersAfter;
+                }
+            }
+
             // The meetings at the rebel camp.
             Person(terrain, "Camp_Hessa", ArtLookup.Villager, "Hessa", Camp + new Vector2(-1.5f, -4.5f), Camp + new Vector2(1f, -1f),
                 "council", "ultimatum", "held", "war_lantern", "plan", "last_south");
@@ -56,7 +71,7 @@ namespace DuneTools
                 "council", "ultimatum", "held", "war_lantern", "plan", "last_south");
             Person(terrain, "Camp_Ruggerd", ArtLookup.GuildMaster, "Ruggerd", Camp + new Vector2(6f, -2.5f), Camp + new Vector2(1f, -1f),
                 "plan", "last_south");
-            Person(terrain, "Camp_Soldier", Or(Scout, TownA), "Rebel Soldier", Camp + new Vector2(-4.5f, -2f), Camp + new Vector2(1f, -1f),
+            Person(terrain, "Camp_Soldier", TownA, "Rebel Soldier", Camp + new Vector2(-4.5f, -2f), Camp + new Vector2(1f, -1f),
                 "held", "war_lantern");
 
             // The royal messenger at the outskirts.
@@ -82,7 +97,7 @@ namespace DuneTools
             }
 
             // The causeway: soldiers, the healer behind it, the families on the road.
-            Waiting(terrain, "Outpost_Soldier", Or(Scout, TownA), "Rebel Soldier", Outpost, Outpost + new Vector2(-6f, -8f),
+            Waiting(terrain, "Outpost_Soldier", TownA, "Rebel Soldier", Outpost, Outpost + new Vector2(-6f, -8f),
                 StoryFlow.Outpost, "Outpost", "Keep moving, Courier. This road is watched.");
             Person(terrain, "Outpost_Victoria", ArtLookup.RebelLeader, "Victoria", Outpost + new Vector2(3f, -1f), Outpost + new Vector2(-6f, -9f),
                 "supply_run", "causeway", "war_medic", "war_crate", "won", "plan");
@@ -104,7 +119,7 @@ namespace DuneTools
                 "This gate stays open now.", "war_lantern", "rescue", "regent", "battle", "war_crate", "last_south", "last_quarry", "last_west");
             Person(terrain, "Quarry_Victoria", ArtLookup.RebelLeader, "Victoria", Quarry + new Vector2(4f, 1.5f), q,
                 "war_lantern", "rescue", "regent", "battle", "war_crate");
-            Person(terrain, "Quarry_Rebel", Or(Scout, TownA), "Rebel Soldier", Quarry + new Vector2(8f, 0f), q, "war_lantern", "rescue", "regent", "battle", "war_crate");
+            Person(terrain, "Quarry_Rebel", TownA, "Rebel Soldier", Quarry + new Vector2(8f, 0f), q, "war_lantern", "rescue", "regent", "battle", "war_crate");
             Person(terrain, "Quarry_Royal", ArtLookup.CityGuard, "Royal Soldier", Quarry + new Vector2(11f, -5f), Quarry, "war_lantern", "rescue", "regent", "battle", "war_crate");
             Person(terrain, "Quarry_Vael", Or(Vael, TownB), "Regent Vael", q + new Vector2(1f, -5f), Quarry, "regent", "battle", "war_crate");
 

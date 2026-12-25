@@ -16,13 +16,15 @@ namespace DuneGlider.World
         CourierState courier;
         PlayerInteractor hands;
         Health health;
-        float quiet;
+        SlideController board;
+        float quiet, nextThought = 60f;
 
         void Start()
         {
             courier = GetComponent<CourierState>();
             hands = GetComponent<PlayerInteractor>();
             health = GetComponent<Health>();
+            board = GetComponent<SlideController>();
             if (courier == null) { enabled = false; return; }
             courier.Changed += SetStage;
             SetStage();
@@ -37,6 +39,7 @@ namespace DuneGlider.World
 
         void Update()
         {
+            Think();
             if (DialogueBox.IsOpen || ActCard.BannerOpen || courier.HasCargo || (health != null && health.IsDead)) { quiet = 0f; return; }
             var step = StoryFlow.Next(courier.Data);
             if (step == null || step.who != null) { quiet = 0f; return; }
@@ -48,6 +51,16 @@ namespace DuneGlider.World
             if (job == null) return;
             courier.TakeJob(job);
             Toast.Show("You carry: " + JobBook.Title(job), 5f);
+        }
+
+        // Sora thinks out loud on long rides.
+        void Think()
+        {
+            if (board == null || !board.IsSliding || DialogueBox.IsOpen || ActCard.BannerOpen) return;
+            nextThought -= Time.deltaTime;
+            if (nextThought > 0f) return;
+            nextThought = Random.Range(90f, 150f);    // s of riding between two thoughts
+            Toast.Show("Sora: " + ScriptTrust.Thought(courier.Data, Random.Range(0, 1000)), 5f);
         }
 
         // Plays the scene this person has for you. False = nothing right now.

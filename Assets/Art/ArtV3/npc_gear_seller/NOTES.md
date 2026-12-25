@@ -34,3 +34,9 @@ hammer, awl and cloth swatch, coiled rope on the left hip, leather pouch at the 
 
 ## _v2 fixes
 - v2 (Dec 23): collar gaps fixed. A thin seal ring of cloth now closes the gap between the neck and the collar, wrongly wound faces were flipped, and the collar band is two-sided. These were black gaps with one-sided (culled) faces, as in Unity. Cloth normals are now computed by the importer (custom normals cleared).
+
+## GearSeller _v3 (24 Dec polish: shoulder slits + collar slivers)
+- Cloth and gear faces round the shoulders, collar and chest that were wound the wrong way (they vanish with backface culling and show the empty inside) are turned the right way, in all 3 LODs.
+- The two face rings along open garment edges round the shoulders, armholes and collar get a lining from behind (reversed copy 0.8 mm under), LOD0 only.
+- LOD0 31154 tris (max 32,000); gear trimmed a little where needed to stay under. LOD1/LOD2 unchanged in size.
+Weak: some small slits remain under the arms and at the shoulder seam when seen close with backface culling. Setting the cloth materials to render both sides in Unity (Render Face: Both) hides all of them at no triangle cost.

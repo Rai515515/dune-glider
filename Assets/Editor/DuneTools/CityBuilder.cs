@@ -94,8 +94,8 @@ namespace DuneTools
             string[] speakers = { "Nara, Gear Seller", "Bram, Water Seller", "Mira, Date Seller", "Tavi, Strap Mender" };
             string[][] sellerLines =
             {
-                new[] { "Boards wear out fast out here.", "Keep your straps tight and your edges sharp.",
-                        "Come back when you have coin to spend." },
+                new[] { "Need supplies for the road?", "Sora|Water, something to eat, and something that won't break when I fall.",
+                        "Then you've come to the right place." },
                 new[] { "Water first, talk later.", "A full skin is worth more than gold past the east wall.",
                         "The oasis is your best stop on the long run." },
                 new[] { "Sweet dates, picked before dawn.", "One handful keeps a courier moving to the next camp.",
