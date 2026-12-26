@@ -27,6 +27,7 @@ namespace DuneTools
 
         static readonly StringBuilder Report = new StringBuilder();
         static readonly List<string> Logs = new List<string>();
+        static string current = "";
 
         public static void Build()
         {
@@ -40,8 +41,17 @@ namespace DuneTools
                 UiImport.EnsureImported();
                 Application.logMessageReceived += Collect;
                 for (int i = 0; i < People.GetLength(0); i++)
-                    AssetDatabase.ImportAsset(ArtV3Import.ArtRoot + "/" + People[i, 0],
-                        ImportAssetOptions.ForceUpdate | ImportAssetOptions.ImportRecursive);
+                {
+                    string dir = ArtV3Import.ArtRoot + "/" + People[i, 0];
+                    if (!Directory.Exists(dir)) continue;
+                    foreach (var file in Directory.GetFiles(dir, "*", SearchOption.AllDirectories))
+                    {
+                        if (file.EndsWith(".meta")) continue;
+                        current = file.Replace('\\', '/');
+                        AssetDatabase.ImportAsset(current, ImportAssetOptions.ForceUpdate);
+                    }
+                }
+                current = "(shared steps)";
                 ArtV3Import.EnsureModelsImported();
                 ArtV3Import.SetupFolder(ArtV3Import.ArtRoot);
                 AnimationBuilder.Build();
@@ -75,7 +85,7 @@ namespace DuneTools
 
         static void Collect(string text, string stack, LogType type)
         {
-            if (type != LogType.Log) Logs.Add(type + ": " + text.Replace('\n', ' '));
+            if (type != LogType.Log) Logs.Add(Path.GetFileName(current) + " -> " + type + ": " + text.Replace('\n', ' '));
         }
 
         static void BuildScene()
@@ -145,7 +155,7 @@ namespace DuneTools
         {
             foreach (var path in new[] { UalImport.Ual1Fbx, UalImport.Ual2Fbx })
                 foreach (var c in AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>())
-                    if (!c.name.StartsWith("__preview__") && c.name.EndsWith(name)) return c;
+                    if (!c.name.StartsWith("__preview__") && c.name.Substring(c.name.LastIndexOf('|') + 1) == name) return c;
             return null;
         }
 
