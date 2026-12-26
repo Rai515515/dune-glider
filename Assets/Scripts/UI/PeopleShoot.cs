@@ -152,9 +152,18 @@ namespace DuneGlider.UI
             cam.transform.position = from;
             cam.transform.LookAt(look);
             cam.fieldOfView = fov;
+            var rt = RenderTexture.GetTemporary(720, 960, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB, 4);
+            cam.targetTexture = rt;
             yield return null;
             yield return new WaitForEndOfFrame();
-            var tex = ScreenCapture.CaptureScreenshotAsTexture();
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(720, 960, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 720, 960), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            cam.targetTexture = null;
+            RenderTexture.ReleaseTemporary(rt);
             File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(90));
             Destroy(tex);
         }
