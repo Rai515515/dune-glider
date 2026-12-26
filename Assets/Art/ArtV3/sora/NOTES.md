@@ -71,3 +71,7 @@ AO already in Albedo: 30% (baked from LOD0 onto itself, 15 cm rays). _Occlusion 
 - CarveLeft leans toward +X (heel side), CarveRight toward -X (toe side). Swap them in code if the board turns the other way.
 - Feet drift max 0.1 mm. Loops: last frame = first frame (0 mm gap). Unity: Loop Time on for the 5 loops, off for Land. Swing_ bones are not keyed (cloth/hair sway stays free).
 - Knee bend: Ride 42-51 deg, Carve 45-61, Tuck 88-92, Air 95-99, Land peaks 94 at 0.15 s.
+
+
+## Head and hair upgrade (26 Dec)
+Head, hair, brows, beard and eyes now come from Quaternius Universal Base Characters (CC0). Body, clothes, gear, skeleton and bone names are unchanged. Blendshape names are unchanged; MouthOpen shows a dark mouth, no teeth. Skin, Hair and Eye textures are new; the other textures are the same files.
