@@ -1,0 +1,162 @@
+// ART TEST ONLY (branch art-test/people-v2). Runs in the built player with -peopleshoot <folder>:
+// poses every person with the game's clips, photographs them and notes anything that looks broken.
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+
+namespace DuneGlider.UI
+{
+    public class PeopleShoot : MonoBehaviour
+    {
+        public GameObject[] people;
+        public AnimationClip[] clips;       // idle, walk, jog, talk
+        public AnimationClip[] boardClips;
+
+        readonly StringBuilder report = new StringBuilder();
+        string dir;
+        Camera cam;
+        PlayableGraph graph;
+
+        IEnumerator Start()
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == "-peopleshoot") dir = args[i + 1];
+            if (dir == null) yield break;
+            Directory.CreateDirectory(dir);
+            cam = Camera.main;
+            Application.runInBackground = true;
+            QualitySettings.shadowDistance = 30f;
+            report.AppendLine("graphics: " + SystemInfo.graphicsDeviceName + " / " + SystemInfo.graphicsDeviceType);
+            foreach (var p in people) p.SetActive(false);
+
+            foreach (var p in people)
+            {
+                p.SetActive(true);
+                var anim = p.GetComponentInChildren<Animator>();
+                anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                anim.applyRootMotion = false;
+                anim.runtimeAnimatorController = null;
+                var custom = p.GetComponentsInChildren<MonoBehaviour>(true);
+                foreach (var c in custom) c.enabled = false;
+                var lodGroup = p.GetComponentInChildren<LODGroup>(true);
+                if (lodGroup) lodGroup.enabled = false;
+                report.AppendLine("== " + p.name);
+
+                Lod(p, 0);
+                Pose(anim, clips[0], 0.2f);
+                Measure(p, anim, "idle");
+                var head = anim.GetBoneTransform(HumanBodyBones.Head);
+                Vector3 h = head.position + Vector3.up * 0.07f;
+                yield return Shot(p.name + "_1full", new Vector3(0f, 1.05f, 3.6f), new Vector3(0f, 0.93f, 0f), 32f);
+                yield return Shot(p.name + "_2face", h + new Vector3(0.28f, 0.02f, 0.82f), h, 28f);
+                Face(p, 100f);
+                yield return Shot(p.name + "_3blink", h + new Vector3(0.28f, 0.02f, 0.82f), h, 28f);
+                Face(p, 0f);
+                yield return Shot(p.name + "_4back", new Vector3(1.6f, 1.3f, -3.2f), new Vector3(0f, 0.93f, 0f), 32f);
+                string[] names = { "idle", "walk", "jog", "talk" };
+                for (int c = 1; c < clips.Length; c++)
+                {
+                    if (!clips[c]) continue;
+                    foreach (float t in new[] { 0.1f, 0.6f })
+                    {
+                        Pose(anim, clips[c], t);
+                        Measure(p, anim, names[c] + " " + t);
+                    }
+                    Pose(anim, clips[c], 0.3f);
+                    yield return Shot(p.name + "_5" + names[c], new Vector3(2.9f, 1.15f, 2.0f), new Vector3(0f, 0.93f, 0f), 32f);
+                }
+                Pose(anim, clips[0], 0.2f);
+                for (int lod = 1; lod <= 2; lod++)
+                {
+                    Lod(p, lod);
+                    head = anim.GetBoneTransform(HumanBodyBones.Head);
+                    yield return Shot(p.name + "_6lod" + lod, new Vector3(0f, 1.05f, 3.6f), new Vector3(0f, 0.93f, 0f), 32f);
+                }
+                Lod(p, 0);
+                if (p.name == "Sora")
+                    foreach (var clip in boardClips)
+                    {
+                        Pose(anim, clip, 0.45f);
+                        Measure(p, anim, clip.name);
+                        yield return Shot("Sora_7" + clip.name.Replace('|', '_'), new Vector3(2.6f, 1.2f, 2.3f),
+                            new Vector3(0f, 0.85f, 0f), 34f);
+                    }
+                if (graph.IsValid()) graph.Destroy();
+                p.SetActive(false);
+            }
+            File.WriteAllText(Path.Combine(dir, "play_report.txt"), report.ToString());
+            Application.Quit(0);
+        }
+
+        static void Lod(GameObject p, int level)
+        {
+            foreach (var r in p.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (r.name.Contains("_LOD")) r.enabled = r.name.EndsWith("_LOD" + level);
+        }
+
+        static void Face(GameObject p, float weight)
+        {
+            foreach (var r in p.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                for (int i = 0; i < r.sharedMesh.blendShapeCount; i++)
+                {
+                    string n = r.sharedMesh.GetBlendShapeName(i);
+                    if (n.Contains("Blink") || n.Contains("MouthOpen")) r.SetBlendShapeWeight(i, weight);
+                }
+        }
+
+        void Pose(Animator anim, AnimationClip clip, float fraction)
+        {
+            if (graph.IsValid()) graph.Destroy();
+            graph = PlayableGraph.Create("shoot");
+            graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+            var output = AnimationPlayableOutput.Create(graph, "out", anim);
+            var playable = AnimationClipPlayable.Create(graph, clip);
+            playable.SetTime(clip.length * fraction);
+            output.SetSourcePlayable(playable);
+            graph.Evaluate(0f);
+        }
+
+        // Bakes the skinned meshes to find exploded or sunken geometry in this pose.
+        void Measure(GameObject p, Animator anim, string pose)
+        {
+            var mesh = new Mesh();
+            float minY = 99f, maxY = -99f, far = 0f;
+            bool nan = false;
+            foreach (var r in p.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (!r.enabled) continue;
+                r.BakeMesh(mesh, true);
+                var m = r.transform.localToWorldMatrix;
+                Matrix4x4 world = Matrix4x4.TRS(r.transform.position, r.transform.rotation, Vector3.one);
+                foreach (var v in mesh.vertices)
+                {
+                    var w = world.MultiplyPoint3x4(v);
+                    if (float.IsNaN(w.x + w.y + w.z)) { nan = true; continue; }
+                    minY = Mathf.Min(minY, w.y);
+                    maxY = Mathf.Max(maxY, w.y);
+                    far = Mathf.Max(far, new Vector2(w.x - p.transform.position.x, w.z - p.transform.position.z).magnitude);
+                }
+            }
+            Destroy(mesh);
+            report.AppendLine($"  {pose}: lowest={minY:F3} top={maxY:F3} widest={far:F2} nan={nan}");
+        }
+
+        IEnumerator Shot(string name, Vector3 from, Vector3 look, float fov)
+        {
+            cam.transform.position = from;
+            cam.transform.LookAt(look);
+            cam.fieldOfView = fov;
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            var tex = ScreenCapture.CaptureScreenshotAsTexture();
+            File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(90));
+            Destroy(tex);
+        }
+    }
+}
