@@ -1,0 +1,86 @@
+31:xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
+34:ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+35:ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+36:ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+37:ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+38:ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+39:ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+40:ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+41:ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+42:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+44:ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+45:ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+46:ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+47:ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+48:ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+49:ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+50:ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+51:ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+52:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+75:[Art2] using swing bones on Centre_Royal: 18
+77:[Art2] using swing bones on West_Victoria: 26
+79:[Art2] using swing bones on Camp_Ruggerd: 30
+81:[Art2] using swing bones on RoadGuard_2_1: 18
+83:[Art2] using swing bones on Outpost_Victoria: 26
+85:[Art2] using swing bones on RoadGuard_5_1: 18
+87:[Art2] using swing bones on Outpost_Soldier: 27
+89:[Art2] using swing bones on Out_Guard_2: 18
+91:[Art2] using swing bones on Traveller_1: 22
+94:[Art2] using swing bones on Out_Lincon: 21
+96:[Art2] using swing bones on FoodSeller_2: 16
+98:[Art2] using swing bones on Out_Guard_1: 18
+100:[Art2] using swing bones on RoadGuard_2_0: 18
+102:[Art2] using swing bones on Villager_3: 22
+104:[Art2] using swing bones on Family_Grandfather: 22
+106:[Art2] using swing bones on GearSeller_2: 10
+108:[Art2] using swing bones on Outpost_Royal_2: 18
+110:[Art2] using swing bones on Evac_2: 2
+112:[Art2] using swing bones on Outpost_Captain: 18
+114:[Art2] using swing bones on RoadGuard_3_0: 18
+116:[Art2] using swing bones on Out_Messenger: 18
+118:[Art2] using swing bones on Evac_3: 22
+120:[Art2] using swing bones on RoadGuard_6_0: 18
+122:[Art2] using swing bones on RoadGuard_4_0: 18
+124:[Art2] using swing bones on Peace_Helper: 8
+126:[Art2] using swing bones on Guild_Victoria: 26
+128:[Art2] using swing bones on Centre_Victoria: 26
+130:[Art2] using swing bones on Film_Hessa: 22
+132:[Art2] using swing bones on Film_Lincon: 21
+134:[Art2] using swing bones on Camp_Soldier: 27
+136:[Art2] using swing bones on Villager_5: 2
+138:[Art2] using swing bones on CityGuard_2: 18
+140:[Art2] using swing bones on Field_Healer: 14
+142:[Art2] using swing bones on GuildMaster: 30
+144:[Art2] using swing bones on Villager_2: 11
+146:[Art2] using swing bones on Traveller_2: 10
+148:[Art2] using swing bones on Villager_6: 22
+150:[Art2] using swing bones on Hessa: 22
+152:[Art2] using swing bones on Villager_1: 22
+154:[Art2] using swing bones on OasisElder: 21
+156:[Art2] using swing bones on Villager_4: 8
+158:[Art2] using swing bones on RebelLeader: 26
+160:[Art2] using swing bones on GearSeller: 10
+162:[Art2] using swing bones on FoodSeller: 16
+164:[Art2] using swing bones on CityGuard_1: 18
+166:[Art2] using swing bones on Traveller_3: 16
+168:[Art2] face Outpost_Soldier: blink=True using MouthOpen, head=True
+169:[Art2] face Traveller_1: blink=True using MouthOpen, head=True
+170:[Art2] face FoodSeller_2: blink=True using MouthOpen, head=True
+171:[Art2] face Villager_3: blink=True using MouthOpen, head=True
+172:[Art2] face GearSeller_2: blink=True using MouthOpen, head=True
+173:[Art2] face Villager_5: blink=True using MouthOpen, head=True
+174:[Art2] face CityGuard_2: blink=True using MouthOpen, head=True
+175:[Art2] face Field_Healer: blink=True using MouthOpen, head=True
+176:[Art2] face GuildMaster: blink=True using MouthOpen, head=True
+177:[Art2] face Villager_2: blink=True using MouthOpen, head=True
+178:[Art2] face Traveller_2: blink=True using MouthOpen, head=True
+179:[Art2] face Villager_6: blink=True using MouthOpen, head=True
+180:[Art2] face Hessa: blink=True using MouthOpen, head=True
+181:[Art2] face Villager_1: blink=True using MouthOpen, head=True
+182:[Art2] face OasisElder: blink=True using MouthOpen, head=True
+183:[Art2] face Villager_4: blink=True using MouthOpen, head=True
+184:[Art2] face RebelLeader: blink=True using MouthOpen, head=True
+185:[Art2] face GearSeller: blink=True using MouthOpen, head=True
+186:[Art2] face FoodSeller: blink=True using MouthOpen, head=True
+187:[Art2] face CityGuard_1: blink=True using MouthOpen, head=True
+188:[Art2] face Traveller_3: blink=True using MouthOpen, head=True

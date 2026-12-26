@@ -1,0 +1,127 @@
+graphics: llvmpipe (LLVM 22.1.2, 256 bits) / OpenGLCore
+== Sora
+  idle: lowest=0.003 top=1.721 widest=0.41 nan=False
+  walk 0.1: lowest=-0.005 top=1.706 widest=0.54 nan=False
+  walk 0.6: lowest=-0.006 top=1.705 widest=0.54 nan=False
+  jog 0.1: lowest=0.138 top=1.582 widest=0.56 nan=False
+  jog 0.6: lowest=0.125 top=1.574 widest=0.47 nan=False
+  talk 0.1: lowest=-0.005 top=1.728 widest=0.41 nan=False
+  talk 0.6: lowest=0.001 top=1.724 widest=0.41 nan=False
+  Board_Tuck_Loop: lowest=-0.048 top=1.324 widest=0.52 nan=False
+  Board_CarveRight_Loop: lowest=-0.034 top=1.531 widest=0.72 nan=False
+  Board_Ride_Loop: lowest=0.012 top=1.762 widest=0.47 nan=False
+  Board_CarveLeft_Loop: lowest=0.022 top=1.723 widest=0.70 nan=False
+  Board_Air_Loop: lowest=-0.053 top=1.493 widest=0.83 nan=False
+  Board_Land: lowest=0.072 top=1.569 widest=0.70 nan=False
+== RegentVael
+  idle: lowest=-0.011 top=1.758 widest=0.47 nan=False
+  walk 0.1: lowest=-0.029 top=1.741 widest=0.63 nan=False
+  walk 0.6: lowest=-0.022 top=1.740 widest=0.60 nan=False
+  jog 0.1: lowest=0.093 top=1.614 widest=0.58 nan=False
+  jog 0.6: lowest=0.076 top=1.604 widest=0.49 nan=False
+  talk 0.1: lowest=-0.014 top=1.764 widest=0.47 nan=False
+  talk 0.6: lowest=-0.012 top=1.762 widest=0.47 nan=False
+== RebelLeader
+  idle: lowest=0.003 top=1.707 widest=0.39 nan=False
+  walk 0.1: lowest=-0.004 top=1.694 widest=0.51 nan=False
+  walk 0.6: lowest=-0.004 top=1.693 widest=0.52 nan=False
+  jog 0.1: lowest=0.135 top=1.603 widest=0.55 nan=False
+  jog 0.6: lowest=0.128 top=1.587 widest=0.46 nan=False
+  talk 0.1: lowest=-0.005 top=1.705 widest=0.39 nan=False
+  talk 0.6: lowest=0.000 top=1.704 widest=0.38 nan=False
+== GuildMaster
+  idle: lowest=0.003 top=1.658 widest=0.40 nan=False
+  walk 0.1: lowest=-0.001 top=1.648 widest=0.50 nan=False
+  walk 0.6: lowest=-0.003 top=1.650 widest=0.51 nan=False
+  jog 0.1: lowest=-0.001 top=1.536 widest=0.54 nan=False
+  jog 0.6: lowest=-0.010 top=1.532 widest=0.44 nan=False
+  talk 0.1: lowest=-0.003 top=1.664 widest=0.39 nan=False
+  talk 0.6: lowest=0.001 top=1.662 widest=0.39 nan=False
+== GearSeller
+  idle: lowest=0.003 top=1.626 widest=0.37 nan=False
+  walk 0.1: lowest=-0.003 top=1.613 widest=0.49 nan=False
+  walk 0.6: lowest=-0.004 top=1.612 widest=0.49 nan=False
+  jog 0.1: lowest=0.131 top=1.528 widest=0.52 nan=False
+  jog 0.6: lowest=0.121 top=1.512 widest=0.44 nan=False
+  talk 0.1: lowest=-0.005 top=1.624 widest=0.37 nan=False
+  talk 0.6: lowest=0.000 top=1.624 widest=0.37 nan=False
+== FoodSeller
+  idle: lowest=0.003 top=1.719 widest=0.41 nan=False
+  walk 0.1: lowest=-0.005 top=1.705 widest=0.52 nan=False
+  walk 0.6: lowest=-0.011 top=1.704 widest=0.52 nan=False
+  jog 0.1: lowest=0.131 top=1.586 widest=0.56 nan=False
+  jog 0.6: lowest=0.120 top=1.578 widest=0.48 nan=False
+  talk 0.1: lowest=-0.005 top=1.724 widest=0.40 nan=False
+  talk 0.6: lowest=0.000 top=1.722 widest=0.40 nan=False
+== CityGuard
+  idle: lowest=0.003 top=1.809 widest=0.43 nan=False
+  walk 0.1: lowest=-0.003 top=1.788 widest=0.55 nan=False
+  walk 0.6: lowest=-0.003 top=1.788 widest=0.55 nan=False
+  jog 0.1: lowest=0.145 top=1.650 widest=0.58 nan=False
+  jog 0.6: lowest=0.129 top=1.642 widest=0.51 nan=False
+  talk 0.1: lowest=-0.004 top=1.814 widest=0.42 nan=False
+  talk 0.6: lowest=0.001 top=1.814 widest=0.42 nan=False
+== Villager
+  idle: lowest=0.003 top=1.563 widest=0.36 nan=False
+  walk 0.1: lowest=-0.004 top=1.551 widest=0.46 nan=False
+  walk 0.6: lowest=-0.004 top=1.551 widest=0.47 nan=False
+  jog 0.1: lowest=0.012 top=1.454 widest=0.50 nan=False
+  jog 0.6: lowest=0.037 top=1.446 widest=0.40 nan=False
+  talk 0.1: lowest=-0.004 top=1.566 widest=0.36 nan=False
+  talk 0.6: lowest=0.000 top=1.565 widest=0.36 nan=False
+== Healer
+  idle: lowest=0.003 top=1.569 widest=0.40 nan=False
+  walk 0.1: lowest=-0.003 top=1.557 widest=0.47 nan=False
+  walk 0.6: lowest=-0.004 top=1.555 widest=0.48 nan=False
+  jog 0.1: lowest=-0.009 top=1.474 widest=0.51 nan=False
+  jog 0.6: lowest=-0.028 top=1.458 widest=0.42 nan=False
+  talk 0.1: lowest=-0.005 top=1.567 widest=0.39 nan=False
+  talk 0.6: lowest=0.000 top=1.566 widest=0.39 nan=False
+== Scout
+  idle: lowest=0.003 top=1.711 widest=0.39 nan=False
+  walk 0.1: lowest=-0.004 top=1.696 widest=0.51 nan=False
+  walk 0.6: lowest=-0.004 top=1.694 widest=0.52 nan=False
+  jog 0.1: lowest=0.135 top=1.606 widest=0.55 nan=False
+  jog 0.6: lowest=0.128 top=1.588 widest=0.46 nan=False
+  talk 0.1: lowest=-0.005 top=1.707 widest=0.39 nan=False
+  talk 0.6: lowest=0.000 top=1.708 widest=0.38 nan=False
+== OasisElder
+  idle: lowest=0.003 top=1.646 widest=0.39 nan=False
+  walk 0.1: lowest=0.004 top=1.633 widest=0.50 nan=False
+  walk 0.6: lowest=-0.002 top=1.632 widest=0.50 nan=False
+  jog 0.1: lowest=0.006 top=1.517 widest=0.54 nan=False
+  jog 0.6: lowest=0.048 top=1.511 widest=0.43 nan=False
+  talk 0.1: lowest=-0.003 top=1.652 widest=0.39 nan=False
+  talk 0.6: lowest=0.001 top=1.650 widest=0.39 nan=False
+== TownA
+  idle: lowest=0.003 top=1.787 widest=0.43 nan=False
+  walk 0.1: lowest=-0.003 top=1.771 widest=0.55 nan=False
+  walk 0.6: lowest=-0.003 top=1.769 widest=0.55 nan=False
+  jog 0.1: lowest=0.088 top=1.643 widest=0.58 nan=False
+  jog 0.6: lowest=0.097 top=1.634 widest=0.51 nan=False
+  talk 0.1: lowest=-0.004 top=1.793 widest=0.42 nan=False
+  talk 0.6: lowest=0.001 top=1.791 widest=0.42 nan=False
+== TownB
+  idle: lowest=0.003 top=1.530 widest=0.37 nan=False
+  walk 0.1: lowest=-0.004 top=1.519 widest=0.47 nan=False
+  walk 0.6: lowest=-0.012 top=1.518 widest=0.47 nan=False
+  jog 0.1: lowest=0.006 top=1.411 widest=0.51 nan=False
+  jog 0.6: lowest=0.043 top=1.405 widest=0.39 nan=False
+  talk 0.1: lowest=-0.004 top=1.535 widest=0.37 nan=False
+  talk 0.6: lowest=0.000 top=1.534 widest=0.37 nan=False
+== TownC
+  idle: lowest=0.003 top=1.642 widest=0.37 nan=False
+  walk 0.1: lowest=-0.003 top=1.630 widest=0.49 nan=False
+  walk 0.6: lowest=-0.004 top=1.629 widest=0.49 nan=False
+  jog 0.1: lowest=0.132 top=1.544 widest=0.52 nan=False
+  jog 0.6: lowest=0.122 top=1.528 widest=0.44 nan=False
+  talk 0.1: lowest=-0.005 top=1.640 widest=0.37 nan=False
+  talk 0.6: lowest=0.000 top=1.640 widest=0.37 nan=False
+== TownD
+  idle: lowest=0.003 top=1.654 widest=0.37 nan=False
+  walk 0.1: lowest=-0.003 top=1.642 widest=0.49 nan=False
+  walk 0.6: lowest=-0.004 top=1.641 widest=0.49 nan=False
+  jog 0.1: lowest=0.131 top=1.556 widest=0.52 nan=False
+  jog 0.6: lowest=0.120 top=1.540 widest=0.44 nan=False
+  talk 0.1: lowest=-0.005 top=1.652 widest=0.37 nan=False
+  talk 0.6: lowest=0.000 top=1.652 widest=0.37 nan=False
