@@ -29,3 +29,7 @@ striped shoulder shawl, two-strand clay bead necklace, copper bangles, sandals, 
 - Face shapes: Blink_L/R, Smile, Frown, BrowsUp, Squint, MouthPress, MouthOpen (new).
 - qa_art PASS (2 fix rounds: grey band painted on the forehead, hair strands too white and wide).
 - Weak: escaping hair strands are small and read faintly; long robe hem tears into points in crouch and sit (no cloth sim); shawl sides meet the sleeves in T-pose.
+
+
+## Head and hair upgrade (26 Dec)
+Head, hair, brows, beard and eyes now come from Quaternius Universal Base Characters (CC0). Body, clothes, gear, skeleton and bone names are unchanged. Blendshape names are unchanged; MouthOpen shows a dark mouth, no teeth. Skin, Hair and Eye textures are new; the other textures are the same files.
