@@ -40,3 +40,7 @@ hammer, awl and cloth swatch, coiled rope on the left hip, leather pouch at the 
 - The two face rings along open garment edges round the shoulders, armholes and collar get a lining from behind (reversed copy 0.8 mm under), LOD0 only.
 - LOD0 31154 tris (max 32,000); gear trimmed a little where needed to stay under. LOD1/LOD2 unchanged in size.
 Weak: some small slits remain under the arms and at the shoulder seam when seen close with backface culling. Setting the cloth materials to render both sides in Unity (Render Face: Both) hides all of them at no triangle cost.
+
+
+## Head and hair upgrade (26 Dec)
+Head, hair, brows, beard and eyes now come from Quaternius Universal Base Characters (CC0). Body, clothes, gear, skeleton and bone names are unchanged. Blendshape names are unchanged; MouthOpen shows a dark mouth, no teeth. Skin, Hair and Eye textures are new; the other textures are the same files.
