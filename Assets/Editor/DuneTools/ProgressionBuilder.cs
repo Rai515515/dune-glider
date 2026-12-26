@@ -12,6 +12,7 @@ namespace DuneTools
 {
     public static class ProgressionBuilder
     {
+        const string CampArt = ArtLookup.Root + "env_campkit/fbx/";   // T87
         const string ElderArt = ArtLookup.Root + "npc_oasis_elder/fbx/OasisElder.fbx";   // Duet phase 8.3
 
         public static void Build(Terrain terrain, GameObject player)
@@ -23,6 +24,7 @@ namespace DuneTools
             StoryBuilder.BuildPeople(terrain);   // T82
 
             player.AddComponent<CampKit>().template = BuildCampTemplate();
+            WornArt.Attach(player);              // T88
             player.AddComponent<GearEffects>();
             player.AddComponent<NightCold>();
             player.AddComponent<MapScreen>();
@@ -114,9 +116,12 @@ namespace DuneTools
             // In front of Sora's door (the dome's door side looks towards the city).
             Vector2 home = new Vector2(420f, 260f);
             Vector2 door = home + (CityLayout.Center - home).normalized * 5.6f;
-            var bed = new GameObject("HomeBed");
-            bed.transform.position = SliceSceneBuilder.OnGround(terrain, door.x, door.y, 1f);
-            Bed(bed, "Home", 3f, true);
+            if (!HomeRoomBuilder.Build(terrain, home, door))    // T86: the bed stands inside when the room exists
+            {
+                var bed = new GameObject("HomeBed");
+                bed.transform.position = SliceSceneBuilder.OnGround(terrain, door.x, door.y, 1f);
+                Bed(bed, "Home", 3f, true);
+            }
             foreach (var name in new[] { "CheckpointTent_A", "CheckpointTent_B" })
             {
                 var tent = Find(name);
@@ -124,7 +129,7 @@ namespace DuneTools
             }
         }
 
-        static void Bed(GameObject go, string title, float range, bool home)
+        internal static void Bed(GameObject go, string title, float range, bool home)
         {
             var use = go.GetComponent<Interactable>();
             if (use == null) use = go.AddComponent<Interactable>();
@@ -138,8 +143,9 @@ namespace DuneTools
         // A hidden tent that CampKit copies when the player pitches it. Its height above zero is kept.
         static GameObject BuildCampTemplate()
         {
-            bool art = AssetDatabase.LoadAssetAtPath<GameObject>(ArtLookup.Tent) != null;
-            var tent = ArtLookup.Spawn(ArtLookup.Tent, PrimitiveType.Cube, new Vector3(4.7f, 2f, 4.9f),
+            string model = Art2.Has(CampArt + "TentSmall.fbx") ? CampArt + "TentSmall.fbx" : ArtLookup.Tent;    // T87
+            bool art = AssetDatabase.LoadAssetAtPath<GameObject>(model) != null;
+            var tent = ArtLookup.Spawn(model, PrimitiveType.Cube, new Vector3(4.7f, 2f, 4.9f),
                 new Color(0.85f, 0.5f, 0.25f), "CampTemplate");
             tent.transform.position = Vector3.zero;
             float low = PlacementHelper.WorldBounds(tent).min.y;
@@ -152,6 +158,8 @@ namespace DuneTools
             Bed(tent, "Your camp", 5f, false);
             tent.AddComponent<MapPlace>().label = "Your camp";
 
+            if (model != ArtLookup.Tent) BuildCampSite(tent);
+
             var zone = new GameObject("CampShelter");
             zone.transform.SetParent(tent.transform, true);
             zone.transform.position = Vector3.zero;
@@ -162,6 +170,29 @@ namespace DuneTools
             zone.AddComponent<SafeZone>();
             tent.SetActive(false);
             return tent;
+        }
+
+        // T87: bed inside the tent, pot over a small fire and a stool in front. CampKit sets each on the sand.
+        static void BuildCampSite(GameObject tent)
+        {
+            CampThing(tent, "BedrollOpen.fbx", "Bed", new Vector3(0f, 0.02f, 0f), 180f);
+            var pot = CampThing(tent, "CookPot.fbx", "Pot", new Vector3(1.1f, 0f, 2.7f), 25f);
+            CampThing(tent, "CampStool.fbx", "Stool", new Vector3(-0.35f, 0f, 3.1f), 70f);
+            if (pot == null) return;
+            var fire = new GameObject("CampFire");
+            fire.transform.SetParent(pot.transform, true);
+            fire.transform.position = pot.transform.position + Vector3.up * 0.1f;
+            fire.AddComponent<FireGlow>().flame = SliceSceneBuilder.Flame("TentFlame");
+        }
+
+        static GameObject CampThing(GameObject tent, string file, string name, Vector3 at, float yaw)
+        {
+            var go = Art2.TrySpawn(CampArt + file, CampKit.LooseThing + name, null);
+            if (go == null) return null;
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f) * go.transform.rotation;
+            go.transform.position = at;
+            go.transform.SetParent(tent.transform, true);
+            return go;
         }
 
         static void BuildPlaces(Terrain terrain)

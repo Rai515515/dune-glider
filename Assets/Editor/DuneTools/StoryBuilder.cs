@@ -16,6 +16,7 @@ namespace DuneTools
         const string Elder = ArtLookup.Root + "npc_oasis_elder/fbx/OasisElder.fbx";
         const string TownA = ArtLookup.Root + "npc_town_a/fbx/TownA.fbx", TownB = ArtLookup.Root + "npc_town_b/fbx/TownB.fbx",
             TownC = ArtLookup.Root + "npc_town_c/fbx/TownC.fbx", TownD = ArtLookup.Root + "npc_town_d/fbx/TownD.fbx";
+        const string Scout = ArtLookup.Root + "npc_scout/fbx/Scout.fbx";
         const string Ruins = ArtLookup.Root + "env_ruins/fbx/";
 
         // Where the last families wait: open sand, 62 m from the quarry gate.
@@ -48,6 +49,7 @@ namespace DuneTools
         }
 
         internal static string VaelArt => Or(Vael, TownB);
+        internal static string RebelArt => Or(Scout, TownA);     // T83: one face for the rebel soldier
         internal static string ElderArt => Or(Elder, ArtLookup.FoodSeller);
 
         public static void BuildPeople(Terrain terrain)
@@ -79,7 +81,7 @@ namespace DuneTools
                 "council", "ultimatum", "held", "war_lantern", "plan", "last_south");
             Person(terrain, "Camp_Ruggerd", ArtLookup.GuildMaster, "Ruggerd", Camp + new Vector2(6f, -2.5f), Camp + new Vector2(1f, -1f),
                 "plan", "last_south");
-            Person(terrain, "Camp_Soldier", TownA, "Rebel Soldier", Camp + new Vector2(-4.5f, -2f), Camp + new Vector2(1f, -1f),
+            Person(terrain, "Camp_Soldier", RebelArt, "Rebel Soldier", Camp + new Vector2(-4.5f, -2f), Camp + new Vector2(1f, -1f),
                 "held", "war_lantern");
 
             // The royal messenger at the outskirts.
@@ -105,7 +107,7 @@ namespace DuneTools
             }
 
             // The causeway: soldiers, the healer behind it, the families on the road.
-            Waiting(terrain, "Outpost_Soldier", TownA, "Rebel Soldier", Outpost, Outpost + new Vector2(-6f, -8f),
+            Waiting(terrain, "Outpost_Soldier", RebelArt, "Rebel Soldier", Outpost, Outpost + new Vector2(-6f, -8f),
                 StoryFlow.Outpost, "Outpost", "Keep moving, Courier. This road is watched.");
             Person(terrain, "Outpost_Victoria", ArtLookup.RebelLeader, "Victoria", Outpost + new Vector2(3f, -1f), Outpost + new Vector2(-6f, -9f),
                 "supply_run", "causeway", "war_medic", "war_crate", "won", "plan");
@@ -127,7 +129,7 @@ namespace DuneTools
                 "This gate stays open now.", "war_lantern", StoryFlow.GuideId, "rescue", "regent", "battle", "war_crate", "last_south", "last_quarry", "last_west");
             Person(terrain, "Quarry_Victoria", ArtLookup.RebelLeader, "Victoria", Quarry + new Vector2(4f, 1.5f), q,
                 "war_lantern", StoryFlow.GuideId, "rescue", "regent", "battle", "war_crate");
-            Person(terrain, "Quarry_Rebel", TownA, "Rebel Soldier", Quarry + new Vector2(8f, 0f), q, "war_lantern", StoryFlow.GuideId, "rescue", "regent", "battle", "war_crate");
+            Person(terrain, "Quarry_Rebel", RebelArt, "Rebel Soldier", Quarry + new Vector2(8f, 0f), q, "war_lantern", StoryFlow.GuideId, "rescue", "regent", "battle", "war_crate");
             Person(terrain, "Quarry_Royal", ArtLookup.CityGuard, "Royal Soldier", Quarry + new Vector2(11f, -5f), Quarry, "war_lantern", StoryFlow.GuideId, "rescue", "regent", "battle", "war_crate");
             Person(terrain, "Quarry_Vael", Or(Vael, TownB), "Regent Vael", q + new Vector2(1f, -5f), Quarry, "regent", "battle", "war_crate");
 
@@ -137,7 +139,7 @@ namespace DuneTools
             Vector2 c = Centre + new Vector2(0f, -7f);
             Waiting(terrain, "Centre_Victoria", ArtLookup.RebelLeader, "Victoria", Centre, c, StoryFlow.Centre, "Meeting place", "Hold on.", JobBook.FinalId);
             Person(terrain, "Centre_Lincon", Or(Elder, ArtLookup.FoodSeller), "Elder Lincon", Centre + new Vector2(-3.5f, 0f), c, JobBook.FinalId);
-            Person(terrain, "Centre_Rebel", TownA, "Rebel Fighter", Centre + new Vector2(4f, -1f), c, JobBook.FinalId);
+            Person(terrain, "Centre_Rebel", RebelArt, "Rebel Fighter", Centre + new Vector2(4f, -1f), c, JobBook.FinalId);
             Person(terrain, "Centre_Captain", Or(Captain, ArtLookup.CityGuard), "Royal Captain", c + new Vector2(-1f, -4f), Centre, JobBook.FinalId);
             Person(terrain, "Centre_Vael", Or(Vael, TownB), "Regent Vael", c + new Vector2(3f, -4.5f), Centre, JobBook.FinalId);
             Person(terrain, "Centre_Royal", ArtLookup.CityGuard, "", c + new Vector2(-5f, -5f), Centre, JobBook.FinalId);

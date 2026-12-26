@@ -4,16 +4,17 @@
 > Keep it short. Replace old text; history lives in CHANGELOG.md and git.
 
 ## Current state
-T64-T84 done in code. T82 = the final story (6 chapters), T84 = the world around it. T49 still open: FPS list on the laptop.
+T64-T84 and T86-T88 done in code. T82 = the final story (6 chapters). T49 still open: FPS list on the laptop.
 
 ## Last session
-- Date: 2026-12-25
+- Date: 2026-12-26
 - Tool: claude (cloud chat)
-- Task: T82-T84
-- What was done: the whole final script is in the game as data and scenes. The order was played through to the ending in a rules test outside Unity. NOT seen running yet: camera cuts between speakers, where people stand, the new places (outpost, healer, families, quarry gate, western ruins, meeting place).
-- Test: web page with ?dunetest, SendMessage("TestBridge","Run","step <id>") jumps to a story step (ids in StoryFlow.cs).
+- Task: T83, T86, T87, T88
+- What was done: every finished Duet pack is installed; home interior, own camp site, parcel and lantern on Sora. Cloud result: see CHANGELOG. NOT seen running yet: all of this and the whole story of T82-T84.
+- Test: web page with ?dunetest, SendMessage("TestBridge","Run","step <id>") jumps to a story step (ids in StoryFlow.cs); "near HomeDoor" stands at the home door.
 - Interface (T81): colours, letters and icons live in Assets/Scripts/UI/Ui.cs; title and pause in GameMenu.cs; art and licences in Assets/Art/Ui. The icon credit must stay in the game. Test page with title: ?dunetest&dunetitle.
 - Test trap: in the headless test browser the frame rate halves after the first key press. Run document.exitPointerLock() before measuring.
+- Builder trap: saving a generated material under the same name twice deletes the first one. One name per use.
 
 ## Next step
 T85: watch every story step and the ending in the web build ("step <id>", "film"), fix what looks wrong.

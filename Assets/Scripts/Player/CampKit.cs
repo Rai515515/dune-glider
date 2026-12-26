@@ -11,6 +11,7 @@ namespace DuneGlider.Player
         public GameObject template;         // hidden tent made by ProgressionBuilder
         public float maxSlope = 14f;        // degrees
         public float ahead = 5f;            // m in front of Sora
+        public const string LooseThing = "CampSet_";   // parts of the camp with this name start stand on the sand by themselves
 
         GameObject current;
 
@@ -46,6 +47,13 @@ namespace DuneGlider.Player
             current.name = "PlayerCamp";
             current.transform.position = new Vector3(p.x, ground + template.transform.position.y, p.z);
             current.transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y + 180f, 0f) * template.transform.rotation;
+            foreach (Transform thing in current.transform)
+            {
+                if (!thing.name.StartsWith(LooseThing)) continue;
+                Vector3 at = thing.position;
+                at.y = terrain.SampleHeight(at) + terrain.transform.position.y + 0.02f;
+                thing.position = at;
+            }
             current.SetActive(true);
             var interactor = GetComponent<PlayerInteractor>();
             if (interactor != null) interactor.Refresh();

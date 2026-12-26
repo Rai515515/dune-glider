@@ -78,7 +78,7 @@ namespace DuneTools
 
             // Both sides rebuild the causeway together.
             Vector2 stone = StoryBuilder.Outpost + new Vector2(-3f, -12f);
-            Quiet(t, "Peace_Rebel", TownA, stone + new Vector2(-3.4f, 1.5f), stone, JobBook.WelcomeId);
+            Quiet(t, "Peace_Rebel", StoryBuilder.RebelArt, stone + new Vector2(-3.4f, 1.5f), stone, JobBook.WelcomeId);
             Quiet(t, "Peace_Guard", ArtLookup.CityGuard, stone + new Vector2(3.4f, 1f), stone, JobBook.WelcomeId);
             Quiet(t, "Peace_Helper", TownC, stone + new Vector2(0.5f, 3.6f), stone, JobBook.WelcomeId);
             Quiet(t, "Gate_Porter", TownA, Gate + Out * 11f - Side * 4f, Gate + Out * 9f - Side * 7f, JobBook.WelcomeId);

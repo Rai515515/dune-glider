@@ -18,7 +18,7 @@ namespace DuneGlider.Courier
     public static class StoryFlow
     {
         public const string Outpost = "outpost", Field = "field", Evac = "evac", Quarry = "quarry", West = "west", Centre = "centre",
-            Stranded = "stranded", GuideId = "war_guide";
+            Stranded = "stranded", GuideId = "war_guide", LanternId = "war_lantern";
 
         static StoryStep Scene(int chapter, string id, string who, string[] lines, string goal, string card = null, bool black = false)
         {

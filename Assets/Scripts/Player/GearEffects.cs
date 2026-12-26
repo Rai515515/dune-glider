@@ -61,7 +61,8 @@ namespace DuneGlider.Player
 
         void UpdateLantern()
         {
-            bool on = clock != null && courier.Data.Has(ItemBook.Lantern) && DayClock.IsNight(clock.Hour);
+            bool on = clock != null && CargoLook.ShowLantern(courier.Data) &&
+                      (DayClock.IsNight(clock.Hour) || CargoLook.IsGuideLight(courier.CurrentJob));   // T88: the families follow it
             if (on && lantern == null)
             {
                 var go = new GameObject("Lantern");

@@ -13,7 +13,7 @@ namespace DuneGlider.World
         {
             "CityPlasterA", "CityPlasterB", "CityPlasterC", "CityWood", "CityCloth", "CityProps",
             "CampCloth", "CampProps", "RockStrata", "RockTop", "PalmBark", "PalmHair", "SandGround",
-            "OasisProps", "HomePlaster", "HomeProps", "HomeCloth"
+            "OasisProps", "HomePlaster", "HomeProps", "HomeCloth", "ItemsA", "ItemsB"
         };
 
         static readonly int[] VariantMix = { 0, 1, 2, 0, 2, 1, 2, 0, 1, 0, 1, 2, 1, 0, 2 };

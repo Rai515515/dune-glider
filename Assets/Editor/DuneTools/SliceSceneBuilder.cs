@@ -193,11 +193,16 @@ namespace DuneTools
             return new Vector3(x, y + above, z);
         }
 
+        internal static Material Flame(string name)    // saving a material again deletes the first one, so one name per use
+        {
+            return FxArt.Soft(Folder, name, "Universal Render Pipeline/Particles/Unlit",
+                new Color(1.8f, 1.35f, 0.9f, 0.85f), FxArt.Puff(Folder));
+        }
+
         // T77: every campfire burns.
         static void LightFires()
         {
-            var flame = FxArt.Soft(Folder, "CampFlame", "Universal Render Pipeline/Particles/Unlit",
-                new Color(1.8f, 1.35f, 0.9f, 0.85f), FxArt.Puff(Folder));
+            var flame = Flame("CampFlame");
             foreach (var name in new[] { "Campfire", "GuildCampfire", "CampProp_Rebel_Fire" })
             {
                 var logs = GameObject.Find(name);

@@ -133,7 +133,7 @@ namespace DuneTools
                 }
                 string meshBase = ArtRules.StripLod(mesh != null ? mesh.name : r.name);
                 string picked = ArtRules.PickMaterial(mats.Keys, fbxBase, meshBase);
-                Material mat = picked != null ? mats[picked] : null;
+                Material mat = meshBase == "PoolWater_Well" ? TroughWater() : picked != null ? mats[picked] : null;
                 if (mat == null)
                 {
                     Debug.LogWarning("[ArtLookup] NO MATERIAL " + artPath + " renderer=" + r.name +
@@ -147,6 +147,19 @@ namespace DuneTools
                 assigned++;
             }
             Debug.Log("[ArtLookup] materials " + assigned + "/" + renderers + " " + artPath);
+        }
+
+        // T86: the well's trough water comes without a texture set.
+        static Material TroughWater()
+        {
+            const string path = DesertTerrainBuilder.Folder + "/TroughWater.mat";
+            var water = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (water != null) return water;
+            TestSceneBuilder.EnsureFolder(DesertTerrainBuilder.Folder);
+            water = SceneCommon.Lit(DesertTerrainBuilder.Folder, "TroughWater", new Color(0.10f, 0.27f, 0.32f));
+            water.SetFloat("_Smoothness", 0.85f);
+            EditorUtility.SetDirty(water);
+            return water;
         }
 
         // T49: keep imported LODGroups enabled; if the model only has *_LODn renderers, add ArtLod.
