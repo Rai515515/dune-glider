@@ -1,0 +1,34 @@
+2026-12-26T15:49:40.9439655Z [UnityConnectServicesConfig] "clientConnectTimeoutSec" was overridden with "5"
+2026-12-26T15:49:40.9440370Z [UnityConnectServicesConfig] "clientHandshakeTimeoutSec" was overridden with "10"
+2026-12-26T15:49:40.9442203Z     "entitlementCacheTimeoutInSeconds": 60,
+2026-12-26T15:49:40.9442512Z     "clientConnectTimeoutSec": 5,
+2026-12-26T15:49:40.9442899Z     "clientHandshakeTimeoutSec": 10,
+2026-12-26T15:49:40.9443194Z     "clientResolveEntitlementsTimeoutSec": 30,
+2026-12-26T15:49:40.9443528Z     "clientUpdateLicenseTimeoutSec": 30,
+2026-12-26T15:49:40.9523057Z [UnityConnectServicesConfig] "clientConnectTimeoutSec" was overridden with "5"
+2026-12-26T15:49:40.9523873Z [UnityConnectServicesConfig] "clientHandshakeTimeoutSec" was overridden with "10"
+2026-12-26T15:49:40.9526593Z     "entitlementCacheTimeoutInSeconds": 60,
+2026-12-26T15:49:40.9527022Z     "clientConnectTimeoutSec": 5,
+2026-12-26T15:49:40.9527411Z     "clientHandshakeTimeoutSec": 10,
+2026-12-26T15:49:40.9527841Z     "clientResolveEntitlementsTimeoutSec": 30,
+2026-12-26T15:49:40.9528272Z     "clientUpdateLicenseTimeoutSec": 30,
+2026-12-26T15:49:55.6203326Z Assets/Scripts/UI/PeopleShoot.cs(157,23): error CS0103: The name 'ScreenCapture' does not exist in the current context
+2026-12-26T15:49:55.6477917Z Assets/Scripts/UI/PeopleShoot.cs(157,23): error CS0103: The name 'ScreenCapture' does not exist in the current context
+2026-12-26T15:49:55.6994099Z Assets/Scripts/UI/PeopleShoot.cs(157,23): error CS0103: The name 'ScreenCapture' does not exist in the current context
+2026-12-26T15:49:55.7446408Z Build failed, with exit code 1
+2026-12-26T15:49:56.3085851Z [UnityConnectServicesConfig] "clientConnectTimeoutSec" was overridden with "5"
+2026-12-26T15:49:56.3086733Z [UnityConnectServicesConfig] "clientHandshakeTimeoutSec" was overridden with "10"
+2026-12-26T15:49:56.3089480Z     "entitlementCacheTimeoutInSeconds": 60,
+2026-12-26T15:49:56.3089954Z     "clientConnectTimeoutSec": 5,
+2026-12-26T15:49:56.3090398Z     "clientHandshakeTimeoutSec": 10,
+2026-12-26T15:49:56.3090921Z     "clientResolveEntitlementsTimeoutSec": 30,
+2026-12-26T15:49:56.3091446Z     "clientUpdateLicenseTimeoutSec": 30,
+2026-12-26T15:49:56.3226956Z [UnityConnectServicesConfig] "clientConnectTimeoutSec" was overridden with "5"
+2026-12-26T15:49:56.3227724Z [UnityConnectServicesConfig] "clientHandshakeTimeoutSec" was overridden with "10"
+2026-12-26T15:49:56.3230046Z     "entitlementCacheTimeoutInSeconds": 60,
+2026-12-26T15:49:56.3230491Z     "clientConnectTimeoutSec": 5,
+2026-12-26T15:49:56.3230941Z     "clientHandshakeTimeoutSec": 10,
+2026-12-26T15:49:56.3231441Z     "clientResolveEntitlementsTimeoutSec": 30,
+2026-12-26T15:49:56.3231899Z     "clientUpdateLicenseTimeoutSec": 30,
+2026-12-26T15:49:58.8381551Z Please note that the exit code is not very descriptive.
+2026-12-26T15:49:59.0674031Z ##[error]Build failed with exit code 1
