@@ -10,7 +10,7 @@ T64-T84 and T86-T88 done in code. T82 = the final story (6 chapters). T49 still 
 - Date: 2026-12-26
 - Tool: claude (cloud chat)
 - Task: T83, T86, T87, T88
-- What was done: every finished Duet pack is installed; home interior, own camp site, parcel and lantern on Sora. Cloud result: see CHANGELOG. NOT seen running yet: all of this and the whole story of T82-T84.
+- What was done: every finished Duet pack is installed; home interior, own camp site, parcel and lantern on Sora. Cloud PASS (c100403). NOT seen running yet: all of this and the whole story of T82-T84.
 - Test: web page with ?dunetest, SendMessage("TestBridge","Run","step <id>") jumps to a story step (ids in StoryFlow.cs); "near HomeDoor" stands at the home door.
 - Interface (T81): colours, letters and icons live in Assets/Scripts/UI/Ui.cs; title and pause in GameMenu.cs; art and licences in Assets/Art/Ui. The icon credit must stay in the game. Test page with title: ?dunetest&dunetitle.
 - Test trap: in the headless test browser the frame rate halves after the first key press. Run document.exitPointerLock() before measuring.
