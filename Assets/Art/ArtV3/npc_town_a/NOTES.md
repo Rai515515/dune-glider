@@ -10,3 +10,7 @@
 - qa_art PASS (2 fix rounds: bare arms added, the old body has no arm skin; dark painted beard area on the jaw removed).
 - Weak: arms are smooth skin tubes (no veins or elbow crease); a thin dark painted band shows just under the headcloth edge;
   the shoulder pad stands a little off the shoulder in T-pose.
+
+
+## Head and hair upgrade (26 Dec)
+Head, hair, brows, beard and eyes now come from Quaternius Universal Base Characters (CC0). Body, clothes, gear, skeleton and bone names are unchanged. Blendshape names are unchanged; MouthOpen shows a dark mouth, no teeth. Skin, Hair and Eye textures are new; the other textures are the same files.
