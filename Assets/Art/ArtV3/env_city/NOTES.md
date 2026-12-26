@@ -122,3 +122,10 @@ Mesh names start with the set name; the game picks the longest matching set.
 - ArchPassage: 4 m wide, 4.5 m high, 0.7 m deep mud arch, 2.7 m opening, exposed brick ring and patch, beams through the top, lamp hook, stone footings. Ends are flat to butt against two houses.
 - RubbleCorner: L-shaped broken wall stub with jagged tops, fallen bricks, stones, a fallen beam, sand drifted into the corner.
 - Weak (honest): trough stone texture reads like crazy paving, arch bricks sit loosely, standing firewood bundle reads like one post from afar.
+
+## 6.6 props _v2 (24 Dec polish)
+- JarGroup: the broken jar is now an outer wall only, broken jaggedly and given a real 14 mm wall, so the break shows its thickness; shards are smaller-radius curved pieces, 17 mm thick, with ragged outlines. 1,344 / 672 / 267.
+- ClothLine: garments have 8 x 10 rows (was 5 x 7) with vertical pleats from the rope, a wavy hem and sleeves that blend into the body (no hard steps). 1,176 / 586 / 252. qa only flags the rope cell shadow map (not delivered).
+- Bench: three patches where the plaster fell off show rows of bricks standing proud; cushion is rounder with a tie dent and pinched corners. 860 / 430 / 171.
+- CrateStack: the sleeping cat uses the sandy sack cell instead of the dark iron cell (it read as a dark ring from far). 1,262 / 630 / 191.
+Weak: clothes still fairly flat seen from the side; the cat is a pale smooth ring up close.

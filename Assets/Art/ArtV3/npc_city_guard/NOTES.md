@@ -32,3 +32,7 @@ at the belt, round shield on his back.
 
 ## _v2 fixes
 - v2 (Dec 23): back-hem streak fixed. Cuff bands on the shins had been tied to the skirt swing bones, so they stayed behind and stretched to the foot when a leg lifted; they now follow the leg.
+
+
+## Head and hair upgrade (26 Dec)
+Head, hair, brows, beard and eyes now come from Quaternius Universal Base Characters (CC0). Body, clothes, gear, skeleton and bone names are unchanged. Blendshape names are unchanged; MouthOpen shows a dark mouth, no teeth. Skin, Hair and Eye textures are new; the other textures are the same files.

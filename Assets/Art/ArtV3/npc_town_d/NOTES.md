@@ -11,3 +11,7 @@
 - qa_art PASS (2 fix rounds: shawl rebuilt as a drape, it read as a hard cap with a flat board; tunic waist widened).
 - Weak: two small spots at the lower back where the trousers show through the tunic; the shawl has one swing chain, not 2-3;
   the hand wraps are the old fingerless glove shape (this body has no palm skin under them).
+
+
+## Head and hair upgrade (26 Dec)
+Head, hair, brows, beard and eyes now come from Quaternius Universal Base Characters (CC0). Body, clothes, gear, skeleton and bone names are unchanged. Blendshape names are unchanged; MouthOpen shows a dark mouth, no teeth. Skin, Hair and Eye textures are new; the other textures are the same files.

@@ -56,3 +56,18 @@ Built by `scripts/env_oasis.py` (build | bake | render). Fronds and reeds are so
 - PoolBank: outer edge slopes to 0.4 m BELOW ground all round. **Terrain must be lowered 1 m under the pool.**
 - PoolWater: UVs 1 per 2 m, vertex colour green = depth (0 at the shore, 1 deep). Material name PoolWater for the coder's water shader.
 Weak: pool outline close to an oval (the kidney notch is small); GrassTuftB reads thin from close.
+
+## Palms _v2 (24 Dec polish)
+- All three: fronds keep their arch and then fall softly at the tip; leaflets lift near the stem and hang down toward the tip (no more bottle-brush). Wider fronds.
+- PalmTall: 44 fronds (was 34), crown 4.9 x 5.1 m, 9.2 m tall above ground; 3,876 / 1,743 / 517 tris.
+- PalmLeaning: 36 fronds (was 28); exposed roots start inside the trunk flare, spread unevenly, differ in length and thickness and dive into the sand; 3,336 / 1,429 / 421.
+- PalmYoung: leaf bases are curved boots wrapped round the trunk (were flat planks); fronds a bit lower, 2.6 m; 2,056 / 751 / 213.
+- Same sets (PalmBark_v2, PalmHair, OasisProps), no texture change.
+Weak: date bunches still read like cones; young palm bare stems show between fronds.
+
+## Well _v2 (24 Dec polish)
+- Bucket: soft leather look: 16 sides, sagging creases, one side caved in, a sewn seam ridge, rope sewn round the rolled rim.
+- Trough water: separate mesh PoolWater_Well_LOD0/1/2 (48 tris) with material PoolWater, so your pool water shader works on it; 7.5 cm under the rim, tiny ripple, vertex colour green = depth like PoolWater. The trough floor under it is dark mud. qa_art flags this mesh because PoolWater has no texture set (same as PoolWater.fbx).
+- Fixed: one trough wall had UVs running into the dark cell (it showed blue-black).
+- OasisProps_Well 4,024 / 2,012 / 803 tris.
+Weak: well stones still one pale tone.

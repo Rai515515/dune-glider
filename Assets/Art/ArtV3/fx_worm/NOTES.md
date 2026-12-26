@@ -14,3 +14,9 @@
 - Set SandGround (2048, 3 m repeat, wind ripples, dune colour 214,170,118). UV = world X/Y / 3 m, so it lines up with ground using the same set.
 - Clip Ridge_Loop 2 s (30 fps, loops): a swell runs from front to tail, the front pushes a little. Move the whole object with the worm in code.
 - The old SandRidge (creature_worm, pack 3) is retired.
+
+## SandBurst _v2 (24 Dec polish)
+- Sheets spread further apart (start radius 0.9 / 2.3 / 3.6 m, lean 10 / 26 / 40 deg), 4 torn vertical gaps per sheet up to 45-80% of its height, more holes: you see air and the sheet behind from every side. Now 20 x 19 m wide, 11 m tall.
+- Clumps are clusters of 5 faceted chunks plus 5 loose crumbs each (flat shading), not round lumps.
+- 2,368 tris. qa_art only flags the missing LODs (book: none needed).
+Weak: the torn gaps are clean-edged, a bit like cut paper up close.

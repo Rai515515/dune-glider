@@ -8,3 +8,10 @@
 - fbx/SafeRockShelf_Collider.fbx: mesh SafeRockShelf_Collider, 584 tris, smooth top, sloped rim, simple blocks around the boulder groups. No material.
 - textures/RockStrata_* here is only a local copy for checks; the game uses the shared one in env_rocks (not in the zip).
 - DELETE OLD FILES: last night's set SafeRockShelf_Edge (and any other SafeRockShelf_* sets) with the old SafeRockShelf.fbx.
+
+## SafeRockShelf _v2 (24 Dec polish)
+- Plates are uneven: heights vary by up to 20 cm, tilts up to 4.5 deg, tops slightly warped, 3 in 10 have one edge heaved up, chamfers vary. Walkable top stays 0.31-0.84 m.
+- RockTop texture less clean: dark desert-varnish stains, dark speckle, darker crack lips, rusty blotches.
+- Boulders are broken blocks (cut by 16 random flat faces, flat shaded) instead of rounded loaves; 3 broken rubble chunks at the foot of each.
+- 10,008 / 5,002 / 1,984 tris (max 14,000). Collider rebuilt, 584 tris.
+Weak: pavement still reads pale in noon light; fins unchanged.

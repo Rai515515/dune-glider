@@ -10,3 +10,7 @@
 - qa_art PASS (1 fix round: LOD1 trimmed under 9,000).
 - Weak: built on the same garments as the OasisElder, so the outline is close to his from far away (colours differ);
   the white beard reads as a solid block at close range.
+
+
+## Head and hair upgrade (26 Dec)
+Head, hair, brows, beard and eyes now come from Quaternius Universal Base Characters (CC0). Body, clothes, gear, skeleton and bone names are unchanged. Blendshape names are unchanged; MouthOpen shows a dark mouth, no teeth. Skin, Hair and Eye textures are new; the other textures are the same files.

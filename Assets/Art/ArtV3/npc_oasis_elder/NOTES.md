@@ -17,3 +17,7 @@
   shared CityProps map (AO maps are not delivered).
 - Weak: the head wrap reads as a close cap more than a wide wrap; the beard sides sit a little proud of the cheek in side view;
   the cloudy eye only reads up close (by design, a milky film, not a white ball).
+
+
+## Head and hair upgrade (26 Dec)
+Head, hair, brows, beard and eyes now come from Quaternius Universal Base Characters (CC0). Body, clothes, gear, skeleton and bone names are unchanged. Blendshape names are unchanged; MouthOpen shows a dark mouth, no teeth. Skin, Hair and Eye textures are new; the other textures are the same files.

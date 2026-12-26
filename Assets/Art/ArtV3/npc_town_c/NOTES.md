@@ -10,3 +10,7 @@
 - qa_art PASS (2 fix rounds: rounder body, apron colour warmed from stark white).
 - Weak: the apron's side edges step a little at close range; the bib stands slightly off the chest in side view;
   the hand wraps are the old fingerless glove shape recoloured.
+
+
+## Head and hair upgrade (26 Dec)
+Head, hair, brows, beard and eyes now come from Quaternius Universal Base Characters (CC0). Body, clothes, gear, skeleton and bone names are unchanged. Blendshape names are unchanged; MouthOpen shows a dark mouth, no teeth. Skin, Hair and Eye textures are new; the other textures are the same files.

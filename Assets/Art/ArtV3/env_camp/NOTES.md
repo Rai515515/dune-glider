@@ -55,3 +55,9 @@ Shared sets only (CampCloth, CampProps); WindScreen's sand bank uses SandGround 
 - Banner: rust cloth, cream chevrons as painted strips 4 mm off the cloth (uneven edges), tattered bottom, 6 loops, rope grip, 3 guy ropes with pegs, base stones. Wind 0 at the bar to 1 at the bottom. WEAK only by the AO-map check (CampProps rope cell); AO maps are not delivered.
 - WindScreen: 6 crooked stakes of different heights, 5 woven mats bulging to +Y (wind from -Y), middle mat torn and mended with a leather patch and stitches, laced to the stakes, sand bank 27 cm high on the -Y side sinking below ground at its edges.
 Weak: tent peaks a little regular; seats on the campfire read grey; mats look like plain cloth from close.
+
+## CheckpointTent _v2 (24 Dec polish)
+- Seams: deeper sewn grooves (14 mm) plus a dark 5 cm stitched strip over each of the 8 seams, standing 6 mm off the cloth: visible from 10 m.
+- 5 sewn-on patches (3 dark goat-hair, 2 faded red) on both roof panels, 20-50 cm, slightly skewed. The old light patch that read as a highlight is gone.
+- 5,382 / 2,690 / 1,052 tris (max 8,000), same Camp sets.
+Weak: stone ring and pennant unchanged.

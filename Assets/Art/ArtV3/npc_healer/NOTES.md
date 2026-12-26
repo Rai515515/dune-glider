@@ -11,3 +11,7 @@
 - qa_art PASS (2 fix rounds: shawl rebuilt, it read as a square bib in front).
 - Weak: the hair reads more as a tight cap with a bun than loose hair; the hand wraps are the old fingerless glove shape
   (this body has no palm skin under them); the robe is one layer with a trim, not separate layered robes.
+
+
+## Head and hair upgrade (26 Dec)
+Head, hair, brows, beard and eyes now come from Quaternius Universal Base Characters (CC0). Body, clothes, gear, skeleton and bone names are unchanged. Blendshape names are unchanged; MouthOpen shows a dark mouth, no teeth. Skin, Hair and Eye textures are new; the other textures are the same files.
