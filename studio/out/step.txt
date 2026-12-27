@@ -1,0 +1,76 @@
+++ id -u
+++ id -g
++ sudo chown -R 1001:1001 build
++ ls -la build/StandaloneLinux64
+total 50480
+drwxr-xr-x 4 runner runner     4096 Dec 27 05:08 .
+drwxr-xr-x 3 runner runner     4096 Dec 27 05:05 ..
+-rwxr-xr-x 1 runner runner     4824 Dec 27 05:08 Studio.x86_64
+drwxr-xr-x 3 runner runner     4096 Dec 27 05:08 Studio_BackUpThisFolder_ButDontShipItWithYourGame
+drwxr-xr-x 6 runner runner     4096 Dec 27 05:08 Studio_Data
+-rwxr-xr-x 1 runner runner 51529616 Dec 27 05:08 UnityPlayer.so
+-rw-r--r-- 1 runner runner     4885 Dec 27 05:07 import_report.txt
+-rwxr-xr-x 1 runner runner    45536 Dec 27 05:08 libdecor-0.so.0
+-rwxr-xr-x 1 runner runner    69664 Dec 27 05:08 libdecor-cairo.so
++ sudo apt-get update -qq
++ sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+++ find build -maxdepth 3 -name 'Studio*' -type f -perm -u+r
+++ grep -v '\.so$'
+++ head -1
++ exe=build/StandaloneLinux64/Studio.x86_64
++ chmod +x build/StandaloneLinux64/Studio.x86_64
++ timeout 1500 xvfb-run -a -s '-screen 0 1280x1024x24' build/StandaloneLinux64/Studio.x86_64 -force-glcore -screen-fullscreen 0 -screen-width 720 -screen-height 960 -peopleshoot /home/runner/work/dune-glider/dune-glider/out -logFile /home/runner/work/dune-glider/dune-glider/out/player.log
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-entities-archetype-allocator-budget=16777216"
+    "memorysetup-entities-query-allocator-budget=16777216"
+    "memorysetup-temp-allocator-size-preload-manager=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=4194304"
+    "memorysetup-bucket-allocator-block-count=1"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=4194304"
+    "memorysetup-profiler-bucket-allocator-block-count=1"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=4194304"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+PlayerPrefs - Creating folder: /home/runner/.config/unity3d/unknown
+CreateDirectory '/home/runner/.config/unity3d/unknown' failed:  (current dir: /home/runner/work/dune-glider/dune-glider/build/StandaloneLinux64)
+PlayerPrefs - Creating folder: /home/runner/.config/unity3d/unknown/unknown
+CreateDirectory '/home/runner/.config/unity3d/unknown' failed:  (current dir: /home/runner/work/dune-glider/dune-glider/build/StandaloneLinux64)
+Unable to load player prefs
+++ dirname build/StandaloneLinux64/Studio.x86_64
++ cp build/StandaloneLinux64/import_report.txt out/
