@@ -47,6 +47,8 @@ namespace DuneGlider.UI
                 var lodGroup = p.GetComponentInChildren<LODGroup>(true);
                 if (lodGroup) lodGroup.enabled = false;
                 report.AppendLine("== " + p.name);
+                // Close-ups: without this, Unity skips meshes whose T-pose bounds are off screen (lowered hands).
+                foreach (var r in p.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.updateWhenOffscreen = true;
 
                 Lod(p, 0);
                 Pose(anim, clips[0], 0.2f);
@@ -59,7 +61,7 @@ namespace DuneGlider.UI
                 yield return Shot(p.name + "_3blink", h + new Vector3(0.28f, 0.02f, 0.82f), h, 28f);
                 Face(p, 0f);
                 Mouth(p, 100f);
-                Vector3 mouth = head.position + Vector3.up * 0.015f;
+                Vector3 mouth = head.position + Vector3.up * -0.055f + Vector3.forward * 0.08f;
                 yield return Shot(p.name + "_3talk", mouth + new Vector3(0.12f, 0f, 0.75f), mouth, 12f);
                 Mouth(p, 0f);
                 yield return Shot(p.name + "_3shut", mouth + new Vector3(0.12f, 0f, 0.75f), mouth, 12f);
