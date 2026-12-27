@@ -1,0 +1,117 @@
+== Sora
+  avatar valid=True humanoid=True
+  human bones mapped=54
+  meshes=22 without material=0 empty bone slots=0
+  triangles LOD0=36141 LOD1=18067 LOD2=7411
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== RegentVael
+  avatar valid=True humanoid=True
+  human bones mapped=54
+  meshes=18 without material=0 empty bone slots=0
+  triangles LOD0=24510 LOD1=12253 LOD2=4896
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== RebelLeader
+  avatar valid=True humanoid=True
+  human bones mapped=52
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=32431 LOD1=16328 LOD2=6709
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== GuildMaster
+  avatar valid=True humanoid=True
+  human bones mapped=55
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=29874 LOD1=15223 LOD2=6206
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== GearSeller
+  avatar valid=True humanoid=True
+  human bones mapped=52
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=30983 LOD1=14953 LOD2=6167
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== FoodSeller
+  avatar valid=True humanoid=True
+  human bones mapped=54
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=31082 LOD1=15112 LOD2=6145
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== CityGuard
+  avatar valid=True humanoid=True
+  human bones mapped=54
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=28952 LOD1=14474 LOD2=5876
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== Villager
+  avatar valid=True humanoid=True
+  human bones mapped=54
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=30209 LOD1=15104 LOD2=6071
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== Healer
+  avatar valid=True humanoid=True
+  human bones mapped=52
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=28144 LOD1=13990 LOD2=5611
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== Scout
+  avatar valid=True humanoid=True
+  human bones mapped=52
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=30058 LOD1=15025 LOD2=6100
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== OasisElder
+  avatar valid=True humanoid=True
+  human bones mapped=54
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=29993 LOD1=14994 LOD2=6003
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== TownA
+  avatar valid=True humanoid=True
+  human bones mapped=54
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=21132 LOD1=10565 LOD2=4068
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== TownB
+  avatar valid=True humanoid=True
+  human bones mapped=54
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=21169 LOD1=10583 LOD2=4078
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== TownC
+  avatar valid=True humanoid=True
+  human bones mapped=52
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=20181 LOD1=10088 LOD2=3880
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== TownD
+  avatar valid=True humanoid=True
+  human bones mapped=52
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=21302 LOD1=10650 LOD2=4104
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== RoyalCaptain
+  avatar valid=True humanoid=True
+  human bones mapped=54
+  meshes=16 without material=0 empty bone slots=0
+  triangles LOD0=24879 LOD1=12601 LOD2=5084
+  blend shapes: Blink_L, Blink_R, BrowsUp, Frown, MouthOpen, MouthPress, Smile, Squint
+  LODGroup=True
+== clips: Rig|Idle_Loop, Rig|Walk_Loop, Rig|Jog_Fwd_Loop, Rig|Idle_Talking_Loop
+== Sora board clips: Board_Air_Loop (humanoid), Board_Land (humanoid), Board_Tuck_Loop (humanoid), Board_CarveRight_Loop (humanoid), Board_Ride_Loop (humanoid), Board_CarveLeft_Loop (humanoid)
+== warnings and errors while importing (2)
+Sora_BoardClips.fbx -> Warning: File 'Sora_BoardClips' has animation import warnings. See Import Messages in Animation Import Settings for more details. 
+OasisElderStaff.fbx -> Error: Rig Error:  Invalid Avatar Rig Configuration. Missing or invalid transform: 	Required human bone 'Hips' not found 
