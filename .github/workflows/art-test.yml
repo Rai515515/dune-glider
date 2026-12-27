@@ -1,0 +1,190 @@
+# ART TEST ONLY: runs on pushes to art-test/** branches. Never runs for main.
+name: Art test
+
+on:
+  push:
+    branches: ['art-test/**']
+
+concurrency:
+  group: unity-personal-license
+  cancel-in-progress: false
+
+jobs:
+  studio:
+    name: People in a photo studio
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: Library
+          key: Library-StandaloneLinux64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-StandaloneLinux64-
+      - uses: game-ci/unity-builder@v6.0.0
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          GAME_CI_UNITY_LICENSING_METHOD: personal
+        with:
+          cliVersion: v0.1.72
+          containerRegistryImageVersion: '4'
+          targetPlatform: StandaloneLinux64
+          buildName: Studio
+          buildMethod: DuneTools.PeopleStudio.Build
+      - name: Photograph everyone
+        run: |
+          mkdir -p out
+          exec > >(tee out/step.txt) 2>&1
+          set -x
+          sudo chown -R "$(id -u):$(id -g)" build
+          ls -la build/*
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
+          exe=$(find build -maxdepth 3 -name 'Studio*' -type f -perm -u+r | grep -v '\.so$' | head -1)
+          chmod +x "$exe"
+          timeout 1500 xvfb-run -a -s "-screen 0 1280x1024x24" "$exe" -force-glcore -screen-fullscreen 0 \
+            -screen-width 720 -screen-height 960 -peopleshoot "$PWD/out" -logFile "$PWD/out/player.log"
+          cp "$(dirname "$exe")/import_report.txt" out/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio
+          path: |
+            out
+            build/StandaloneLinux64/import_report.txt
+          retention-days: 7
+
+  studio-old:
+    needs: studio
+    if: always()
+    name: Same studio with the old art
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put back the people art that is on main
+        run: |
+          git fetch -q --depth 1 origin 2d779e7
+          for d in Assets/Art/ArtV3/sora Assets/Art/ArtV3/npc_*; do
+            git checkout FETCH_HEAD -- "$d" 2>/dev/null || echo "new since then: $d"
+          done
+      - uses: actions/cache/restore@v4
+        with:
+          path: Library
+          key: Library-StandaloneLinux64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-StandaloneLinux64-
+      - uses: game-ci/unity-builder@v6.0.0
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          GAME_CI_UNITY_LICENSING_METHOD: personal
+        with:
+          cliVersion: v0.1.72
+          containerRegistryImageVersion: '4'
+          targetPlatform: StandaloneLinux64
+          buildName: Studio
+          buildMethod: DuneTools.PeopleStudio.Build
+          allowDirtyBuild: true
+      - name: Photograph everyone
+        run: |
+          mkdir -p out
+          exec > >(tee out/step.txt) 2>&1
+          set -x
+          sudo chown -R "$(id -u):$(id -g)" build
+          ls -la build/*
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
+          exe=$(find build -maxdepth 3 -name 'Studio*' -type f -perm -u+r | grep -v '\.so$' | head -1)
+          chmod +x "$exe"
+          timeout 1500 xvfb-run -a -s "-screen 0 1280x1024x24" "$exe" -force-glcore -screen-fullscreen 0 \
+            -screen-width 720 -screen-height 960 -peopleshoot "$PWD/out" -logFile "$PWD/out/player.log"
+          cp "$(dirname "$exe")/import_report.txt" out/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-old
+          path: |
+            out
+            build/StandaloneLinux64/import_report.txt
+          retention-days: 7
+
+  game:
+    name: Game build and photo tour
+    needs: [studio, studio-old]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: Library
+          key: Library-StandaloneLinux64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-StandaloneLinux64-
+      - uses: game-ci/unity-builder@v6.0.0
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          GAME_CI_UNITY_LICENSING_METHOD: personal
+        with:
+          cliVersion: v0.1.72
+          containerRegistryImageVersion: '4'
+          targetPlatform: StandaloneLinux64
+          buildName: DuneGlider
+          buildMethod: DuneTools.CiBuild.Build
+      - name: Photo tour inside the game
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
+          sudo chown -R "$(id -u):$(id -g)" build
+          exe=$(find build -maxdepth 3 -name 'DuneGlider*' -type f | grep -v '\.so$' | head -1)
+          chmod +x "$exe"
+          mkdir -p tour
+          timeout 2400 xvfb-run -a -s "-screen 0 1600x900x24" "$exe" -force-glcore -screen-fullscreen 0 \
+            -screen-width 1280 -screen-height 720 -phototour -phototour-out "$PWD/tour" -logFile "$PWD/tour/player.log" || echo "tour exit $?"
+          ls tour | head -100
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tour
+          path: tour
+          retention-days: 7
+
+  publish:
+    name: Save pictures and reports
+    needs: [studio, studio-old, game]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          path: results
+      - name: Commit results to the art-test-results branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p results
+          command -v mogrify >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick >/dev/null; }
+          find results -name '*.png' -exec mogrify -format jpg -quality 85 {} \; -delete
+          find results -name player.log | while read f; do grep -nE "Exception|Error|error|ArtLookup|Art2|Humanoid" "$f" | grep -v '@' | head -200 > "$f.txt"; rm "$f"; done
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[]|[.id,.name,.conclusion]|@tsv' > results/jobs.tsv
+          grep -v 'Save pictures' results/jobs.tsv | while IFS=$'\t' read -r id name result; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$id/logs" 2>/dev/null \
+              | grep -E "error CS|##\[error\]|BUILD |BUILD FAILED|Exception|ArtLookup\] (NO|PLACE)|art_v3 import|REBUILD ALL|exit code|tour exit|Timeout|timed out" \
+              | grep -v '@' | head -250 > "results/log_$(echo "$name" | tr ' ' '_').txt" || true
+          done
+          cd results
+          git init -q
+          git config user.name "art test"
+          git config user.email "art-test@users.noreply.github.com"
+          git add -A
+          git commit -qm "Art test results for ${GITHUB_SHA::7}"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/art-test-results-${GITHUB_RUN_NUMBER}"
