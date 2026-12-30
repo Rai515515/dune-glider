@@ -129,8 +129,12 @@ jobs:
       - name: Virtual screen and software graphics
         run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglu1-mesa
 
-      - name: Play the story, then the save tests
-        run: bash tools/runtime-test.sh game runtime-results
+      - name: Save and restart tests
+        run: bash tools/runtime-test.sh game runtime-results savetest restart
+
+      - name: Play the whole story
+        if: success() || failure()
+        run: bash tools/runtime-test.sh game runtime-results playtest
 
       - uses: actions/upload-artifact@v4
         if: always()
