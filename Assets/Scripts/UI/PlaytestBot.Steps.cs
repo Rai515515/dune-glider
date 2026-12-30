@@ -66,7 +66,9 @@ namespace DuneGlider.UI
             // 05: exit via the up stairs.
             t = Time.time;
             Transform stairUp = FindTransform("GuildStairUp");
-            if (stairUp != null) yield return GoTo(stairUp.position, 0.8f, 15f);
+            // A player only has to get close enough for the "Go up" prompt (range 2.2 m from the stair).
+            if (stairUp != null) yield return GoTo(stairUp.position, 1.8f, 15f);
+            string inTheWay = stairUp != null ? Between(player.transform.position, stairUp.position) : "no stair";
             yield return new WaitForSeconds(0.35f);
             yield return TapInteract();
             yield return new WaitForSeconds(0.3f);
@@ -74,7 +76,7 @@ namespace DuneGlider.UI
             bool exitOk = player.transform.position.y > floorY + 10f && doorDist < 4.5f;
             yield return Screenshot("05_exit_guild");
             Step("05_exit_guild", exitOk, t, "pos=" + P(player.transform.position) +
-                 " doorDist=" + doorDist.ToString("0.0") + "m");
+                 " doorDist=" + doorDist.ToString("0.0") + "m inTheWay=" + inTheWay);
 
             // 06: leave the city through the gate, reach checkpoint tent A.
             t = Time.time;
@@ -190,6 +192,17 @@ namespace DuneGlider.UI
                  " cargo=" + (courier != null && courier.HasCargo) +
                  " money=" + (courier != null ? courier.Money : 0) +
                  " card=\"" + (card ?? "") + "\"");
+        }
+
+        // Names of solid things on the straight line, to explain a walk that did not arrive.
+        static string Between(Vector3 from, Vector3 to)
+        {
+            Vector3 way = to - from;
+            var names = new System.Text.StringBuilder();
+            foreach (var hit in Physics.RaycastAll(from, way.normalized, way.magnitude, ~0, QueryTriggerInteraction.Ignore))
+                if (!hit.transform.CompareTag("Player"))
+                    names.Append(hit.collider.name).Append('@').Append(hit.distance.ToString("0.0")).Append(' ');
+            return names.Length == 0 ? "nothing" : names.ToString();
         }
 
         static string T(float seconds) { return seconds.ToString("0.0") + "s"; }

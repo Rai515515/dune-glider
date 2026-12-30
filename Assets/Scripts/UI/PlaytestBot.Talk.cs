@@ -96,26 +96,22 @@ namespace DuneGlider.UI
             }
         }
 
-        // Taps through every box. "shot" takes one picture while the first box is up.
+        // Taps through the box that is open now, and only that one: on a slow machine the next scene can
+        // start between two taps, and it has to be read as its own step. "shot" takes one picture.
         IEnumerator ReadAll(string shot = null)
         {
             heard.Clear();
-            string[] last = null;
-            float end = Time.realtimeSinceStartup + 180f;
-            while (DialogueBox.Talking && Time.realtimeSinceStartup < end)
+            var lines = DialogueBox.Lines;
+            if (lines == null) yield break;
+            heard.AddRange(lines);
+            if (shot != null)
             {
-                var lines = DialogueBox.Lines;
-                if (lines != last)
-                {
-                    last = lines;
-                    heard.AddRange(lines);
-                    if (shot != null)
-                    {
-                        yield return new WaitForSecondsRealtime(0.5f);
-                        yield return Shot(shot);
-                        shot = null;
-                    }
-                }
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Shot(shot);
+            }
+            float end = Time.realtimeSinceStartup + 180f;
+            while (DialogueBox.Lines == lines && Time.realtimeSinceStartup < end)
+            {
                 string who = DialogueBox.Unseen;
                 if (who != null && !unseen.Contains(who)) unseen.Add(who);
                 yield return TapInteract();
@@ -141,7 +137,7 @@ namespace DuneGlider.UI
         // Nothing open and no banner in the way.
         IEnumerator Idle()
         {
-            if (DialogueBox.Talking) yield return ReadAll();
+            for (int i = 0; i < 5 && DialogueBox.Talking; i++) yield return ReadAll();
             if (ChoiceMenu.IsOpen) ChoiceMenu.Choose(ChoiceMenu.Rows.Count - 1);
             yield return Until(() => !DialogueBox.IsOpen && !ActCard.BannerOpen, 40f);
         }

@@ -12,10 +12,18 @@ exe="${data%_Data}"; [ -f "$exe" ] || exe="$exe.x86_64"
 chmod +x "$exe"
 
 status=0
-# note <name> <notice|error> <file>: one annotation with the file's text (GitHub wants new lines as %0A).
+# note <name> <notice|error> <file>: the file's text as annotations (GitHub wants new lines as %0A, and cuts
+# one message at about 4000 characters, so long files are posted in parts).
 note() {
   [ -n "${GITHUB_ACTIONS:-}" ] && [ -s "$3" ] || return 0
-  echo "::$2 title=$1::$(head -c 60000 "$3" | sed 's/%/%25/g; s/\r//g' | awk '{printf "%s%%0A", $0}')"
+  local parts part n=0
+  parts="$(mktemp -d)"
+  sed 's/\r//g' "$3" | split -C 3000 - "$parts/p"
+  for part in "$parts"/p*; do
+    n=$((n + 1)); [ "$n" -le 6 ] || break
+    echo "::$2 title=$1 $n::$(sed 's/%/%25/g' "$part" | awk '{printf "%s%%0A", $0}')"
+  done
+  rm -rf "$parts"
 }
 
 # run <result folder name> <time limit> <bot arguments...>. The report decides, so a planned kill still passes.
