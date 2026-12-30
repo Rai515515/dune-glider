@@ -75,10 +75,15 @@ namespace DuneGlider.UI
                     Place(Beside(first.position, way * 3f));
                 }
                 float far = 0f;
-                foreach (var p in families.people) far = Mathf.Max(far, FlatDist(p.position, player.transform.position));
+                Transform straggler = first;
+                foreach (var p in families.people)
+                {
+                    float d = FlatDist(p.position, player.transform.position);
+                    if (d > far) { far = d; straggler = p; }
+                }
                 Vector3 ahead = Flat(families.gate - player.transform.position);
-                if (far > 24f) Place(Beside(first.position, way * 3f));
-                else if (far < 12f && ahead.magnitude > 2f)    // GoTo gets itself unstuck
+                if (far > families.seesLight - 2f) Place(Beside(straggler.position, way * 3f));    // go back for them
+                else if (ahead.magnitude > 2f)    // GoTo gets itself unstuck
                     yield return GoTo(player.transform.position + ahead.normalized * Mathf.Min(6f, ahead.magnitude), 1f, 5f);
                 else Halt();
                 yield return null;
@@ -88,7 +93,14 @@ namespace DuneGlider.UI
             Time.timeScale = StoryScale;
             Step("family_escort", blocked && Families.Safe && killed && keptAfterDeath, start,
                 "blockedWithoutThem=" + blocked + " safe=" + Families.Safe + " midwayDeathKeptCargo=" + keptAfterDeath +
-                " wormDeaths=" + deaths);
+                " wormDeaths=" + deaths + " fromGate=" + FromGate(families));
+        }
+
+        static string FromGate(Families families)
+        {
+            string s = "";
+            foreach (var p in families.people) s += FlatDist(p.position, families.gate).ToString("0") + "m ";
+            return s;
         }
 
         IEnumerator Ending()

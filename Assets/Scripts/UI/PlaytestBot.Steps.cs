@@ -87,13 +87,20 @@ namespace DuneGlider.UI
             yield return GoTo(new Vector3(outside.x, 0f, outside.y), 3f, 30f);
             Transform tentA = FindTransform("CheckpointTent_A");
             Vector3 tentPos = tentA != null ? tentA.position : new Vector3(650f, 0f, 650f);
-            yield return GoTo(tentPos + new Vector3(6f, 0f, 6f), 1.5f, 100f);
+            // In short legs, noting where Sora is after each, so a walk that fails says where it stuck.
+            string trail = "";
+            for (int leg = 0; leg < 10 && FlatDist(player.transform.position, tentPos) > 11f; leg++)
+            {
+                yield return GoTo(tentPos + new Vector3(6f, 0f, 6f), 1.5f, 15f);
+                trail += P(player.transform.position);
+            }
             yield return new WaitForSeconds(0.2f);
             float tentDist = FlatDist(player.transform.position, tentPos);
             bool onSafe = SafeZoneQuery.OnSafeRock(player.transform.position);
             bool tentOk = tentA != null && tentDist <= 13f && onSafe;
             yield return Screenshot("06_checkpoint_tent_a");
-            Step("06_reach_tent_a", tentOk, t, "tentDist=" + tentDist.ToString("0.0") + "m safe=" + onSafe);
+            Step("06_reach_tent_a", tentOk, t, "tentDist=" + tentDist.ToString("0.0") + "m safe=" + onSafe +
+                 (tentOk ? "" : " trail=" + trail + " inTheWay=" + Between(player.transform.position, tentPos)));
 
             // 07: enter worm territory until warning levels 1, 2, 3 and 4 all fire.
             t = Time.time;
@@ -168,7 +175,7 @@ namespace DuneGlider.UI
             }
             Vector3 leaderTarget = leader != null ? leader.position + new Vector3(0.5f, 0f, -2.3f)
                                                    : new Vector3(1252f, 0f, 1250f);
-            yield return GoTo(leaderTarget, 1.0f, 55f);
+            yield return GoTo(leaderTarget, 0.5f, 55f);    // he can be spoken to from about 3 m
             yield return new WaitForSeconds(0.35f);
             float leaderDist = leader != null ? FlatDist(player.transform.position, leader.position) : 999f;
             bool nearLeader = leader != null && leaderDist <= 3f;

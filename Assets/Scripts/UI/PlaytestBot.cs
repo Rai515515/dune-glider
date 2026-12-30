@@ -170,10 +170,10 @@ namespace DuneGlider.UI
                     stuck++;
                     reader.touchJumpFrame = Time.frameCount + 1;
                     sideSign = (stuck % 2 == 1) ? 1f : -1f;
-                    sideUntil = Time.time + 1.4f;
+                    sideUntil = Time.time + Mathf.Min(1.4f + 0.6f * (stuck - 1), 5f);
                     progressAt = Time.time;
                 }
-                if (Time.time < sideUntil) d = Quaternion.Euler(0f, sideSign * 50f, 0f) * d;
+                if (Time.time < sideUntil) d = Quaternion.Euler(0f, sideSign * (stuck > 2 ? 90f : 50f), 0f) * d;
                 Aim(d, run && dist > 5f, true);
                 if (Vector3.Distance(p, last) > 1.5f) { last = p; progressAt = Time.time; }
                 yield return null;
