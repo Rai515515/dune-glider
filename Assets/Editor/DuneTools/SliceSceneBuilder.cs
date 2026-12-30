@@ -29,6 +29,7 @@ namespace DuneTools
             if (data == null) throw new System.Exception("[DuneTools] FAIL: terrain data not found");
             var terrain = Terrain.CreateTerrainGameObject(data).GetComponent<Terrain>();
             var ground = new Material(TestSceneBuilder.FindShaderOrFail("Universal Render Pipeline/Terrain/Lit"));
+            ground.EnableKeyword("_NORMALMAP");   // art test: sand ripples
             TestSceneBuilder.SaveAsset(ground, Folder + "/TerrainMat.mat");
             terrain.materialTemplate = ground;
             terrain.drawInstanced = true;

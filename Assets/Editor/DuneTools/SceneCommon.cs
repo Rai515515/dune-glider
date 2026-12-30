@@ -73,8 +73,8 @@ namespace DuneTools
             AssetDatabase.AddObjectToAsset(bloom, profile);
 
             var grade = profile.Add<ColorAdjustments>(true);
-            grade.postExposure.Override(0.08f);
-            grade.contrast.Override(4f);
+            grade.postExposure.Override(-0.05f);
+            grade.contrast.Override(5f);
             grade.saturation.Override(3f);
             grade.colorFilter.Override(new Color(1f, 0.97f, 0.93f));
             AssetDatabase.AddObjectToAsset(grade, profile);
