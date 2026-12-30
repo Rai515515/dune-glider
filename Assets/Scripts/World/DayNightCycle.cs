@@ -27,7 +27,7 @@ namespace DuneGlider.World
             new Color(0.55f, 0.66f, 1.00f)
         };
         static readonly float[] SunIntensity =
-            { 0.75f, 0.75f, 0.80f, 1.15f, 1.40f, 1.55f, 1.55f, 1.40f, 1.10f, 0.70f, 0.75f, 0.75f, 0.75f };
+            { 0.85f, 0.85f, 0.85f, 1.15f, 1.40f, 1.55f, 1.55f, 1.55f, 1.40f, 0.85f, 0.85f, 0.85f, 0.85f };
 
         // T45 sky colours tuned so Rayleigh scattering stays blue instead of turning
         // yellow-green at low angles (strong blue tints over-scatter and crush blue at the horizon).
@@ -71,33 +71,33 @@ namespace DuneGlider.World
 
         static readonly Color[] AmbientSky =
         {
-            new Color(0.24f, 0.32f, 0.58f), new Color(0.24f, 0.32f, 0.58f),
+            new Color(0.36f, 0.45f, 0.72f), new Color(0.36f, 0.45f, 0.72f),
             new Color(0.54f, 0.44f, 0.50f), new Color(0.60f, 0.65f, 0.78f),
             new Color(0.61f, 0.68f, 0.82f), new Color(0.63f, 0.70f, 0.84f),
-            new Color(0.62f, 0.68f, 0.82f), new Color(0.50f, 0.58f, 0.80f),
-            new Color(0.44f, 0.48f, 0.74f), new Color(0.36f, 0.32f, 0.50f),
-            new Color(0.24f, 0.32f, 0.58f), new Color(0.24f, 0.32f, 0.58f),
-            new Color(0.24f, 0.32f, 0.58f)
+            new Color(0.62f, 0.68f, 0.82f), new Color(0.62f, 0.68f, 0.90f),
+            new Color(0.64f, 0.64f, 0.90f), new Color(0.36f, 0.32f, 0.50f),
+            new Color(0.36f, 0.45f, 0.72f), new Color(0.36f, 0.45f, 0.72f),
+            new Color(0.36f, 0.45f, 0.72f)
         };
         static readonly Color[] AmbientEquator =
         {
-            new Color(0.17f, 0.22f, 0.40f), new Color(0.17f, 0.22f, 0.40f),
+            new Color(0.26f, 0.33f, 0.54f), new Color(0.26f, 0.33f, 0.54f),
             new Color(0.52f, 0.38f, 0.34f), new Color(0.68f, 0.60f, 0.50f),
             new Color(0.76f, 0.68f, 0.55f), new Color(0.78f, 0.70f, 0.57f),
-            new Color(0.76f, 0.67f, 0.54f), new Color(0.62f, 0.55f, 0.54f),
-            new Color(0.50f, 0.40f, 0.48f), new Color(0.34f, 0.28f, 0.38f),
-            new Color(0.17f, 0.22f, 0.40f), new Color(0.17f, 0.22f, 0.40f),
-            new Color(0.17f, 0.22f, 0.40f)
+            new Color(0.76f, 0.67f, 0.54f), new Color(0.78f, 0.66f, 0.60f),
+            new Color(0.76f, 0.56f, 0.56f), new Color(0.34f, 0.28f, 0.38f),
+            new Color(0.26f, 0.33f, 0.54f), new Color(0.26f, 0.33f, 0.54f),
+            new Color(0.26f, 0.33f, 0.54f)
         };
         static readonly Color[] AmbientGround =
         {
-            new Color(0.10f, 0.13f, 0.24f), new Color(0.10f, 0.13f, 0.24f),
+            new Color(0.17f, 0.21f, 0.35f), new Color(0.17f, 0.21f, 0.35f),
             new Color(0.36f, 0.27f, 0.24f), new Color(0.44f, 0.37f, 0.30f),
             new Color(0.47f, 0.39f, 0.30f), new Color(0.48f, 0.40f, 0.31f),
-            new Color(0.47f, 0.39f, 0.30f), new Color(0.39f, 0.32f, 0.29f),
-            new Color(0.31f, 0.24f, 0.26f), new Color(0.22f, 0.19f, 0.26f),
-            new Color(0.10f, 0.13f, 0.24f), new Color(0.10f, 0.13f, 0.24f),
-            new Color(0.10f, 0.13f, 0.24f)
+            new Color(0.47f, 0.39f, 0.30f), new Color(0.48f, 0.38f, 0.32f),
+            new Color(0.46f, 0.33f, 0.31f), new Color(0.22f, 0.19f, 0.26f),
+            new Color(0.17f, 0.21f, 0.35f), new Color(0.17f, 0.21f, 0.35f),
+            new Color(0.17f, 0.21f, 0.35f)
         };
 
         public static float Storm;          // T74: 0 clear, 1 full sandstorm (set by TripEvents)

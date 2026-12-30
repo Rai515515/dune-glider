@@ -45,7 +45,7 @@ namespace DuneTools
             if (!waterArt) water.transform.localScale = new Vector3(11f, 0.1f, 6.5f);
             // The art water material is very dark; give the pool a readable blue surface.
             var waterMat = SceneCommon.Lit(DesertTerrainBuilder.Folder, "OasisWaterMat",
-                new Color(0.05f, 0.22f, 0.23f));
+                new Color(0.07f, 0.29f, 0.31f));
             waterMat.SetFloat("_Smoothness", 0.8f);
             waterMat.SetFloat("_Metallic", 0.05f);
             waterMat.EnableKeyword("_EMISSION");
