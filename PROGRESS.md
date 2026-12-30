@@ -10,7 +10,7 @@ Art (30 Dec): scenery polish, Sora's new face, new camel/lizard/rat/scorpion are
 ## Last session
 - Date: 2026-12-30
 - Tool: claude (cloud chat)
-- Task: T85 (candidate ready, NOT compiled, NOT run)
+- Task: T85 (candidate 593ee8c passed CI run 52832129650; waits for review, not merged)
 - What was done: rescued families stay at the gate after loading; the ending film replays if the game closes during it (no second pay); story bot for all 32 steps (-playtest), save/reload bot (-savetest, own save slot), CI job "playtest" (manual runs only). Branch t85/candidate, not pushed.
 - Open: everything above is unproven until a manual CI run on the branch.
 - Test: web page with ?dunetest, SendMessage("TestBridge","Run","step <id>") jumps to a story step (ids in StoryFlow.cs); "near HomeDoor" stands at the home door.
@@ -19,7 +19,7 @@ Art (30 Dec): scenery polish, Sora's new face, new camel/lizard/rat/scorpion are
 - Builder trap: saving a generated material under the same name twice deletes the first one. One name per use.
 
 ## Next step
-T85: with Rahul's yes, push t85/candidate, run ci.yml on it by hand, read Runtime-test-results, fix, repeat. main stays as it is until it passes.
+T85: ChatGPT reviews t85/candidate (130/130 EditMode, 48/48 bot, save/restart pass). Merge to main only with Rahul's yes. Then a human playtest.
 New art: join + sha256-check the zips, then `tools/install_art.sh <ready folder> <pack>`. Skip dune_old_* packs.
 - Web: https://rai515515.github.io/dune-glider/ (publish only after Rahul says yes)
 - Photo tour rerun: `tools/phototour.sh` (needs a fetched Linux build; default log `~/.config/unity3d/RahulGames/DuneGlider/Player.log`).
