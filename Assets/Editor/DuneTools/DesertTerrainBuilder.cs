@@ -51,6 +51,7 @@ namespace DuneTools
             AssetDatabase.CreateAsset(data, DataPath);
 
             var detail = new TerrainLayer { diffuseTexture = SandDetailTexture(), tileSize = DetailTile };
+            UseArtSand(detail);
             AssetDatabase.CreateAsset(detail, DetailLayerPath);
             var macro = new TerrainLayer { diffuseTexture = SandMacroTexture(), tileSize = MacroTile };
             AssetDatabase.CreateAsset(macro, MacroLayerPath);
@@ -63,6 +64,22 @@ namespace DuneTools
             EditorUtility.SetDirty(data);
             AssetDatabase.SaveAssets();
             Debug.Log("[DuneTools] DESERT TERRAIN OK layers=3 detailTile=" + DetailTile + " macroTile=" + MacroTile);
+        }
+
+        // Art test: wind-ripple sand with a normal map from ArtV3; the code-made sand stays as fallback.
+        static void UseArtSand(TerrainLayer layer)
+        {
+            const string folder = ArtV3Import.ArtRoot + "/env_sand/textures/";
+            var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(folder + "DuneSand_Albedo.png");
+            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(folder + "DuneSand_Normal.png");
+            if (albedo == null || normal == null) { Debug.LogWarning("[DuneTools] art sand missing"); return; }
+            layer.diffuseTexture = albedo;
+            layer.normalMapTexture = normal;
+            layer.tileSize = new Vector2(6f, 6f);
+            layer.smoothness = 0f;
+            layer.metallic = 0f;
+            EditorUtility.SetDirty(layer);
+            Debug.Log("[DuneTools] art sand layer OK tile=6 normal=1");
         }
 
         // T45 layer 0: fine sand with irregular (warped) wind ripples + grain, seamless tile at 9 m.

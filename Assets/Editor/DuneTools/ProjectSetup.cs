@@ -46,7 +46,7 @@ namespace DuneTools
                 var asset = QualitySettings.GetRenderPipelineAssetAt(i) as UniversalRenderPipelineAsset;
                 if (asset == null) continue;
                 bool mobile = QualitySettings.names[i].Contains("Mobile");
-                asset.shadowDistance = mobile ? 30f : 65f;
+                asset.shadowDistance = mobile ? 80f : 150f;
                 asset.mainLightShadowmapResolution = mobile ? 1024 : 4096;
                 asset.renderScale = mobile ? 0.8f : 1f;
                 EditorUtility.SetDirty(asset);
