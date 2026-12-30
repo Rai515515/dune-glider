@@ -175,7 +175,9 @@ namespace DuneGlider.UI
             }
             Vector3 leaderTarget = leader != null ? leader.position + new Vector3(0.5f, 0f, -2.3f)
                                                    : new Vector3(1252f, 0f, 1250f);
-            yield return GoTo(leaderTarget, 0.5f, 55f);    // he can be spoken to from about 3 m
+            yield return GoTo(leaderTarget, 0.5f, 55f);
+            // The prompt's 3 m is measured from Sora's middle, so on flat ground she must be inside about 2.7 m.
+            if (leader != null) yield return GoTo(leader.position, 1.8f, 10f);
             yield return new WaitForSeconds(0.35f);
             float leaderDist = leader != null ? FlatDist(player.transform.position, leader.position) : 999f;
             bool nearLeader = leader != null && leaderDist <= 3f;
