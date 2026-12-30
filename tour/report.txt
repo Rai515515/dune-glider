@@ -1,0 +1,479 @@
+Dune Glider photo tour (T44-T46: 33 fixed shots incl. city, light times, surroundings; 36 animation frames)
+shots: 33 at 1600x900 in /home/runner/work/dune-glider/dune-glider/tour
+sequences: 36 frames (seq_idle_1.png, seq_idle_2.png, seq_idle_3.png, seq_idle_4.png, seq_idle_5.png, seq_idle_6.png, seq_walk_1.png, seq_walk_2.png, seq_walk_3.png, seq_walk_4.png, seq_walk_5.png, seq_walk_6.png, seq_run_1.png, seq_run_2.png, seq_run_3.png, seq_run_4.png, seq_run_5.png, seq_run_6.png, seq_jump_1.png, seq_jump_2.png, seq_jump_3.png, seq_jump_4.png, seq_jump_5.png, seq_jump_6.png, seq_slide_1.png, seq_slide_2.png, seq_slide_3.png, seq_slide_4.png, seq_slide_5.png, seq_slide_6.png, seq_guild_talk_1.png, seq_guild_talk_2.png, seq_guild_talk_3.png, seq_guild_talk_4.png, seq_guild_talk_5.png, seq_guild_talk_6.png)
+T43 material experiment (tex_A..tex_E):
+tex_A..E: Sora=SoraVisual wall=CityWall_1 renderers=40 occlusionMapOnCurrentMaterial=False (A=pre-fix wiring with the old occlusion map re-attached from Resources/ArtV3Diag, B=no metallic, C=fixed/no occlusion, D=no normal, E=albedo only)
+tex_A old occlusion maps re-attached on 9 of 40 materials
+Sequence motion check (crop to character screen rect; frame 1 vs frame 4; cropMean>=0.00250 cropChanged>=0.05000; T42 frozen full-frame reference=0.00060):
+frozen reference (animator stopped) crop=(544,0,449x793) cropMean=0.00238 cropChanged=0.04753 fullMean=0.00175 fullChanged=0.02212 T42FrozenFullFrame=0.00060 -> FAIL as required
+sequence idle crop=(545,0,444x793) cropMean=0.01129 minCropMean=0.00250 cropChanged=0.15121 minCropChanged=0.05000 fullMean=0.00411 fullChanged=0.05165 frozenCropMean=0.00238 frozenCropChanged=0.04753 PASS
+sequence walk crop=(542,0,427x788) cropMean=0.05105 minCropMean=0.00250 cropChanged=0.29680 minCropChanged=0.05000 fullMean=0.01336 fullChanged=0.08464 frozenCropMean=0.00238 frozenCropChanged=0.04753 PASS
+sequence run crop=(278,0,770x774) cropMean=0.03731 minCropMean=0.00250 cropChanged=0.20448 minCropChanged=0.05000 fullMean=0.01707 fullChanged=0.09885 frozenCropMean=0.00238 frozenCropChanged=0.04753 PASS
+sequence jump crop=(511,0,510x793) cropMean=0.05579 minCropMean=0.00250 cropChanged=0.28161 minCropChanged=0.05000 fullMean=0.01773 fullChanged=0.09594 frozenCropMean=0.00238 frozenCropChanged=0.04753 PASS
+sequence slide crop=(568,27,466x750) cropMean=0.04494 minCropMean=0.00250 cropChanged=0.27872 minCropChanged=0.05000 fullMean=0.01291 fullChanged=0.08083 frozenCropMean=0.00238 frozenCropChanged=0.04753 PASS
+T47 board under feet: samples=5 maxGap=0.031m active=True -> PASS
+guild_talk dialogue open=True ownerOk=True animator=True
+sequence guild_talk crop=(529,0,554x653) cropMean=0.00759 minCropMean=0.00250 cropChanged=0.12166 minCropChanged=0.05000 fullMean=0.00274 fullChanged=0.03288 frozenCropMean=0.00238 frozenCropChanged=0.04753 PASS
+T47 look-while-moving: moved=73.09m yaw=46.8deg fov=54.9->58.0 -> PASS
+Sequence motion check result: PASS
+T43 board stance clip: Idle_Loop (candidates below)
+Idle_Loop (UAL1) - CHOSEN: standing clip, BoardStance plants both feet on the board and bends the knees.
+Crouch_Idle_Loop (UAL1) - rejected: squat with one heel in the air, body floated above the board.
+Crouch_Fwd_Loop (UAL1) - rejected: crouch walking cycle, legs alternate as if stepping, not a board stance.
+NinjaJump_Idle_Loop (UAL2) - rejected: crouched action idle, less symmetric/balanced than Crouch_Idle_Loop.
+Movement, camera and animation match (T47):
+T47 movement: accel=20.0m/s2 decel=26.0m/s2 turn=720deg/s walk=2.0 run=7.5m/s
+T47 anim match: walk clip 1.40m/s x1.43; jog clip 3.20m/s x1.48; sprint clip 5.50m/s x1.36
+T47 camera: followSmooth=0.3 fov=55.0->74.0 fullSpeed=32.0m/s smooth=1.2
+Character heights (renderer-bounds, metres):
+Sora pos=(420.00, 28.11, 266.00) height=1.420m size=(1.853, 1.420, 1.899) humanoid=True avatar=True controller=Sora
+GearSeller pos=(313.11, 29.08, 301.51) height=0.616m size=(1.856, 0.616, 1.702) humanoid=True avatar=True controller=NpcIdle
+FoodSeller pos=(294.10, 29.08, 311.81) height=0.699m size=(2.418, 0.699, 2.422) humanoid=True avatar=True controller=NpcIdle
+GearSeller_2 pos=(305.90, 29.08, 288.19) height=0.616m size=(2.087, 0.616, 2.125) humanoid=True avatar=True controller=NpcIdle
+FoodSeller_2 pos=(288.19, 29.08, 294.10) height=0.699m size=(2.422, 0.699, 2.418) humanoid=True avatar=True controller=NpcIdle
+CityGuard_1 pos=(374.88, 29.08, 271.67) height=0.719m size=(2.371, 0.719, 2.228) humanoid=True avatar=True controller=NpcGuard
+CityGuard_2 pos=(376.91, 29.08, 277.74) height=0.719m size=(2.371, 0.719, 2.228) humanoid=True avatar=True controller=NpcGuard
+Villager_1 pos=(299.40, 29.08, 290.02) height=0.575m size=(1.635, 0.575, 1.757) humanoid=True avatar=True controller=NpcIdle
+Villager_2 pos=(292.01, 29.08, 307.56) height=0.603m size=(2.592, 0.603, 2.585) humanoid=True avatar=True controller=NpcIdle
+Villager_3 pos=(340.67, 29.08, 283.21) height=0.541m size=(2.119, 0.541, 2.076) humanoid=True avatar=True controller=NpcIdle
+Villager_4 pos=(358.23, 29.08, 285.55) height=0.675m size=(1.972, 0.675, 1.873) humanoid=True avatar=True controller=NpcIdle
+Villager_5 pos=(257.97, 29.08, 316.08) height=0.607m size=(2.136, 0.607, 2.003) humanoid=True avatar=True controller=NpcIdle
+Villager_6 pos=(317.54, 29.08, 344.68) height=0.575m size=(2.041, 0.575, 2.114) humanoid=True avatar=True controller=NpcIdle
+RebelLeader pos=(1252.00, 44.75, 1250.00) height=0.623m size=(2.314, 0.623, 2.310) humanoid=True avatar=True controller=NpcIdle
+GuildMaster pos=(322.81, -0.92, 319.40) height=0.709m size=(1.712, 0.709, 1.824) humanoid=True avatar=True controller=NpcIdle
+
+Placed pieces grounding and up direction:
+Grounding CityGate bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.31m up=(0.00, 1.00, 0.00)
+Grounding WARN CityGate bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding GuildHall bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.53m up=(0.00, 1.00, 0.00)
+Grounding WARN GuildHall bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HomeDome bottom=27.939 ground=28.059 diff=-0.120 pivotOff=0.99m up=(0.00, 1.00, 0.00)
+Grounding HomeYard bottom=27.807 ground=28.059 diff=-0.252 pivotOff=5.23m up=(0.00, 1.00, 0.00)
+Grounding WARN HomeYard bottom is -0.25 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CheckpointTent_A bottom=36.717 ground=37.019 diff=-0.301 pivotOff=1.12m up=(0.00, 1.00, 0.00)
+Grounding WARN CheckpointTent_A bottom is -0.30 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CheckpointTent_B bottom=46.596 ground=46.897 diff=-0.301 pivotOff=1.12m up=(0.00, 1.00, 0.00)
+Grounding WARN CheckpointTent_B bottom is -0.30 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RebelTent_1 bottom=44.517 ground=44.718 diff=-0.201 pivotOff=0.47m up=(0.00, 1.00, 0.00)
+Grounding WARN RebelTent_1 bottom is -0.20 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RebelTent_2 bottom=44.517 ground=44.718 diff=-0.201 pivotOff=0.47m up=(0.00, 1.00, 0.00)
+Grounding WARN RebelTent_2 bottom is -0.20 m from ground, up=(0.00, 1.00, 0.00)
+Grounding Campfire bottom=44.604 ground=44.718 diff=-0.114 pivotOff=0.15m up=(0.00, 1.00, 0.00)
+Grounding Banner bottom=44.317 ground=44.718 diff=-0.402 pivotOff=0.59m up=(0.00, 1.00, 0.00)
+Grounding WARN Banner bottom is -0.40 m from ground, up=(0.00, 1.00, 0.00)
+Grounding SupplyPile bottom=44.655 ground=44.718 diff=-0.064 pivotOff=0.10m up=(0.00, 1.00, 0.00)
+Grounding WindScreen_1 bottom=44.417 ground=44.718 diff=-0.301 pivotOff=0.50m up=(0.00, 1.00, 0.00)
+Grounding WARN WindScreen_1 bottom is -0.30 m from ground, up=(0.00, 1.00, 0.00)
+Grounding WindScreen_2 bottom=44.417 ground=44.718 diff=-0.301 pivotOff=0.50m up=(0.00, 1.00, 0.00)
+Grounding WARN WindScreen_2 bottom is -0.30 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_1 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_1 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_2 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_2 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_3 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_3 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_4 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_4 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_5 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_5 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_6 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_6 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_7 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_7 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_8 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_8 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_9 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_9 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_10 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_10 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_11 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_11 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_12 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_12 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_13 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_13 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_14 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_14 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_15 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_15 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_16 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_16 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_17 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_17 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_18 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_18 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_19 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_19 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_20 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_20 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_21 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_21 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_22 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_22 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_23 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_23 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_24 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_24 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_25 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_25 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_26 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_26 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_27 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_27 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_28 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_28 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_29 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_29 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_30 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_30 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CityWall_31 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN CityWall_31 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_1 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.76m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_1 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_2 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_2 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_3 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.32m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_3 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_4 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.44m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_4 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_5 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.76m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_5 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_6 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_6 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_7 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.33m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_7 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_8 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.77m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_8 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_9 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.33m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_9 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_10 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.76m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_10 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_11 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.44m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_11 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_12 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.76m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_12 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_13 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.33m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_13 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_14 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_14 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_15 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.33m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_15 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_16 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.76m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_16 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_17 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.45m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_17 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_18 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.32m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_18 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_19 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.44m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_19 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_20 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.77m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_20 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_21 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_21 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_22 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.33m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_22 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_23 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.76m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_23 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_24 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.32m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_24 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_25 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.77m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_25 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_26 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.44m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_26 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_27 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.77m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_27 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_28 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.32m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_28 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_29 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.45m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_29 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_30 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.33m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_30 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_31 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.77m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_31 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_32 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_32 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_33 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.32m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_33 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseSmall_34 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.46m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseSmall_34 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_1 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.26m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_1 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_2 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.09m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_2 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_3 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.17m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_3 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_4 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.09m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_4 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_5 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.26m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_5 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_6 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.09m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_6 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_7 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.17m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_7 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_8 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.26m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_8 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_9 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.17m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_9 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_10 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.26m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_10 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_11 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.09m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_11 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_12 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.26m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_12 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_13 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.17m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_13 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_14 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.09m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_14 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_15 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.17m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_15 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_16 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.27m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_16 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_17 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.09m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_17 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_18 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.17m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_18 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_19 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.08m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_19 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_20 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=0.26m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_20 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_21 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.09m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_21 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding HouseTall_22 bottom=28.550 ground=29.050 diff=-0.500 pivotOff=1.17m up=(0.00, 1.00, 0.00)
+Grounding WARN HouseTall_22 bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding MarketStall_1 bottom=28.900 ground=29.050 diff=-0.150 pivotOff=0.19m up=(0.00, 1.00, 0.00)
+Grounding MarketStall_2 bottom=28.900 ground=29.050 diff=-0.150 pivotOff=0.19m up=(0.00, 1.00, 0.00)
+Grounding MarketStall_3 bottom=28.800 ground=29.050 diff=-0.250 pivotOff=0.19m up=(0.00, 1.00, 0.00)
+Grounding WARN MarketStall_3 bottom is -0.25 m from ground, up=(0.00, 1.00, 0.00)
+Grounding MarketStall_4 bottom=28.900 ground=29.050 diff=-0.150 pivotOff=0.19m up=(0.00, 1.00, 0.00)
+Grounding RockCluster_A_Pillar bottom=29.768 ground=30.221 diff=-0.453 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_A_Pillar bottom is -0.45 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_A_Slab bottom=26.427 ground=27.128 diff=-0.700 pivotOff=0.02m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_A_Slab bottom is -0.70 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_F_Pillar bottom=28.640 ground=29.067 diff=-0.428 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_F_Pillar bottom is -0.43 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CampProp_Rebel_SupplyB bottom=44.655 ground=44.718 diff=-0.064 pivotOff=0.10m up=(0.00, 1.00, 0.00)
+Grounding RockCluster_C_PillarB bottom=28.655 ground=28.982 diff=-0.327 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_C_PillarB bottom is -0.33 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_E_Pillar bottom=54.336 ground=54.789 diff=-0.453 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_E_Pillar bottom is -0.45 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_B_Slab bottom=27.706 ground=28.456 diff=-0.750 pivotOff=0.02m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_B_Slab bottom is -0.75 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_E_BoulderB bottom=57.369 ground=57.981 diff=-0.612 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_E_BoulderB bottom is -0.61 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_F_Slab bottom=29.032 ground=29.683 diff=-0.650 pivotOff=0.02m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_F_Slab bottom is -0.65 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_D_BoulderA bottom=40.661 ground=41.407 diff=-0.746 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_D_BoulderA bottom is -0.75 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_C_PillarA bottom=37.856 ground=38.258 diff=-0.402 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_C_PillarA bottom is -0.40 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CampProp_Rebel_SupplyA bottom=44.655 ground=44.718 diff=-0.064 pivotOff=0.10m up=(0.00, 1.00, 0.00)
+Grounding CampProp_Rebel_Banner bottom=44.317 ground=44.718 diff=-0.402 pivotOff=0.59m up=(0.00, 1.00, 0.00)
+Grounding WARN CampProp_Rebel_Banner bottom is -0.40 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CampProp_TentA_Screen bottom=36.718 ground=37.019 diff=-0.301 pivotOff=0.57m up=(0.00, 1.00, 0.00)
+Grounding WARN CampProp_TentA_Screen bottom is -0.30 m from ground, up=(0.00, 1.00, 0.00)
+Grounding OasisPalm_Leaning bottom=36.795 ground=37.485 diff=-0.690 pivotOff=1.77m up=(0.00, 1.00, 0.00)
+Grounding WARN OasisPalm_Leaning bottom is -0.69 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_D_BoulderB bottom=32.618 ground=33.186 diff=-0.568 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_D_BoulderB bottom is -0.57 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_A_BoulderA bottom=26.419 ground=27.264 diff=-0.845 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_A_BoulderA bottom is -0.85 m from ground, up=(0.00, 1.00, 0.00)
+Grounding OasisPalm_Young bottom=35.764 ground=36.181 diff=-0.417 pivotOff=0.12m up=(0.00, 1.00, 0.00)
+Grounding WARN OasisPalm_Young bottom is -0.42 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_D_Slab bottom=36.595 ground=37.395 diff=-0.800 pivotOff=0.02m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_D_Slab bottom is -0.80 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_D_Cliff bottom=37.008 ground=37.459 diff=-0.451 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_D_Cliff bottom is -0.45 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CampProp_TentB_Screen bottom=46.596 ground=46.897 diff=-0.301 pivotOff=0.57m up=(0.00, 1.00, 0.00)
+Grounding WARN CampProp_TentB_Screen bottom is -0.30 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CampProp_Rebel_Fire_Flames bottom=44.938 ground=44.718 diff=0.220 pivotOff=0.00m up=(0.00, 0.00, -1.00)
+Grounding WARN CampProp_Rebel_Fire_Flames bottom is 0.22 m from ground, up=(0.00, 0.00, -1.00)
+Grounding RockCluster_E_BoulderA bottom=51.956 ground=52.751 diff=-0.795 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_E_BoulderA bottom is -0.80 m from ground, up=(0.00, 1.00, 0.00)
+Grounding OasisBank bottom=32.590 ground=31.772 diff=0.818 pivotOff=1.36m up=(0.00, 1.00, 0.00)
+Grounding WARN OasisBank bottom is 0.82 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CampProp_TentA_Supply bottom=36.955 ground=37.019 diff=-0.064 pivotOff=0.10m up=(0.00, 1.00, 0.00)
+Grounding SafeRockEdge_Slab bottom=31.197 ground=31.798 diff=-0.600 pivotOff=0.03m up=(0.00, 1.00, 0.00)
+Grounding WARN SafeRockEdge_Slab bottom is -0.60 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_F_BoulderA bottom=28.696 ground=29.392 diff=-0.696 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_F_BoulderA bottom is -0.70 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_E_Slab bottom=55.718 ground=56.468 diff=-0.750 pivotOff=0.02m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_E_Slab bottom is -0.75 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_B_BoulderA bottom=28.433 ground=29.328 diff=-0.895 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_B_BoulderA bottom is -0.89 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_D_Pillar bottom=42.721 ground=43.073 diff=-0.352 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_D_Pillar bottom is -0.35 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_B_Pillar bottom=28.192 ground=28.644 diff=-0.453 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_B_Pillar bottom is -0.45 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CampProp_TentA_Banner bottom=36.657 ground=37.019 diff=-0.362 pivotOff=0.53m up=(0.00, 1.00, 0.00)
+Grounding WARN CampProp_TentA_Banner bottom is -0.36 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_A_Arch bottom=27.638 ground=28.140 diff=-0.502 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_A_Arch bottom is -0.50 m from ground, up=(0.00, 1.00, 0.00)
+Grounding OasisPalm_Tall bottom=36.213 ground=36.677 diff=-0.464 pivotOff=0.18m up=(0.00, 1.00, 0.00)
+Grounding WARN OasisPalm_Tall bottom is -0.46 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_C_Arch bottom=33.939 ground=34.366 diff=-0.427 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_C_Arch bottom is -0.43 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_A_BoulderB bottom=30.391 ground=31.003 diff=-0.612 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_A_BoulderB bottom is -0.61 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CampProp_Rebel_Screen bottom=44.417 ground=44.718 diff=-0.301 pivotOff=0.57m up=(0.00, 1.00, 0.00)
+Grounding WARN CampProp_Rebel_Screen bottom is -0.30 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_B_Cliff bottom=28.030 ground=28.580 diff=-0.550 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_B_Cliff bottom is -0.55 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_E_Arch bottom=55.663 ground=56.139 diff=-0.477 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_E_Arch bottom is -0.48 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CampProp_Rebel_Fire bottom=44.604 ground=44.718 diff=-0.114 pivotOff=0.15m up=(0.00, 1.00, 0.00)
+Grounding OasisWell bottom=34.111 ground=37.158 diff=-3.047 pivotOff=0.02m up=(0.00, 1.00, 0.00)
+Grounding WARN OasisWell bottom is -3.05 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_C_BoulderB bottom=34.307 ground=34.831 diff=-0.524 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_C_BoulderB bottom is -0.52 m from ground, up=(0.00, 1.00, 0.00)
+Grounding CampProp_TentB_Supply bottom=46.834 ground=46.897 diff=-0.064 pivotOff=0.10m up=(0.00, 1.00, 0.00)
+Grounding RockCluster_C_BoulderA bottom=31.486 ground=32.182 diff=-0.696 pivotOff=0.01m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_C_BoulderA bottom is -0.70 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_F_BoulderB bottom=29.610 ground=30.178 diff=-0.568 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_F_BoulderB bottom is -0.57 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_B_BoulderB bottom=28.254 ground=28.909 diff=-0.655 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_B_BoulderB bottom is -0.66 m from ground, up=(0.00, 1.00, 0.00)
+Grounding RockCluster_F_Cliff bottom=28.222 ground=28.597 diff=-0.375 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN RockCluster_F_Cliff bottom is -0.37 m from ground, up=(0.00, 1.00, 0.00)
+Grounding ScatterRock_1 bottom=26.675 ground=26.948 diff=-0.273 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN ScatterRock_1 bottom is -0.27 m from ground, up=(0.00, 1.00, 0.00)
+Grounding OasisReed_1 bottom=34.422 ground=34.464 diff=-0.042 pivotOff=0.03m up=(0.00, 1.00, 0.00)
+Grounding OasisGrass_1 bottom=35.626 ground=35.761 diff=-0.134 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_1 bottom=24.029 ground=24.132 diff=-0.103 pivotOff=0.03m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_2 bottom=24.102 ground=24.214 diff=-0.112 pivotOff=0.03m up=(0.00, 1.00, 0.00)
+Grounding ScatterRock_2 bottom=56.915 ground=57.182 diff=-0.267 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN ScatterRock_2 bottom is -0.27 m from ground, up=(0.00, 1.00, 0.00)
+Grounding OasisReed_2 bottom=34.862 ground=34.930 diff=-0.068 pivotOff=0.03m up=(0.00, 1.00, 0.00)
+Grounding OasisGrass_2 bottom=38.032 ground=38.157 diff=-0.126 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_3 bottom=27.600 ground=27.721 diff=-0.121 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding ScatterRock_3 bottom=49.320 ground=49.653 diff=-0.333 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN ScatterRock_3 bottom is -0.33 m from ground, up=(0.00, 1.00, 0.00)
+Grounding OasisGrass_3 bottom=37.439 ground=37.570 diff=-0.131 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding OasisReed_3 bottom=34.947 ground=34.808 diff=0.139 pivotOff=0.03m up=(0.00, 1.00, 0.00)
+Grounding ScatterRock_4 bottom=37.875 ground=38.194 diff=-0.319 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN ScatterRock_4 bottom is -0.32 m from ground, up=(0.00, 1.00, 0.00)
+Grounding OasisGrass_4 bottom=36.378 ground=36.525 diff=-0.147 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding OasisReed_4 bottom=34.750 ground=34.922 diff=-0.172 pivotOff=0.03m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_4 bottom=44.067 ground=44.197 diff=-0.130 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding OasisGrass_5 bottom=35.884 ground=36.008 diff=-0.125 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding OasisReed_5 bottom=34.910 ground=34.948 diff=-0.038 pivotOff=0.03m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_5 bottom=52.251 ground=52.354 diff=-0.103 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding ScatterRock_5 bottom=44.594 ground=44.868 diff=-0.273 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN ScatterRock_5 bottom is -0.27 m from ground, up=(0.00, 1.00, 0.00)
+Grounding OasisReed_6 bottom=34.994 ground=35.002 diff=-0.009 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding OasisGrass_6 bottom=38.550 ground=38.672 diff=-0.122 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_6 bottom=28.558 ground=28.670 diff=-0.112 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding ScatterRock_6 bottom=55.856 ground=56.122 diff=-0.267 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN ScatterRock_6 bottom is -0.27 m from ground, up=(0.00, 1.00, 0.00)
+Grounding OasisReed_7 bottom=34.596 ground=34.666 diff=-0.070 pivotOff=0.03m up=(0.00, 1.00, 0.00)
+Grounding OasisGrass_7 bottom=37.560 ground=37.912 diff=-0.352 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding WARN OasisGrass_7 bottom is -0.35 m from ground, up=(0.00, 1.00, 0.00)
+Grounding ScatterRock_7 bottom=46.094 ground=46.427 diff=-0.333 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN ScatterRock_7 bottom is -0.33 m from ground, up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_7 bottom=34.467 ground=34.588 diff=-0.121 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding OasisReed_8 bottom=34.919 ground=35.020 diff=-0.101 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding ScatterRock_8 bottom=29.804 ground=30.123 diff=-0.319 pivotOff=0.00m up=(0.00, 1.00, 0.00)
+Grounding WARN ScatterRock_8 bottom is -0.32 m from ground, up=(0.00, 1.00, 0.00)
+Grounding OasisGrass_8 bottom=36.917 ground=37.068 diff=-0.151 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_8 bottom=55.744 ground=55.874 diff=-0.130 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding OasisGrass_9 bottom=36.182 ground=36.297 diff=-0.115 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_9 bottom=52.353 ground=52.456 diff=-0.103 pivotOff=0.03m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_10 bottom=48.499 ground=48.611 diff=-0.112 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding OasisGrass_10 bottom=35.365 ground=35.523 diff=-0.157 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding OasisGrass_11 bottom=38.142 ground=38.298 diff=-0.156 pivotOff=0.05m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_11 bottom=35.971 ground=36.092 diff=-0.121 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding OasisGrass_12 bottom=37.431 ground=37.570 diff=-0.139 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_12 bottom=43.879 ground=44.009 diff=-0.130 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_13 bottom=31.767 ground=31.870 diff=-0.103 pivotOff=0.03m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_14 bottom=38.731 ground=38.843 diff=-0.112 pivotOff=0.03m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_15 bottom=55.540 ground=55.661 diff=-0.121 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_16 bottom=26.455 ground=26.585 diff=-0.130 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_17 bottom=44.210 ground=44.312 diff=-0.103 pivotOff=0.03m up=(0.00, 1.00, 0.00)
+Grounding ScatterGrass_18 bottom=31.425 ground=31.537 diff=-0.112 pivotOff=0.04m up=(0.00, 1.00, 0.00)
+Grounding check: FAIL pieces=197 warnings=149 maxAbsDiff=3.047m (limit 0.20m)
+City layout (T44):
+City layout check: PASS walls=31 gate=1 houses=56 (small=34 tall=22 expected=56) stalls=4 guild=True gateFacesHome=True routeClear=True wallRadius=85
+
+Light and atmosphere (T45):
+sun color=(1.00, 0.91, 0.78) intensity=1.46 shadows=Soft strength=0.90 pitch=62.3
+fog=True mode=Exponential density=0.0021 color=(0.86, 0.81, 0.70)
+sky shader=Skybox/Procedural tint=(0.52, 0.51, 0.51) exposure=1.23 atmosphere=1.05
+volume global=True profile=SliceLook components=[Tonemapping, Bloom, ColorAdjustments, WhiteBalance] tonemap=ACES bloom=0.18 threshold=1.10 warmFilter=(1.00, 0.97, 0.93) contrast=9.0 temperature=4.0
+URP asset=PC_RPAsset shadowDistance=150 cascades=4 shadowmap=4096 msaa=1
+ambient occlusion: PC_Renderer active=True
+terrain layers=3 [DuneSand_Albedo tile=6m, SandMacro tile=61m, CityEarth tile=7m] alphamapRes=1024
+Surroundings (T46):
+T46 oasis: pieces=26 bank=True water=True palms=3 reeds=8 grass=12 well=True
+T46 rocks: clusterPieces=30 safeEdge=True all6Types=True (arch=True cliff=True pillar=True slab=True boulderA=True boulderB=True)
+T46 scatter: grass=18 rocks=8 campProps=11
+Shots (camera position, look target, game hour, fov):
+01_sora_front.png camera=(420.00, 29.21, 269.20) look=(420.00, 29.06, 266.00) hour=10.0 fov=40
+02_sora_side.png camera=(423.20, 29.21, 266.00) look=(420.00, 29.06, 266.00) hour=10.0 fov=40
+03_sora_back.png camera=(420.00, 29.21, 262.80) look=(420.00, 29.06, 266.00) hour=10.0 fov=40
+04_sora_6m.png camera=(420.00, 29.51, 272.00) look=(420.00, 29.11, 266.00) hour=10.0 fov=45
+05_tex_A.png camera=(378.13, 30.22, 289.37) look=(381.73, 30.05, 289.37) hour=10.0 fov=42
+06_tex_B.png camera=(378.13, 30.22, 289.37) look=(381.73, 30.05, 289.37) hour=10.0 fov=42
+07_tex_C.png camera=(378.13, 30.22, 289.37) look=(381.73, 30.05, 289.37) hour=10.0 fov=42
+08_tex_D.png camera=(378.13, 30.22, 289.37) look=(381.73, 30.05, 289.37) hour=10.0 fov=42
+09_tex_E.png camera=(378.13, 30.22, 289.37) look=(381.73, 30.05, 289.37) hour=10.0 fov=42
+10_home_dome.png camera=(410.51, 31.06, 263.16) look=(420.00, 30.06, 260.00) hour=10.0 fov=55
+11_city_from_gate.png camera=(401.51, 31.63, 266.16) look=(380.64, 32.05, 273.12) hour=10.0 fov=55
+12_city_above_120m.png camera=(338.89, 149.05, 338.89) look=(300.00, 29.05, 300.00) hour=10.0 fov=50
+13_market_stalls_sellers.png camera=(303.58, 31.65, 292.84) look=(315.40, 30.35, 301.77) hour=10.0 fov=55
+14_guild_room_master.png camera=(319.41, 0.95, 323.00) look=(322.81, 0.17, 319.40) hour=10.0 fov=52
+15_checkpoint_tent_a.png camera=(639.00, 39.84, 639.00) look=(650.00, 38.72, 650.00) hour=10.0 fov=55
+16_rebel_camp_leader.png camera=(1230.00, 48.93, 1232.00) look=(1250.00, 46.12, 1252.00) hour=10.0 fov=60
+17_oasis.png camera=(733.00, 45.10, 738.00) look=(760.00, 33.57, 760.00) hour=10.0 fov=58
+18_oasis_pool_well.png camera=(748.00, 42.42, 742.00) look=(760.00, 32.37, 760.00) hour=10.0 fov=55
+19_home_yard_dressed.png camera=(422.50, 33.06, 274.00) look=(420.00, 29.86, 260.00) hour=10.0 fov=55
+20_rock_arch_cluster.png camera=(503.00, 31.53, 108.00) look=(520.00, 29.64, 132.00) hour=10.0 fov=55
+21_rock_cliff_cluster.png camera=(910.00, 45.52, 452.00) look=(930.00, 39.46, 432.00) hour=10.0 fov=55
+22_safe_rock_edge.png camera=(668.00, 37.45, 704.00) look=(686.00, 33.00, 684.00) hour=10.0 fov=55
+23_wide_dune_noon.png camera=(690.00, 70.74, 760.00) look=(900.00, 42.45, 520.00) hour=12.0 fov=55
+24_city_gate_street.png camera=(375.42, 32.15, 274.86) look=(307.59, 31.65, 297.47) hour=10.0 fov=55
+25_city_main_street.png camera=(352.18, 31.75, 282.61) look=(305.69, 31.05, 298.10) hour=10.0 fov=55
+26_city_square_guild.png camera=(286.24, 31.85, 304.59) look=(318.78, 32.25, 309.39) hour=10.0 fov=55
+27_city_alley_north.png camera=(323.08, 31.55, 369.25) look=(307.91, 30.85, 323.72) hour=10.0 fov=55
+28_city_alley_west.png camera=(230.75, 31.55, 323.08) look=(276.28, 30.85, 307.91) hour=10.0 fov=55
+29_city_alley_south.png camera=(276.92, 31.55, 230.75) look=(292.09, 30.85, 276.28) hour=10.0 fov=55
+30_light_0700_gate.png camera=(401.51, 31.63, 266.16) look=(380.64, 32.05, 273.12) hour=7.0 fov=55
+31_light_1200_gate.png camera=(401.51, 31.63, 266.16) look=(380.64, 32.05, 273.12) hour=12.0 fov=55
+32_light_1830_gate.png camera=(401.51, 31.63, 266.16) look=(380.64, 32.05, 273.12) hour=18.5 fov=55
+33_light_2100_gate.png camera=(401.51, 31.63, 266.16) look=(380.64, 32.05, 273.12) hour=21.0 fov=55
+FPS at photo spots (T49, Linux laptop, 1280x720 window, vsync off, min 30 FPS):
+sora_front fps=1.8 frames=2 secs=1.13 BELOW 30 FAIL
+sora_side fps=1.5 frames=2 secs=1.29 BELOW 30 FAIL
+sora_back fps=0.9 frames=1 secs=1.14 BELOW 30 FAIL
+sora_6m fps=1.1 frames=1 secs=0.90 BELOW 30 FAIL
+tex_A fps=1.6 frames=2 secs=1.28 BELOW 30 FAIL
+tex_B fps=1.9 frames=2 secs=1.07 BELOW 30 FAIL
+tex_C fps=1.6 frames=2 secs=1.27 BELOW 30 FAIL
+tex_D fps=1.9 frames=2 secs=1.05 BELOW 30 FAIL
+tex_E fps=1.9 frames=2 secs=1.08 BELOW 30 FAIL
+home_dome fps=2.3 frames=2 secs=0.89 BELOW 30 FAIL
+city_from_gate fps=2.0 frames=2 secs=1.01 BELOW 30 FAIL
+city_above_120m fps=2.1 frames=2 secs=0.95 BELOW 30 FAIL
+market_stalls_sellers fps=1.7 frames=2 secs=1.21 BELOW 30 FAIL
+guild_room_master fps=0.4 frames=1 secs=2.86 BELOW 30 FAIL
+checkpoint_tent_a fps=2.6 frames=2 secs=0.78 BELOW 30 FAIL
+rebel_camp_leader fps=2.6 frames=2 secs=0.76 BELOW 30 FAIL
+oasis fps=2.0 frames=2 secs=1.01 BELOW 30 FAIL
+oasis_pool_well fps=1.9 frames=2 secs=1.03 BELOW 30 FAIL
+home_yard_dressed fps=2.3 frames=2 secs=0.85 BELOW 30 FAIL
+rock_arch_cluster fps=2.5 frames=2 secs=0.79 BELOW 30 FAIL
+rock_cliff_cluster fps=2.2 frames=2 secs=0.89 BELOW 30 FAIL
+safe_rock_edge fps=2.3 frames=2 secs=0.87 BELOW 30 FAIL
+wide_dune_noon fps=3.0 frames=3 secs=1.02 BELOW 30 FAIL
+city_gate_street fps=1.7 frames=2 secs=1.17 BELOW 30 FAIL
+city_main_street fps=1.8 frames=2 secs=1.10 BELOW 30 FAIL
+city_square_guild fps=1.8 frames=2 secs=1.14 BELOW 30 FAIL
+city_alley_north fps=1.8 frames=2 secs=1.11 BELOW 30 FAIL
+city_alley_west fps=1.7 frames=2 secs=1.15 BELOW 30 FAIL
+city_alley_south fps=1.7 frames=2 secs=1.20 BELOW 30 FAIL
+light_0700_gate fps=1.9 frames=2 secs=1.06 BELOW 30 FAIL
+light_1200_gate fps=2.0 frames=2 secs=1.00 BELOW 30 FAIL
+light_1830_gate fps=1.9 frames=2 secs=1.07 BELOW 30 FAIL
+light_2100_gate fps=2.0 frames=2 secs=1.02 BELOW 30 FAIL
+T49 FPS result: FAIL spots=33 worst=0.4 FPS at guild_room_master
+LODs and quality (T49):
+T49 LODs: importedLODGroups=898 levels=2694 lodRenderers=6049 fallbackArtLods=0 fallbackRenderers=0 maxLODLevel=0 lodBias=2 -> PASS
+T49 quality: level=0 (PC) pipeline=PC_RPAsset vSync=0 targetFps=-1 antiAliasing=0 mobile=False mobileQualityLevel=0 pcQualityLevel=0
