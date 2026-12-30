@@ -1,0 +1,118 @@
+31:xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
+34:ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+35:ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+36:ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+37:ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+38:ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+39:ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+40:ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+41:ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+42:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+44:ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+45:ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+46:ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+47:ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+48:ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+49:ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+50:ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+51:ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+52:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+75:[Art2] using swing bones on Villager_4: 8
+77:[Art2] using swing bones on Evac_1: 8
+79:[Art2] using swing bones on RebelLeader: 26
+81:[Art2] using swing bones on RoadGuard_5_1: 18
+83:[Art2] using swing bones on Villager_6: 22
+85:[Art2] using swing bones on Villager_1: 22
+87:[Art2] using swing bones on Out_Guard_1: 18
+89:[Art2] using swing bones on Traveller_2: 10
+91:[Art2] using swing bones on Traveller_1: 22
+93:[Art2] using swing bones on Outpost_Captain: 18
+95:[Art2] using swing bones on Camp_Ruggerd: 30
+97:[Art2] using swing bones on Family_Mother: 8
+99:[Art2] using swing bones on Villager_3: 22
+101:[Art2] using swing bones on Quarry_Lincon: 21
+103:[Art2] using swing bones on Film_Victoria: 26
+105:[Art2] using swing bones on Evac_Hessa: 22
+107:[Art2] using swing bones on Villager_2: 11
+109:[Art2] using swing bones on Peace_Rebel: 27
+111:[Art2] using swing bones on Camp_Lincon: 21
+113:[Art2] using swing bones on Family_Grandfather: 22
+115:[Art2] using swing bones on Quarry_Rebel: 27
+117:[Art2] using swing bones on GearSeller_2: 10
+119:[Art2] using swing bones on RoadGuard_7_0: 18
+121:[Art2] using swing bones on RoadGuard_6_0: 18
+123:[Art2] using swing bones on RoadGuard_5_0: 18
+125:[Art2] using swing bones on RoadGuard_2_1: 18
+127:[Art2] using swing bones on GearSeller: 10
+129:[Art2] using swing bones on Evac_3: 22
+131:[Art2] using swing bones on Trader_3: 2
+133:[Art2] using swing bones on Centre_Captain: 18
+135:[Art2] using swing bones on Evac_2: 2
+137:[Art2] using swing bones on Peace_Helper: 8
+139:[Art2] using swing bones on RoadGuard_7_1: 18
+141:[Art2] using swing bones on Centre_Royal: 18
+143:[Art2] using swing bones on Quarry_Royal: 18
+145:[Art2] using swing bones on Centre_Lincon: 21
+147:[Art2] using swing bones on Out_Messenger: 18
+149:[Art2] using swing bones on GuildMaster: 30
+151:[Art2] using swing bones on West_Victoria: 26
+153:[Art2] using swing bones on Film_Lincon: 21
+155:[Art2] using swing bones on Out_Victoria: 26
+157:[Art2] using swing bones on Hessa: 22
+159:[Art2] using swing bones on Film_Hessa: 22
+162:[Art2] using swing bones on Quarry_Victoria: 26
+164:[Art2] using swing bones on RoadGuard_3_1: 18
+166:[Art2] using swing bones on RoadGuard_6_1: 18
+168:[Art2] using swing bones on RoadGuard_2_0: 18
+170:[Art2] using swing bones on Trader_2: 8
+172:[Art2] using swing bones on Field_Healer: 14
+174:[Art2] using swing bones on Outpost_Royal_1: 18
+176:[Art2] using swing bones on FoodSeller: 16
+178:[Art2] using swing bones on Family_Daughter: 2
+180:[Art2] using swing bones on OasisElder: 21
+182:[Art2] using swing bones on Outpost_Royal_2: 18
+184:[Art2] using swing bones on Traveller_3: 16
+186:[Art2] using swing bones on Camp_Hessa: 22
+188:[Art2] using swing bones on Villager_5: 2
+190:[Art2] using swing bones on Peace_Guard: 18
+192:[Art2] using swing bones on Outpost_Soldier: 27
+194:[Art2] using swing bones on Trader_1: 11
+196:[Art2] using swing bones on Guild_Victoria: 26
+198:[Art2] using swing bones on Out_Lincon: 21
+200:[Art2] using swing bones on RoadGuard_4_0: 18
+202:[Art2] using swing bones on Outpost_Victoria: 26
+204:[Art2] using swing bones on Camp_Soldier: 27
+206:[Art2] using swing bones on Trader_4: 22
+208:[Art2] using swing bones on FoodSeller_2: 16
+210:[Art2] using swing bones on Out_Guard_2: 18
+212:[Art2] using swing bones on Gate_Porter: 11
+214:[Art2] using swing bones on CityGuard_2: 18
+216:[Art2] using swing bones on RoadGuard_4_1: 18
+218:[Art2] using swing bones on CityGuard_1: 18
+221:[Art2] using swing bones on Gate_Mother: 2
+223:[Art2] using swing bones on Centre_Victoria: 26
+225:[Art2] using swing bones on Centre_Rebel: 27
+227:[Art2] using swing bones on RoadGuard_3_0: 18
+230:[Art2] using swing bones on RoadGuard_1_0: 18
+232:[Art2] using swing bones on RoadGuard_1_1: 18
+234:[Art2] face Villager_4: blink=True using MouthOpen, head=True
+235:[Art2] face RebelLeader: blink=True using MouthOpen, head=True
+236:[Art2] face Villager_6: blink=True using MouthOpen, head=True
+237:[Art2] face Villager_1: blink=True using MouthOpen, head=True
+238:[Art2] face Traveller_2: blink=True using MouthOpen, head=True
+239:[Art2] face Traveller_1: blink=True using MouthOpen, head=True
+240:[Art2] face Villager_3: blink=True using MouthOpen, head=True
+241:[Art2] face Villager_2: blink=True using MouthOpen, head=True
+242:[Art2] face GearSeller_2: blink=True using MouthOpen, head=True
+243:[Art2] face GearSeller: blink=True using MouthOpen, head=True
+244:[Art2] face GuildMaster: blink=True using MouthOpen, head=True
+245:[Art2] face Hessa: blink=True using MouthOpen, head=True
+246:[Art2] face Field_Healer: blink=True using MouthOpen, head=True
+247:[Art2] face FoodSeller: blink=True using MouthOpen, head=True
+248:[Art2] face OasisElder: blink=True using MouthOpen, head=True
+249:[Art2] face Traveller_3: blink=True using MouthOpen, head=True
+250:[Art2] face Villager_5: blink=True using MouthOpen, head=True
+251:[Art2] face Outpost_Soldier: blink=True using MouthOpen, head=True
+252:[Art2] face FoodSeller_2: blink=True using MouthOpen, head=True
+253:[Art2] face CityGuard_2: blink=True using MouthOpen, head=True
+254:[Art2] face CityGuard_1: blink=True using MouthOpen, head=True
