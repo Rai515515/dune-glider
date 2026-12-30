@@ -8,7 +8,7 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
-2026-12-30 | claude (chat) | art | Rahul's yes: polished scenery + lighting, Sora's new face, camel and lizard v2, new desert rat and scorpion, photo tour close-ups | cloud RUNNING | DONE
+2026-12-30 | claude (chat) | art | Rahul's yes: polished scenery + lighting, Sora's new face, camel and lizard v2, new desert rat and scorpion, photo tour close-ups | cloud PASS | DONE
 2026-12-30 | claude (chat) | T85 | ending survives closing; story + save bots, runtime CI job | cloud NOT RUN | PARTIAL
 2026-12-30 | claude (chat) | T85 | story code read, ledger, families stay at gate after loading (not compiled) | cloud NOT RUN | BLOCKED
 2026-12-26 | claude (chat) | T83+T86-T88 | all finished Duet packs (15 people, 21 scenery and item packs); inside of Sora's home, own camp site, parcel and lantern on Sora | cloud PASS | DONE
