@@ -106,6 +106,7 @@ namespace DuneGlider.UI
                 yield return Shot("sora_side", pos + right * 3.2f + Vector3.up * 0.1f, look, 40f, DayHour);
                 yield return Shot("sora_back", pos - fwd * 3.2f + Vector3.up * 0.1f, look, 40f, DayHour);
                 yield return Shot("sora_6m", pos + fwd * 6f + Vector3.up * 0.4f, pos, 45f, DayHour);
+                yield return SoraFace(p);
                 p.gameObject.SetActive(false);
             }
             // T43 item 1: material diagnosis shots tex_A..tex_E (Sora front + a city wall, same camera).
@@ -176,6 +177,9 @@ namespace DuneGlider.UI
             yield return Shot("light_1200_gate", gateCam, lightLook, 55f, 12f);
             yield return Shot("light_1830_gate", gateCam, lightLook, 55f, 18.5f);
             yield return Shot("light_2100_gate", gateCam, lightLook, 55f, 21f);
+            // Art test: close views of the new animals.
+            foreach (var n in new[] { "DesertRat_1", "DesertScorpion_1", "SpinyLizard_1", "PackCamel" })
+                yield return AnimalShots(n);
             // T42: 6-frame motion sequences (Sora idle/walk/run/jump/slide + Guild Master talking).
             var seq = new PhotoTourSequences { cam = cam, ground = Ground, dayNight = dayNight, outDir = outDir, player = player };
             if (player != null) seq.pose = player.GetComponent<BoardPose>();
@@ -194,6 +198,44 @@ namespace DuneGlider.UI
                 yield break;
             }
             Application.Quit(0);
+        }
+
+        // Art test: Sora's face from the front and at three quarters.
+        IEnumerator SoraFace(Transform p)
+        {
+            var anim = p.GetComponentInChildren<Animator>();
+            Transform head = anim != null && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.Head) : null;
+            if (head == null) { notes.Add("sora_face: no head bone"); yield break; }
+            float near = cam.nearClipPlane;
+            cam.nearClipPlane = 0.02f;
+            Vector3 f = anim.transform.forward, r = anim.transform.right, c = head.position + Vector3.up * 0.06f;
+            yield return Shot("sora_face_front", c + f * 0.75f, c, 32f, DayHour);
+            yield return Shot("sora_face_34", c + (f + r * 0.8f).normalized * 0.75f, c, 32f, DayHour);
+            cam.nearClipPlane = near;
+        }
+
+        // Art test: one animal held in place with its idle playing, close up and as the player sees it.
+        IEnumerator AnimalShots(string objectName)
+        {
+            var go = GameObject.Find(objectName);
+            if (go == null) { notes.Add("animal missing: " + objectName); Debug.LogError("[PhotoTour] animal missing " + objectName); yield break; }
+            var critter = go.GetComponent<Critter>();
+            if (critter != null) critter.enabled = false;
+            var anim = go.GetComponentInChildren<Animator>(true);
+            if (anim != null) { anim.enabled = true; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; }
+            yield return null;
+            var rends = go.GetComponentsInChildren<Renderer>(false);
+            if (rends.Length == 0) { notes.Add("animal has no renderer: " + objectName); yield break; }
+            Bounds b = rends[0].bounds;
+            foreach (var x in rends) b.Encapsulate(x.bounds);
+            float size = Mathf.Max(b.size.x, b.size.y, b.size.z);
+            float near = cam.nearClipPlane;
+            cam.nearClipPlane = 0.02f;
+            Transform t = go.transform;
+            Vector3 dir = (t.forward + t.right * 1.1f + Vector3.up * 0.55f).normalized;
+            yield return Shot(objectName.ToLower() + "_close", b.center + dir * size * 1.9f, b.center, 40f, DayHour);
+            yield return Shot(objectName.ToLower() + "_game", b.center - t.forward * 5f + Vector3.up * 2.2f, b.center, 55f, DayHour);
+            cam.nearClipPlane = near;
         }
 
         IEnumerator ShotGround(string name, float cx, float cz, float camAbove, float lx, float lz,

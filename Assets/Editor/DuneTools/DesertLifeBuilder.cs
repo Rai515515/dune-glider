@@ -158,6 +158,8 @@ namespace DuneTools
             Herd(terrain, rng, "creature_hare/fbx/DesertHare.fbx", 10, 1.7f, "Idle", "Hop", "Run", 1.6f, 11f, 26f);
             Herd(terrain, rng, "creature_fox/fbx/DesertFox.fbx", 7, 1.7f, "Idle", "Trot", "Run", 1.5f, 10f, 30f);
             Herd(terrain, rng, "creature_lizard/fbx/SpinyLizard.fbx", 8, 2.2f, "Bask", "Walk", "Dart", 0.4f, 5f, 9f);
+            Herd(terrain, rng, "creature_rat/fbx/DesertRat.fbx", 10, 1.3f, "Idle", "Walk", "Run", 0.35f, 3f, 6f);
+            Herd(terrain, rng, "creature_scorpion/fbx/DesertScorpion.fbx", 8, 1.8f, "Idle", "Walk", "Walk", 0.12f, 0.4f, 3f);
 
             // Camels rest at the camp, the oasis, the city gate and with the travellers. They are not afraid.
             Vector2 gate = CityLayout.Center + CityLayout.Outward * 104f - CityLayout.SideDir * 13f;
