@@ -48,7 +48,7 @@ namespace DuneGlider.UI
         {
             string[] args = System.Environment.GetCommandLineArgs();
             if (System.Array.IndexOf(args, "-playtest") < 0 && !SaveKeeper.SaveTest) return;
-            if (SaveKeeper.SaveTest) PlayerPrefs.DeleteKey(SaveKeeper.Key);    // before SaveKeeper.Start loads it
+            if (SaveKeeper.SaveTest && RestartStage <= 1) PlayerPrefs.DeleteKey(SaveKeeper.Key);    // before SaveKeeper.Start loads it
             var go = new GameObject("PlaytestBot");
             DontDestroyOnLoad(go);
             go.AddComponent<PlaytestBot>();
@@ -116,7 +116,8 @@ namespace DuneGlider.UI
             Directory.CreateDirectory(outDir);
             yield return null;
             yield return null;
-            if (SaveKeeper.SaveTest) yield return SaveSteps();
+            if (RestartStage > 0) yield return RestartSteps();
+            else if (SaveKeeper.SaveTest) yield return SaveSteps();
             else
             {
                 yield return Steps();
@@ -252,6 +253,8 @@ namespace DuneGlider.UI
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
+            PlayerPrefs.Save();
+            if (killAtEnd) System.Diagnostics.Process.GetCurrentProcess().Kill();
             Application.Quit(ok ? 0 : 1);
 #endif
         }
