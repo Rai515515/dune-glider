@@ -14,6 +14,7 @@ namespace DuneGlider.Courier
         public int money;
         public bool act1Done;
         public bool finished;                    // the last shipment has arrived
+        public bool endingPending;               // T85: the ending film has not been watched to the end yet
         public int[] trust = new int[Groups];
         public List<string> done = new List<string>();
         public List<string> items = new List<string>();   // one entry per piece, food and water included
@@ -82,7 +83,7 @@ namespace DuneGlider.Courier
             money += earned;
             if (!string.IsNullOrEmpty(job.id) && !done.Contains(job.id)) done.Add(job.id);
             if (job.trustGroup >= 0 && job.trustGroup < Groups) trust[job.trustGroup]++;
-            if (job.id == JobBook.FinalId) finished = true;
+            if (job.id == JobBook.FinalId) finished = endingPending = true;
             hasJob = false;
             job = null;
             return earned;
@@ -121,10 +122,27 @@ namespace DuneGlider.Courier
             }
         }
 
+        // For tests: everything before this story step counts as done.
+        public void SkipTo(string stepId)
+        {
+            act1Done = true;
+            if (!IsDone(JobBook.FirstId)) done.Add(JobBook.FirstId);
+            foreach (var j in JobBook.Story()) if (!IsDone(j.id)) done.Add(j.id);
+            foreach (var s in StoryFlow.Steps)
+            {
+                if (s.id == stepId) break;
+                if (!IsDone(s.id)) done.Add(s.id);
+            }
+            finished = IsDone(JobBook.FinalId);
+            hasJob = false;
+            job = null;
+        }
+
         // An old or damaged save must never break the game.
         public void Repair()
         {
             if (money < 0) money = 0;
+            if (!finished) endingPending = false;
             if (trust == null || trust.Length != Groups)
             {
                 var fixedTrust = new int[Groups];

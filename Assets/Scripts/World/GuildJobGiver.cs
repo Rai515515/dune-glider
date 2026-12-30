@@ -51,7 +51,13 @@ namespace DuneGlider.World
         {
             if (courier == null || courier.HasCargo) return;
             if (courier.Act1Done) { OpenBoard(); return; }
-            courier.TakeJob(new DeliveryJob
+            courier.TakeJob(FirstJob());
+        }
+
+        // The Act 1 delivery (who takes it: the DeliveryJob default, the Rebel Leader).
+        public DeliveryJob FirstJob()
+        {
+            return new DeliveryJob
             {
                 id = jobId,
                 client = client,
@@ -59,7 +65,7 @@ namespace DuneGlider.World
                 targetName = targetName,
                 payout = payout,
                 dueHour = dueHour
-            });
+            };
         }
 
         void OpenBoard()

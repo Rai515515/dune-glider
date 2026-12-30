@@ -55,7 +55,7 @@ namespace DuneGlider.UI
         static void Boot()
         {
             GameSettings.Apply();
-            if (instance != null || SaveKeeper.TestRun) return;
+            if (instance != null || SaveKeeper.TestRun || SaveKeeper.SaveTest) return;
             var go = new GameObject("GameMenu");
             DontDestroyOnLoad(go);
             instance = go.AddComponent<GameMenu>();

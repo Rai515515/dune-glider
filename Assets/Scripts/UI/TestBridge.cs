@@ -87,14 +87,7 @@ namespace DuneGlider.UI
                 case "board": reader.touchBoardFrame = Time.frameCount + 1; break;
                 case "hop": reader.touchJumpFrame = Time.frameCount + 1; break;
                 case "step":        // T82: everything before this story step counts as done
-                    courier.Data.act1Done = true;
-                    foreach (var j in JobBook.Story()) if (!courier.Data.IsDone(j.id)) courier.Data.done.Add(j.id);
-                    foreach (var s in StoryFlow.Steps)
-                    {
-                        if (s.id == c[1]) break;
-                        if (!courier.Data.IsDone(s.id)) courier.Data.done.Add(s.id);
-                    }
-                    courier.Data.hasJob = false;
+                    courier.Data.SkipTo(c[1]);
                     courier.Earn(0);
                     break;
                 case "film": StoryTeller.TheEnd(); break;

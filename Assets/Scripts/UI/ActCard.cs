@@ -14,6 +14,7 @@ namespace DuneGlider.UI
         int page;
         float pageSeconds;
         FilmMark[] film;         // T84: a camera place per page; a page without one is black
+        System.Action watched;   // T85: called only when the last story page has had its time
 
         // T48: text currently on the card (used by the playtest bot report).
         public static string CurrentText => instance != null ? instance.text : null;
@@ -24,6 +25,7 @@ namespace DuneGlider.UI
                 instance = new GameObject("ActCard").AddComponent<ActCard>();
             instance.useGUILayout = false;
             instance.pages = null;
+            instance.watched = null;
             instance.text = message;
             instance.pageSeconds = Mathf.Max(0.1f, seconds);
             instance.startedAt = instance.pageAt = Time.time;
@@ -31,13 +33,14 @@ namespace DuneGlider.UI
         }
 
         // T66: story cards one after the other on a black screen (the ending, "Day 3" after sleeping).
-        public static void Story(string[] messages, float secondsEach, FilmMark[] film = null)
+        public static void Story(string[] messages, float secondsEach, FilmMark[] film = null, System.Action watched = null)
         {
             if (messages == null || messages.Length == 0) return;
             Show(messages[0], secondsEach);
             instance.pages = messages;
             instance.page = 0;
             instance.film = film;
+            instance.watched = watched;
         }
 
         public static bool BannerOpen => instance != null && instance.pages == null && !string.IsNullOrEmpty(instance.text);
@@ -64,6 +67,9 @@ namespace DuneGlider.UI
             }
             if (instance == this) instance = null;   // a new card may be shown before this one is gone
             Destroy(gameObject);
+            var then = watched;
+            watched = null;
+            then?.Invoke();
         }
 
         void OnGUI()

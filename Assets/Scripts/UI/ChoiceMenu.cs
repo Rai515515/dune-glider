@@ -39,6 +39,10 @@ namespace DuneGlider.UI
 
         public static bool IsOpen => instance != null && instance.open;
 
+        // T85: for the automatic test: what is offered, and choosing it.
+        public static List<Row> Rows => IsOpen ? instance.rows : null;
+        public static void Choose(int i) { if (IsOpen) instance.Pick(i); }
+
         // The last row should always be a way out ("Leave").
         public static void Show(string title, string note, List<Row> rows)
         {

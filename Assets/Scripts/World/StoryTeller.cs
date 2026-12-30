@@ -41,6 +41,12 @@ namespace DuneGlider.World
         void Update()
         {
             Think();
+            // T85: the game was closed during the ending: play it again (nothing is paid twice).
+            if (courier.Data.endingPending)
+            {
+                if (!DialogueBox.IsOpen && (health == null || !health.IsDead)) TheEnd();
+                return;
+            }
             if (DialogueBox.IsOpen || ActCard.BannerOpen || courier.HasCargo || (health != null && health.IsDead)) { quiet = 0f; return; }
             var step = StoryFlow.Next(courier.Data);
             if (step == null || step.who != null) { quiet = 0f; return; }
@@ -99,7 +105,8 @@ namespace DuneGlider.World
             pages.AddRange(ScriptEnd.WeeksLater);
             var film = new FilmMark[pages.Count];
             for (int i = 0; i < film.Length; i++) film[i] = FilmMark.For(i);
-            ActCard.Story(pages.ToArray(), 7f, film);
+            var sora = FindAnyObjectByType<CourierState>();
+            ActCard.Story(pages.ToArray(), 7f, film, () => { if (sora != null) sora.EndingShown(); });
             var teller = FindAnyObjectByType<StoryTeller>();
             if (teller != null) teller.StartCoroutine(teller.Light());
         }

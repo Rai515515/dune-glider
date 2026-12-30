@@ -10,7 +10,11 @@ namespace DuneGlider.World
 {
     public class SaveKeeper : MonoBehaviour
     {
-        const string Key = "dune_save_1";
+        public const string RealKey = "dune_save_1";
+
+        // T85: the save test uses its own slot, so it can never touch a real game.
+        public static bool SaveTest => Array.IndexOf(Environment.GetCommandLineArgs(), "-savetest") >= 0;
+        public static string Key => SaveTest ? "dune_save_test" : RealKey;
 
         [Serializable]
         public class SaveData

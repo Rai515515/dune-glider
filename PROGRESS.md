@@ -9,16 +9,16 @@ T64-T84 and T86-T88 done in code. T82 = the final story (6 chapters). T49 still 
 ## Last session
 - Date: 2026-12-30
 - Tool: claude (cloud chat)
-- Task: T85 (BLOCKED: no Unity, cloud browser has no WebGL)
-- What was done: story code read (docs/T85_ledger.md). Fixed: rescued families were back on the sand after loading (commit b1e5e9c, NOT compiled, NOT run). Local branch t85/story-verify, not pushed.
-- Open: ending film is lost if the game closes during it; Act 1 first delivery has no logic test.
+- Task: T85 (candidate ready, NOT compiled, NOT run)
+- What was done: rescued families stay at the gate after loading; the ending film replays if the game closes during it (no second pay); story bot for all 32 steps (-playtest), save/reload bot (-savetest, own save slot), CI job "playtest" (manual runs only). Branch t85/candidate, not pushed.
+- Open: everything above is unproven until a manual CI run on the branch.
 - Test: web page with ?dunetest, SendMessage("TestBridge","Run","step <id>") jumps to a story step (ids in StoryFlow.cs); "near HomeDoor" stands at the home door.
 - Interface (T81): colours, letters and icons live in Assets/Scripts/UI/Ui.cs; title and pause in GameMenu.cs; art and licences in Assets/Art/Ui. The icon credit must stay in the game. Test page with title: ?dunetest&dunetitle.
 - Test trap: in the headless test browser the frame rate halves after the first key press. Run document.exitPointerLock() before measuring.
 - Builder trap: saving a generated material under the same name twice deletes the first one. One name per use.
 
 ## Next step
-T85 (run part): after a cloud PASS, watch every story step and the ending in the web build ("step <id>", "film"), fix what looks wrong.
+T85: with Rahul's yes, push t85/candidate, run ci.yml on it by hand, read Runtime-test-results, fix, repeat. main stays as it is until it passes.
 New art: join + sha256-check the zips, then `tools/install_art.sh <ready folder> <pack>`. Skip dune_old_* packs.
 - Web: https://rai515515.github.io/dune-glider/ (publish only after Rahul says yes)
 - Photo tour rerun: `tools/phototour.sh` (needs a fetched Linux build; default log `~/.config/unity3d/RahulGames/DuneGlider/Player.log`).

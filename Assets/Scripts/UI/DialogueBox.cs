@@ -35,6 +35,11 @@ namespace DuneGlider.UI
         // T66: the press that closed a box or menu must not use the thing in front of Sora again.
         public static int ClosedFrame = -1;
 
+        // T85: for the automatic test.
+        public static bool Talking => instance != null && instance.open;
+        public static string[] Lines => Talking ? instance.lines : null;
+        public static string Unseen => Talking && !instance.black && !string.IsNullOrEmpty(instance.who) && instance.focus == null ? instance.who : null;
+
         // The GameObject whose dialogue is open (used by NpcAnimator to play the talk clip).
         public static GameObject Owner => instance != null && instance.open ? instance.focus : null;
 

@@ -94,6 +94,13 @@ namespace DuneGlider.Courier
             Changed?.Invoke();
         }
 
+        // T85: the ending film ran to its end.
+        public void EndingShown()
+        {
+            Data.endingPending = false;
+            Changed?.Invoke();
+        }
+
         // T68: puts a saved game back.
         public void Restore(Progress saved)
         {

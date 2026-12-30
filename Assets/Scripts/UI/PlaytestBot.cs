@@ -1,6 +1,7 @@
 // T48: -playtest runs a bot through the real game flow (walk, talk, worm death, respawn, delivery).
 // It drives the same public input fields TouchControls uses, so movement, camera, dialogue and
 // the worm see normal player input. Writes PASS/FAIL steps, timings, screenshots and report.txt.
+// T85: then plays the whole story (.Story, .Talk). -savetest runs the save and reload checks (.Saves).
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -46,8 +47,11 @@ namespace DuneGlider.UI
         static void Bootstrap()
         {
             string[] args = System.Environment.GetCommandLineArgs();
-            if (System.Array.IndexOf(args, "-playtest") < 0) return;
-            new GameObject("PlaytestBot").AddComponent<PlaytestBot>();
+            if (System.Array.IndexOf(args, "-playtest") < 0 && !SaveKeeper.SaveTest) return;
+            if (SaveKeeper.SaveTest) PlayerPrefs.DeleteKey(SaveKeeper.Key);    // before SaveKeeper.Start loads it
+            var go = new GameObject("PlaytestBot");
+            DontDestroyOnLoad(go);
+            go.AddComponent<PlaytestBot>();
         }
 
         static string ResolveOutDir()
@@ -66,6 +70,14 @@ namespace DuneGlider.UI
             Application.runInBackground = true;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            Application.logMessageReceived += Heard;
+            Bind();
+            outDir = ResolveOutDir();
+        }
+
+        // Finds the game's objects (again after a reload).
+        void Bind()
+        {
             player = FindAnyObjectByType<PlayerMotor>();
             if (player != null)
             {
@@ -76,12 +88,16 @@ namespace DuneGlider.UI
             worm = FindAnyObjectByType<BurrowerAI>();
             cam = Camera.main;
             terrain = Terrain.activeTerrain;
-            outDir = ResolveOutDir();
         }
 
         // Runs before PlayerMotor (0) and after TouchControls (-100) so the fields are not cleared.
         void Update()
         {
+            if (Time.realtimeSinceStartup > MaxRealSeconds && !quitting)
+            {
+                Step("watchdog", false, Time.time, "the run took too long");
+                WriteReportAndQuit();
+            }
             if (reader == null) return;
             reader.touchMove = move;
             reader.touchSprint = sprint;
@@ -100,7 +116,13 @@ namespace DuneGlider.UI
             Directory.CreateDirectory(outDir);
             yield return null;
             yield return null;
-            yield return Steps();
+            if (SaveKeeper.SaveTest) yield return SaveSteps();
+            else
+            {
+                yield return Steps();
+                yield return StorySteps();
+            }
+            NoExceptions();
             WriteReportAndQuit();
         }
 
@@ -168,11 +190,7 @@ namespace DuneGlider.UI
 
         IEnumerator AdvanceDialogue()
         {
-            for (int i = 0; i < 12 && DialogueBox.IsOpen; i++)
-            {
-                yield return new WaitForSeconds(0.2f);
-                yield return TapInteract();
-            }
+            yield return ReadAll();    // T85: the scripts are longer than a fixed number of taps
         }
 
         IEnumerator Screenshot(string name)
@@ -208,10 +226,13 @@ namespace DuneGlider.UI
             string line = (pass ? "PASS " : "FAIL ") + name + " t=" + info.at.ToString("0.0") +
                           "s dur=" + info.dur.ToString("0.0") + "s " + detail;
             Debug.Log("[Playtest] " + line);
+            // Written as it goes, so a crash or a time-out still leaves the results so far.
+            File.AppendAllText(Path.Combine(outDir, "progress.txt"), line + "\n");
         }
 
         void WriteReportAndQuit()
         {
+            quitting = true;
             int passed = 0;
             var sb = new System.Text.StringBuilder();
             sb.AppendLine("Dune Glider playtest bot (-playtest)");
@@ -224,6 +245,7 @@ namespace DuneGlider.UI
             }
             bool ok = !failed && steps.Count > 0;
             string summary = "PLAYTEST RESULT: " + (ok ? "PASS" : "FAIL") + " (" + passed + "/" + steps.Count + ")";
+            sb.AppendLine(StorySummary());
             sb.AppendLine(summary);
             File.WriteAllText(Path.Combine(outDir, "report.txt"), sb.ToString());
             Debug.Log("[Playtest] " + summary);

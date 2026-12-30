@@ -108,3 +108,33 @@ jobs:
           name: Build-StandaloneLinux64
           path: build/StandaloneLinux64
           retention-days: 7
+
+  # T85: plays the built game by machine. Only on a manual run, so ordinary pushes stay as fast as before.
+  playtest:
+    name: Runtime story and save tests
+    needs: build-linux
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4   # only the script is needed, not the large files
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Build-StandaloneLinux64
+          path: game
+
+      - name: Virtual screen and software graphics
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglu1-mesa
+
+      - name: Play the story, then the save tests
+        run: bash tools/runtime-test.sh game runtime-results
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Runtime-test-results
+          path: runtime-results
+          retention-days: 14

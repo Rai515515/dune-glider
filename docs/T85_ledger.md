@@ -1,5 +1,7 @@
 # T85 story ledger (source b1e5e9c)
 
+Bot: PlaytestBot.Story.cs plays each row and writes story_<step> lines in report.txt (not run yet).
+
 Wiring = read in code: the person to talk to or deliver to is on stage at that step. Run = seen in the game.
 
 | # | Step | Starts by | Delivered to | Wiring | Run |
