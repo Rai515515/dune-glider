@@ -5,6 +5,7 @@
 
 ## Current state
 T64-T84 and T86-T88 done in code. T82 = the final story (6 chapters). T49 still open: FPS list on the laptop.
+Art (30 Dec): scenery polish, Sora's new face, new camel/lizard/rat/scorpion are in. Photo tour passed (test run 11). Not playtested on a phone. Known: rat/lizard toes dip into sand; faces very dark in shade; stiff stance on the board.
 
 ## Last session
 - Date: 2026-12-30
