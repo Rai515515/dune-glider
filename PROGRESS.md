@@ -7,17 +7,18 @@
 T64-T84 and T86-T88 done in code. T82 = the final story (6 chapters). T49 still open: FPS list on the laptop.
 
 ## Last session
-- Date: 2026-12-26
+- Date: 2026-12-30
 - Tool: claude (cloud chat)
-- Task: T83, T86, T87, T88
-- What was done: every finished Duet pack is installed; home interior, own camp site, parcel and lantern on Sora. Cloud PASS (c100403). NOT seen running yet: all of this and the whole story of T82-T84.
+- Task: T85 (BLOCKED: no Unity, cloud browser has no WebGL)
+- What was done: story code read (docs/T85_ledger.md). Fixed: rescued families were back on the sand after loading (commit b1e5e9c, NOT compiled, NOT run). Local branch t85/story-verify, not pushed.
+- Open: ending film is lost if the game closes during it; Act 1 first delivery has no logic test.
 - Test: web page with ?dunetest, SendMessage("TestBridge","Run","step <id>") jumps to a story step (ids in StoryFlow.cs); "near HomeDoor" stands at the home door.
 - Interface (T81): colours, letters and icons live in Assets/Scripts/UI/Ui.cs; title and pause in GameMenu.cs; art and licences in Assets/Art/Ui. The icon credit must stay in the game. Test page with title: ?dunetest&dunetitle.
 - Test trap: in the headless test browser the frame rate halves after the first key press. Run document.exitPointerLock() before measuring.
 - Builder trap: saving a generated material under the same name twice deletes the first one. One name per use.
 
 ## Next step
-T85: watch every story step and the ending in the web build ("step <id>", "film"), fix what looks wrong.
+T85 (run part): after a cloud PASS, watch every story step and the ending in the web build ("step <id>", "film"), fix what looks wrong.
 New art: join + sha256-check the zips, then `tools/install_art.sh <ready folder> <pack>`. Skip dune_old_* packs.
 - Web: https://rai515515.github.io/dune-glider/ (publish only after Rahul says yes)
 - Photo tour rerun: `tools/phototour.sh` (needs a fetched Linux build; default log `~/.config/unity3d/RahulGames/DuneGlider/Player.log`).

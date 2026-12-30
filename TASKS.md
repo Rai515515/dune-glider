@@ -320,5 +320,5 @@ Rahul: do not wait for the play test of Slice 1; build the progression of the wh
 - **T86** (DONE in code) Sora's home has an inside: door, room under the dome, bed, stove light. `Editor/DuneTools/HomeRoomBuilder.cs`.
 - **T87** (DONE in code) The camp kit pitches its own small tent with bedroll, stool and a pot over a fire. `ProgressionBuilder.BuildCampSite`, `Player/CampKit.cs`.
 - **T88** (DONE in code) Sora wears what he carries: sealed parcel on his back (goods only, no letters), lantern on his belt; the guide lantern shines on the two family runs. Rules: `Courier/CargoLook.cs`. Places on the body: `Editor/DuneTools/WornArt.cs`.
-- **T85** (TODO) Watch every step and the ending in the web build, plus T86-T88, fix what looks wrong. Then: Red Crossing hints in early talk, Hessa's son (no model yet).
+- **T85** (BLOCKED 2026-12-30: needs a cloud run and a WebGL or device play-through; see docs/T85_ledger.md) Watch every step and the ending in the web build, plus T86-T88, fix what looks wrong. Then: Red Crossing hints in early talk, Hessa's son (no model yet).
 - **ART, for Duet:** the finger bases are missing on Sora, GearSeller, Healer, TownC and TownD (all fingertips float beside the glove, in the old versions too).
