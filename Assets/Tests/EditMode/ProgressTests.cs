@@ -118,6 +118,30 @@ namespace DuneGlider.Tests
         }
 
         [Test]
+        public void LoadedFamiliesStandAtTheGate()
+        {
+            var home = new GameObject("families").AddComponent<Families>();
+            var one = new GameObject("one");
+            try
+            {
+                one.transform.position = new Vector3(0f, 0f, 60f);
+                home.people = new[] { one.transform };
+                home.gate = Vector3.zero;
+                var p = AfterAct1();
+                home.Settle(p);
+                Assert.AreEqual(60f, one.transform.position.z, 0.001f);    // not brought through yet
+                p.done.Add(StoryFlow.GuideId);
+                home.Settle(p);
+                Assert.Less(new Vector2(one.transform.position.x, one.transform.position.z).magnitude, home.safeWithin);
+            }
+            finally
+            {
+                Object.DestroyImmediate(one);
+                Object.DestroyImmediate(home.gameObject);
+            }
+        }
+
+        [Test]
         public void GamesFinishedBeforeTheWarStayFinished()
         {
             var p = AfterAct1();

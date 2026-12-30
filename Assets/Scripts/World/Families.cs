@@ -46,15 +46,32 @@ namespace DuneGlider.World
 
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y; return Vector3.Distance(a, b); }
 
+        Vector3 Slot(int i) { return gate + new Vector3(-2.2f + i * 2.2f, 0f, -1.5f * (i % 2)); }
+
+        // Positions are not saved: after loading, families already brought through stand at the gate again.
+        public void Settle(Progress progress)
+        {
+            if (!progress.IsDone(StoryFlow.GuideId)) return;
+            var land = Terrain.activeTerrain;
+            for (int i = 0; i < people.Length; i++)
+            {
+                if (Flat(people[i].position, gate) <= safeWithin) continue;
+                Vector3 p = Slot(i);
+                if (land != null) p.y = land.SampleHeight(p) + land.transform.position.y + 0.03f;
+                people[i].position = p;
+            }
+        }
+
         void Update()
         {
             if (courier == null || bodies == null) return;
+            Settle(courier.Data);
             bool now = courier.HasCargo && courier.CurrentJob.id == StoryFlow.GuideId && !DialogueBox.IsOpen;
             float dt = Time.deltaTime;
             bool someoneLost = false;
             for (int i = 0; i < people.Length; i++)
             {
-                Vector3 slot = gate + new Vector3(-2.2f + i * 2.2f, 0f, -1.5f * (i % 2));
+                Vector3 slot = Slot(i);
                 bool led = now && Flat(people[i].position, courier.transform.position) < seesLight;
                 float left = Flat(people[i].position, slot);
                 int gait = PaceMath.Gait(left, led, 0.6f);
