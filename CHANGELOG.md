@@ -8,7 +8,7 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
-2026-12-31 | claude | P3 | payment check reads job pay, not coin balance | cloud RUNNING | real-speed: 24/32 on 83c8ee1 (8 payment-check errors), 2/35 trips stuck; tent view FAIL 24/240
+2026-12-31 | claude | P3 | payment check reads job pay, not coin balance | cloud FAIL: real-speed 32/32 steps, 3/35 trips stuck, tent view 24/240 | status PARTIAL
 2026-12-31 | claude | P3 | tent camera roof, face fill, listener eyelines, acceptance bot, probes | cloud FAIL: real-speed 30/32, tent view still partly blocked; fixes running | status PARTIAL
 2026-12-31 | claude (chat) | P2 | battle cast placed, blinking reaches the face, CI fails on bad exit, checks for speakers, materials and blocked faces | cloud PASS | PARTIAL
 2026-12-31 | claude (chat) | T85 | candidate 593ee8c: 130/130 EditMode, bot 48/48 (32/32 story steps), save 10/10, restart stages pass; not merged | cloud PASS | DONE (engineering), review pending
