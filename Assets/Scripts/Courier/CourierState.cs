@@ -52,6 +52,9 @@ namespace DuneGlider.Courier
         }
 
         // Hands in the current job and returns the money earned (0 if there was no job).
+        // What the last hand-in paid, apart from coins found or fined on the road.
+        public int LastPaid { get; private set; }
+
         public int CompleteJob(float hourNow)
         {
             if (CurrentJob == null) return 0;
@@ -70,6 +73,7 @@ namespace DuneGlider.Courier
             if (seconds > 0f && Data.NewBest(job.giverId + ">" + job.targetId, seconds))
                 UI.Toast.Show("Best time on this road: " + time, 5f);
             earned += bonus;
+            LastPaid = earned;
             Changed?.Invoke();
             return earned;
         }

@@ -91,12 +91,12 @@ namespace DuneGlider.UI
             if (id == JobBook.FirstId && leader != null) expected = leader.cargoLines;
             bool marker = MapPlace.TargetPosition(job.targetId).HasValue;
             var target = Target(job.targetId);
-            int money = courier.Money, pay = courier.Data.PayFor(job);
+            int pay = courier.Data.PayFor(job);
             bool late = job.dueReal > 0f && sky.realSeconds >= job.dueReal;
             yield return Press(target);
             yield return ReadAll("deliver_" + id);
             bool lines = Same(expected), handed = !courier.HasCargo;
-            int plain = CourierMath.Payout(pay, late), got = courier.Money - money;
+            int plain = CourierMath.Payout(pay, late), got = handed ? courier.LastPaid : 0;
             int bonus = late ? 0 : (int)(plain * 0.3f);    // the fast-delivery extra, if the time allowed it
             bool paid = got == plain || got == plain + bonus;
             bool once = handed && courier.CompleteJob(sky.Hour) == 0 && courier.Data.done.FindAll(d => d == id).Count == 1;
