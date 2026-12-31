@@ -38,3 +38,6 @@ Open https://rai515515.github.io/dune-glider/ or install the APK on the phone. F
 - Unity editor version: see `ProjectSettings/ProjectVersion.txt`. The cloud needs a GameCI image for that exact version.
 - Generated scenes are not in git. The cloud makes them with `DuneTools.RebuildAll`.
 - The Unity project files (Packages, ProjectSettings, template Assets) were made in the cloud by `.github/workflows/bootstrap.yml` from Unity's own Universal 3D template.
+
+## 2026-12-31 P4 (branch p4/gameplay)
+Runs now: story at normal speed, no teleports (CI run 52968878265). Next: a person plays the Linux build; decide the long repeat crossings.
