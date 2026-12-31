@@ -35,7 +35,7 @@ files_sha = git("rev-parse", "HEAD")
 
 # The page fetches the parts, joins them and hands Unity one local address each.
 loader = """
-var rawBase = "https://raw.githubusercontent.com/%s/%s/";
+var rawBase = "";    // same site as the page; files of %s at %s
 var parts = %r;
 var got = 0, total = parts.dataUrl.length + parts.codeUrl.length;
 async function join(list) {
