@@ -15,10 +15,14 @@ namespace DuneGlider.Animation
         public float maxHeadYaw = 50f;    // degrees
         public float headTurnSpeed = 90f; // degrees per second
 
-        SkinnedMeshRenderer face;
-        int blinkL = -1, blinkR = -1, mouth = -1;
+        // Every mesh that has the shape: hair can carry an empty copy, so "the first one" may not be the face.
+        struct Shape { public SkinnedMeshRenderer mesh; public int index; }
+        readonly System.Collections.Generic.List<Shape> blinks = new System.Collections.Generic.List<Shape>();
+        readonly System.Collections.Generic.List<Shape> mouths = new System.Collections.Generic.List<Shape>();
         float nextBlink, blinkTime = -1f, talkTime, yaw, phase;
         Transform head, player;
+
+        public int BlinkShapes => blinks.Count;    // for the test
 
         void Start()
         {
@@ -26,20 +30,27 @@ namespace DuneGlider.Animation
             nextBlink = LifeMath.NextBlinkDelay(phase);
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                int found = Find(r.sharedMesh, "Blink_L");
-                if (found < 0) continue;
-                face = r;
-                blinkL = found;
-                blinkR = Find(r.sharedMesh, "Blink_R");
-                mouth = Find(r.sharedMesh, "MouthOpen");
-                break;
+                Add(blinks, r, "Blink_L");
+                Add(blinks, r, "Blink_R");
+                Add(mouths, r, "MouthOpen");
             }
             if (animator == null) animator = GetComponentInChildren<Animator>(true);
             if (animator != null && animator.isHuman) head = animator.GetBoneTransform(HumanBodyBones.Head);
             var reader = FindAnyObjectByType<PlayerInputReader>();
             if (reader != null) player = reader.transform;
-            Debug.Log("[Art2] face " + name + ": blink=" + (blinkL >= 0) +
-                      (mouth >= 0 ? " using" : " missing") + " MouthOpen, head=" + (head != null));
+            Debug.Log("[Art2] face " + name + ": blink=" + (blinks.Count > 0) +
+                      (mouths.Count > 0 ? " using" : " missing") + " MouthOpen, head=" + (head != null));
+        }
+
+        static void Add(System.Collections.Generic.List<Shape> list, SkinnedMeshRenderer r, string shape)
+        {
+            int found = Find(r.sharedMesh, shape);
+            if (found >= 0) list.Add(new Shape { mesh = r, index = found });
+        }
+
+        static void Set(System.Collections.Generic.List<Shape> list, float weight)
+        {
+            foreach (var s in list) s.mesh.SetBlendShapeWeight(s.index, weight);
         }
 
         // Blend shapes may be imported as "Blink_L" or "Something.Blink_L".
@@ -58,11 +69,8 @@ namespace DuneGlider.Animation
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
-            if (face != null)
-            {
-                Blink(dt);
-                Talk(dt);
-            }
+            if (blinks.Count > 0) Blink(dt);
+            if (mouths.Count > 0) Talk(dt);
             if (lookAtPlayer && head != null && player != null) TurnHead(dt);
         }
 
@@ -76,8 +84,7 @@ namespace DuneGlider.Animation
             }
             blinkTime += dt;
             float w = LifeMath.Blink01(blinkTime) * 100f;
-            face.SetBlendShapeWeight(blinkL, w);
-            if (blinkR >= 0) face.SetBlendShapeWeight(blinkR, w);
+            Set(blinks, w);
             if (blinkTime < LifeMath.BlinkSeconds) return;
             blinkTime = -1f;
             nextBlink = LifeMath.NextBlinkDelay(Random.value);
@@ -85,12 +92,11 @@ namespace DuneGlider.Animation
 
         void Talk(float dt)
         {
-            if (mouth < 0) return;
             bool talking = DialogueBox.IsOpen && DialogueBox.Owner == gameObject;
             talkTime = talking ? talkTime + dt : 0f;
             float target = talking ? LifeMath.Mouth01(talkTime, phase) * 70f : 0f;
-            float now = face.GetBlendShapeWeight(mouth);
-            face.SetBlendShapeWeight(mouth, Mathf.MoveTowards(now, target, 700f * dt));
+            float now = mouths[0].mesh.GetBlendShapeWeight(mouths[0].index);
+            Set(mouths, Mathf.MoveTowards(now, target, 700f * dt));
         }
 
         // The animator resets the head every frame, so the turn is added on top of the body animation.

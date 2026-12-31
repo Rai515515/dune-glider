@@ -54,6 +54,8 @@ namespace DuneTools
             DesertLifeBuilder.BuildSmall(terrain); // T76
             LightFires(); // T77
 
+            StageCheck.Run();   // P2: can the talking camera see each speaker?
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             Debug.Log("[DuneTools] SLICE SCENE OK: " + ScenePath);

@@ -40,6 +40,15 @@ namespace DuneGlider.UI
         public static string[] Lines => Talking ? instance.lines : null;
         public static string Unseen => Talking && !instance.black && !string.IsNullOrEmpty(instance.who) && instance.focus == null ? instance.who : null;
 
+        public static string Words => Talking ? instance.words : null;
+
+        // Where the talking camera stands for a speaker with this head, facing "ahead" (flat, length 1).
+        public static Vector3 ShotFrom(Vector3 head, Vector3 ahead, out Vector3 face)
+        {
+            face = head + Vector3.up * 0.06f;
+            return face + ahead * 1.3f + Vector3.Cross(Vector3.up, ahead) * 0.42f + Vector3.up * 0.03f;
+        }
+
         // The GameObject whose dialogue is open (used by NpcAnimator to play the talk clip).
         public static GameObject Owner => instance != null && instance.open ? instance.focus : null;
 
@@ -137,8 +146,7 @@ namespace DuneGlider.UI
             ahead.y = 0f;
             if (ahead.sqrMagnitude < 0.01f) return;
             ahead.Normalize();
-            Vector3 right = Vector3.Cross(Vector3.up, ahead), face = head.position + Vector3.up * 0.06f;
-            Vector3 place = face + ahead * 1.3f + right * 0.42f + Vector3.up * 0.03f;
+            Vector3 right = Vector3.Cross(Vector3.up, ahead), place = ShotFrom(head.position, ahead, out var face);
             if (Physics.Linecast(face + ahead * 0.45f, place, out var wall, ~0, QueryTriggerInteraction.Ignore) &&
                 wall.transform.root != focus.transform.root && wall.distance < 1f) return;   // no room for it
             // The face sits a little left of the middle and above the words.

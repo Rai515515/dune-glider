@@ -122,6 +122,7 @@ namespace DuneGlider.UI
             {
                 yield return Steps();
                 yield return StorySteps();
+                SceneChecks();
             }
             NoExceptions();
             WriteReportAndQuit();

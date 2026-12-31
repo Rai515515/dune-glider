@@ -113,7 +113,11 @@ namespace DuneGlider.UI
             while (DialogueBox.Lines == lines && Time.realtimeSinceStartup < end)
             {
                 string who = DialogueBox.Unseen;
-                if (who != null && !unseen.Contains(who)) unseen.Add(who);
+                if (who != null && !unseen.Contains(who))
+                {
+                    unseen.Add(who);
+                    unseenLines.Add(who + ": " + DialogueBox.Words);
+                }
                 yield return TapInteract();
             }
         }

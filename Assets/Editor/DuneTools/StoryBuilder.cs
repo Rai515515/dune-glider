@@ -144,6 +144,10 @@ namespace DuneTools
             Person(terrain, "Centre_Vael", Or(Vael, TownB), "Regent Vael", c + new Vector2(3f, -4.5f), Centre, JobBook.FinalId);
             Person(terrain, "Centre_Royal", ArtLookup.CityGuard, "", c + new Vector2(-5f, -5f), Centre, JobBook.FinalId);
 
+            // P2: both shout in the battle, so both have to be there.
+            Person(terrain, "Quarry_Ruggerd", ArtLookup.GuildMaster, "Ruggerd", Quarry + new Vector2(-4f, 1.5f), q, "battle", "war_crate");
+            Person(terrain, "Quarry_Hessa", ArtLookup.Villager, "Hessa", Quarry + new Vector2(-3f, -2.5f), q, "battle", "war_crate");
+
             StoryWorldBuilder.BuildPeople(terrain);    // T84
             foreach (var p in new[] { Outpost, Field, Quarry, West, Centre, Waiting_Families }) Safe(terrain, p);
             Debug.Log("[DuneTools] STORY OK");

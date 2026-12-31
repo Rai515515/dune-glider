@@ -33,7 +33,13 @@ run() {
   timeout "$limit" xvfb-run -a -s "-screen 0 1280x720x24" "$exe" -force-glcore \
     -screen-fullscreen 0 -screen-width 1280 -screen-height 720 \
     "$@" -playtest-out "$out/$name" -logFile "$out/$name/player.log"
-  echo "== $name: exit code $? =="
+  local code=$?
+  echo "== $name: exit code $code =="
+  # A passing report is not enough: the program must also end cleanly. 137 = the planned kill in a restart stage.
+  if [ "$code" != 0 ] && ! { [[ "$name" == restart* ]] && [ "$code" = 137 ]; }; then
+    status=1
+    [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error title=$name::unexpected exit code $code"
+  fi
   if [ -f "$out/$name/report.txt" ]; then
     cat "$out/$name/report.txt"
     grep -q "^PLAYTEST RESULT: PASS" "$out/$name/report.txt" || status=1
