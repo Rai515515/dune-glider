@@ -15,7 +15,7 @@ namespace DuneGlider.World
         // T85: the save test uses its own slot, so it can never touch a real game.
         public static bool SaveTest => Array.IndexOf(Environment.GetCommandLineArgs(), "-savetest") >= 0 ||
                                        Array.IndexOf(Environment.GetCommandLineArgs(), "-restarttest") >= 0;
-        public static string Key => SaveTest ? "dune_save_test" : RealKey;
+        public static string Key => SaveTest ? "dune_save_test" : ChapterLink.Chapter > 0 ? "dune_save_chapter" : RealKey;
 
         [Serializable]
         public class SaveData
