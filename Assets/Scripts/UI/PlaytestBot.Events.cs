@@ -54,8 +54,8 @@ namespace DuneGlider.UI
             Vector3 way = Flat(families.gate - first.position).normalized;
             float whole = FlatDist(first.position, families.gate), end = Time.realtimeSinceStartup + 300f;
             int deaths = 0;
-            bool killed = false, keptAfterDeath = false;
-            Place(Beside(first.position, way * 3f));
+            bool killed = accept, keptAfterDeath = accept;    // the forced death is only for the test run
+            yield return Reach(Beside(first.position, way * 3f));
             while (!Families.Safe && Time.realtimeSinceStartup < end)
             {
                 if (!killed && FlatDist(first.position, families.gate) < whole * 0.5f)
@@ -82,7 +82,7 @@ namespace DuneGlider.UI
                     if (d > far) { far = d; straggler = p; }
                 }
                 Vector3 ahead = Flat(families.gate - player.transform.position);
-                if (far > families.seesLight - 2f) Place(Beside(straggler.position, way * 3f));    // go back for them
+                if (far > families.seesLight - 2f) yield return Reach(Beside(straggler.position, way * 3f));    // go back for them
                 else if (ahead.magnitude > 2f)    // GoTo gets itself unstuck
                     yield return GoTo(player.transform.position + ahead.normalized * Mathf.Min(6f, ahead.magnitude), 1f, 5f);
                 else Halt();
@@ -90,7 +90,7 @@ namespace DuneGlider.UI
             }
             Halt();
             yield return Shot("escort_at_gate");
-            Time.timeScale = StoryScale;
+            Time.timeScale = Scale;
             Step("family_escort", blocked && Families.Safe && killed && keptAfterDeath, start,
                 "blockedWithoutThem=" + blocked + " safe=" + Families.Safe + " midwayDeathKeptCargo=" + keptAfterDeath +
                 " wormDeaths=" + deaths + " fromGate=" + FromGate(families));

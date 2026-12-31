@@ -102,8 +102,13 @@ namespace DuneGlider.Animation
         // The animator resets the head every frame, so the turn is added on top of the body animation.
         void TurnHead(float dt)
         {
-            float target = LifeMath.HeadYaw(transform.forward, player.position - transform.position,
-                lookRange, maxHeadYaw);
+            // While somebody else is speaking nearby, listeners turn to them instead of to Sora.
+            var speaker = DialogueBox.Owner;
+            bool listening = speaker != null && !transform.IsChildOf(speaker.transform) && !speaker.transform.IsChildOf(transform) &&
+                             Vector3.Distance(speaker.transform.position, transform.position) < 12f;
+            float target = LifeMath.HeadYaw(transform.forward,
+                (listening ? speaker.transform.position : player.position) - transform.position,
+                listening ? 12f : lookRange, maxHeadYaw);
             yaw = Mathf.MoveTowards(yaw, target, headTurnSpeed * dt);
             if (Mathf.Abs(yaw) > 0.1f) head.rotation = Quaternion.AngleAxis(yaw, Vector3.up) * head.rotation;
         }

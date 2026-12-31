@@ -36,7 +36,7 @@ namespace DuneGlider.UI
             Halt();
             float start = Time.time;
             bool walked = Passed("04_guild_job") && Passed("10_act1_complete");
-            Time.timeScale = StoryScale;
+            Time.timeScale = Scale;
             if (!courier.Act1Done)    // the walk failed somewhere: still test everything behind it
             {
                 var guild = FindAnyObjectByType<GuildJobGiver>();
@@ -134,8 +134,8 @@ namespace DuneGlider.UI
                 yield return Idle();
                 if (!courier.HasCargo) courier.TakeJob(StoryFlow.JobFor(s.id));
             }
-            if (!patrolled && FindAnyObjectByType<Patrol>() != null) yield return PatrolCheck(s.id);
-            if (s.id == "war_medic") yield return DeathKeepsCargo();
+            if (!accept && !patrolled && FindAnyObjectByType<Patrol>() != null) yield return PatrolCheck(s.id);
+            if (!accept && s.id == "war_medic") yield return DeathKeepsCargo();
             if (s.id == StoryFlow.GuideId) yield return Escort();
             Rest();
             yield return Deliver(s.id);

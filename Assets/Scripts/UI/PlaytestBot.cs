@@ -47,7 +47,7 @@ namespace DuneGlider.UI
         static void Bootstrap()
         {
             string[] args = System.Environment.GetCommandLineArgs();
-            if (System.Array.IndexOf(args, "-playtest") < 0 && !SaveKeeper.SaveTest) return;
+            if (System.Array.IndexOf(args, "-playtest") < 0 && !Accept && !SaveKeeper.SaveTest) return;
             if (SaveKeeper.SaveTest && RestartStage <= 1) PlayerPrefs.DeleteKey(SaveKeeper.Key);    // before SaveKeeper.Start loads it
             var go = new GameObject("PlaytestBot");
             DontDestroyOnLoad(go);
@@ -93,7 +93,7 @@ namespace DuneGlider.UI
         // Runs before PlayerMotor (0) and after TouchControls (-100) so the fields are not cleared.
         void Update()
         {
-            if (Time.realtimeSinceStartup > MaxRealSeconds && !quitting)
+            if (Time.realtimeSinceStartup > (accept ? 2.2f : 1f) * MaxRealSeconds && !quitting)
             {
                 Step("watchdog", false, Time.time, "the run took too long");
                 WriteReportAndQuit();
@@ -107,6 +107,8 @@ namespace DuneGlider.UI
         IEnumerator Start()
         {
             startTime = Time.time;
+            accept = Accept;
+            float loaded = Time.realtimeSinceStartup;
             if (player == null || reader == null || cam == null)
             {
                 Debug.LogError("[Playtest] FAIL: player/reader/camera missing");
@@ -120,9 +122,17 @@ namespace DuneGlider.UI
             else if (SaveKeeper.SaveTest) yield return SaveSteps();
             else
             {
+                Step("load", true, Time.time, "seconds from program start to playable=" + loaded.ToString("0.0"));
+                if (!accept) yield return CostProbe("home");
                 yield return Steps();
                 yield return StorySteps();
                 SceneChecks();
+                if (!accept)
+                {
+                    yield return CostProbe("end");
+                    yield return CameraProbe();
+                    yield return CornerProbe();
+                }
             }
             NoExceptions();
             WriteReportAndQuit();
@@ -247,7 +257,7 @@ namespace DuneGlider.UI
             }
             bool ok = !failed && steps.Count > 0;
             string summary = "PLAYTEST RESULT: " + (ok ? "PASS" : "FAIL") + " (" + passed + "/" + steps.Count + ")";
-            sb.AppendLine(StorySummary());
+            sb.AppendLine(StorySummary() + AcceptSummary() + FaceSummary());
             sb.AppendLine(summary);
             File.WriteAllText(Path.Combine(outDir, "report.txt"), sb.ToString());
             Debug.Log("[Playtest] " + summary);

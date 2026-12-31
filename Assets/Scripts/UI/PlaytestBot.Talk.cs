@@ -46,6 +46,7 @@ namespace DuneGlider.UI
         // Full meters and morning, so a long test run does not die of thirst or cold.
         void Rest()
         {
+            if (accept) { if (sky == null) sky = FindAnyObjectByType<DayNightCycle>(); Sip(); return; }
             if (sky == null) sky = FindAnyObjectByType<DayNightCycle>();
             var meters = player.GetComponent<SurvivalMeters>();
             if (meters != null) meters.SetMeters(100f, 100f);
@@ -89,7 +90,7 @@ namespace DuneGlider.UI
             if (who == null) yield break;
             for (int i = 0; i < 2 && !DialogueBox.Talking && !ChoiceMenu.IsOpen; i++)
             {
-                Place(Beside(who.position, who.forward * (1.6f - 0.6f * i)));
+                yield return Reach(Beside(who.position, who.forward * (1.6f - 0.6f * i)));
                 yield return new WaitForSecondsRealtime(0.5f);
                 yield return TapInteract();
                 yield return Until(() => DialogueBox.Talking || ChoiceMenu.IsOpen, 2f);
@@ -108,6 +109,7 @@ namespace DuneGlider.UI
             {
                 yield return new WaitForSecondsRealtime(0.5f);
                 yield return Shot(shot);
+                if (!accept) yield return FaceMeter();
             }
             float end = Time.realtimeSinceStartup + 180f;
             while (DialogueBox.Lines == lines && Time.realtimeSinceStartup < end)

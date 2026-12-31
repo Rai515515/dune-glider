@@ -49,6 +49,28 @@ namespace DuneGlider.UI
             return face + ahead * 1.3f + Vector3.Cross(Vector3.up, ahead) * 0.42f + Vector3.up * 0.03f;
         }
 
+        // P3: a soft light by the camera so a face in shade can be read. The test switches it off to compare.
+        public static bool FillOn = true;
+        public static Transform Head => Talking && !instance.black ? instance.head : null;
+        Light fill;
+
+        void Fill(bool on, Vector3 place)
+        {
+            if (!on) { if (fill != null) fill.enabled = false; return; }
+            if (fill == null)
+            {
+                fill = new GameObject("FaceFill").AddComponent<Light>();
+                fill.transform.SetParent(transform, false);
+                fill.type = LightType.Point;
+                fill.color = new Color(1f, 0.9f, 0.78f);
+                fill.range = 3.2f;
+                fill.intensity = 1.6f;
+                fill.shadows = LightShadows.None;
+            }
+            fill.transform.position = place + Vector3.up * 0.25f;
+            fill.enabled = FillOn;
+        }
+
         // The GameObject whose dialogue is open (used by NpcAnimator to play the talk clip).
         public static GameObject Owner => instance != null && instance.open ? instance.focus : null;
 
@@ -116,6 +138,7 @@ namespace DuneGlider.UI
         {
             if (instance == null) return;
             instance.open = false;
+            instance.Fill(false, default);
             instance.lines = null;
             instance.onDone = null;
             instance.owner = instance.focus = null;
@@ -141,7 +164,7 @@ namespace DuneGlider.UI
         // Over Sora's shoulder, close to the face. People without a head bone keep the normal camera.
         void LookAtSpeaker()
         {
-            if (black || focus == null || head == null) return;
+            if (black || focus == null || head == null) { Fill(false, default); return; }
             Vector3 ahead = focus.transform.forward;
             ahead.y = 0f;
             if (ahead.sqrMagnitude < 0.01f) return;
@@ -151,6 +174,7 @@ namespace DuneGlider.UI
                 wall.transform.root != focus.transform.root && wall.distance < 1f) return;   // no room for it
             // The face sits a little left of the middle and above the words.
             ThirdPersonCamera.Shot(place, face - right * 0.02f + Vector3.down * 0.19f, 43f, 3.2f);
+            Fill(true, place);
         }
 
         void Next()
@@ -158,6 +182,7 @@ namespace DuneGlider.UI
             index++;
             if (index < lines.Length) { Speak(); Sfx.Play(Sfx.Tick, 0.18f); return; }
             open = false;
+            Fill(false, default);
             ClosedFrame = Time.frameCount;
             var done = onDone;
             onDone = null;

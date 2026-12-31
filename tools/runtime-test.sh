@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # T85: runs a Linux build through the story bot (-playtest), the reload bot (-savetest) and the restart
 # stages (-restarttest 1-5, one program start each) on a virtual screen.
-# Use: tools/runtime-test.sh <build folder> <results folder> [playtest|savetest|restart ...]. Fails if any run fails.
+# Use: tools/runtime-test.sh <build folder> <results folder> [playtest|savetest|restart|accept ...]. Fails if any run fails.
 # On GitHub each report is also posted as a note on the run, so it can be read without downloading the files.
 set -u
 build="$1"; out="$(mkdir -p "$2" && cd "$2" && pwd)"; shift 2
@@ -59,6 +59,7 @@ for set in "${@:-playtest savetest restart}"; do
     case "$what" in
       playtest) run playtest 50m -playtest ;;
       savetest) run savetest 20m -savetest ;;
+      accept) run accept 105m -accept ;;
       restart) for stage in 1 2 3 4 5; do run "restart$stage" 12m -restarttest "$stage"; done ;;
     esac
   done

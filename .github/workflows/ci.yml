@@ -142,3 +142,33 @@ jobs:
           name: Runtime-test-results
           path: runtime-results
           retention-days: 14
+
+  # P3: its failures are findings about the game, reported in its own job.
+  accept:
+    name: Acceptance playthrough (normal speed)
+    needs: build-linux
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4   # only the script is needed, not the large files
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Build-StandaloneLinux64
+          path: game
+
+      - name: Virtual screen and software graphics
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglu1-mesa
+
+      - name: Play at normal speed, no teleport, no refills
+        run: bash tools/runtime-test.sh game runtime-results accept
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Acceptance-results
+          path: runtime-results
+          retention-days: 14

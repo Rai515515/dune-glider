@@ -56,6 +56,8 @@ namespace DuneTools
 
             StageCheck.Run();   // P2: can the talking camera see each speaker?
 
+            CameraRoofs.Add();  // P3: tent cloth stops the camera
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             Debug.Log("[DuneTools] SLICE SCENE OK: " + ScenePath);
