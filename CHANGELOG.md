@@ -8,7 +8,7 @@ Example:
 
 ## Sessions
 <!-- add new lines directly below this line -->
-2026-12-31 | claude (chat) | P2 | battle cast placed, blinking reaches the face, CI fails on bad exit, checks for speakers, materials and blocked faces | cloud RUNNING | PARTIAL
+2026-12-31 | claude (chat) | P2 | battle cast placed, blinking reaches the face, CI fails on bad exit, checks for speakers, materials and blocked faces | cloud PASS | PARTIAL
 2026-12-31 | claude (chat) | T85 | candidate 593ee8c: 130/130 EditMode, bot 48/48 (32/32 story steps), save 10/10, restart stages pass; not merged | cloud PASS | DONE (engineering), review pending
 2026-12-30 | claude (chat) | art | Rahul's yes: polished scenery + lighting, Sora's new face, camel and lizard v2, new desert rat and scorpion, photo tour close-ups | cloud PASS | DONE
 2026-12-30 | claude (chat) | T85 | ending survives closing; story + save bots, runtime CI job | cloud NOT RUN | PARTIAL
