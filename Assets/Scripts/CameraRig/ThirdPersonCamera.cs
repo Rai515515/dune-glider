@@ -110,6 +110,7 @@ namespace DuneGlider.CameraRig
 
             Quaternion turn = Quaternion.Euler(Mathf.Lerp(pitch, Mathf.Max(pitch, 0f), ease), yaw, 0f);
             Vector3 back = turn * Vector3.back;
+            Cutaway(target.position + Vector3.up * 0.6f, pivot + back * reach);
             float free = FreeReach(pivot, back, reach);
             reachNow = free < reachNow ? free : Mathf.Lerp(reachNow, free, 1f - Mathf.Exp(-5f * dt));
             Vector3 place = pivot + back * reachNow;
@@ -162,6 +163,17 @@ namespace DuneGlider.CameraRig
             yaw += Mathf.Clamp(off, -60f, 60f) * 0.7f * dt;
         }
 
+        public float cutawayNearer = 2.2f;    // m: cloth that would jam the camera this close is not drawn instead
+
+        void Cutaway(Vector3 head, Vector3 place)
+        {
+            Vector3 way = place - head;
+            int n = Physics.RaycastNonAlloc(head, way.normalized, hits, Mathf.Min(cutawayNearer, way.magnitude),
+                collisionMask & (1 << World.CameraRoof.Layer), QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (hits[i].collider.TryGetComponent<World.CameraRoof>(out var roof)) roof.CutAway();
+        }
+
         // Under a low cloth roof the point the camera swings around has to stay below the cloth.
         float UnderRoof(float wanted)
         {
@@ -173,8 +185,8 @@ namespace DuneGlider.CameraRig
 
         static Vector3 BeforeCloth(Vector3 from, Vector3 to, float closest)
         {
-            if (!Physics.Linecast(from, to, out var cloth, 1 << World.CameraRoof.Layer, QueryTriggerInteraction.Ignore))
-                return to;
+            if (!Physics.Linecast(from, to, out var cloth, 1 << World.CameraRoof.Layer, QueryTriggerInteraction.Ignore) ||
+                (cloth.collider.TryGetComponent<World.CameraRoof>(out var roof) && roof.Cut)) return to;
             float reach = Mathf.Max(closest, cloth.distance - 0.1f);
             return reach >= Vector3.Distance(from, to) ? to : Vector3.MoveTowards(from, to, reach);
         }
@@ -189,6 +201,7 @@ namespace DuneGlider.CameraRig
             {
                 if (hits[i].transform.root == target.root || hits[i].distance <= 0f) continue;
                 if (hits[i].collider is TerrainCollider) continue;   // dunes only lift the camera, they never pull it in
+                if (hits[i].collider.TryGetComponent<World.CameraRoof>(out var cut) && cut.Cut) continue;
                 float nearest = hits[i].collider.gameObject.layer == World.CameraRoof.Layer ? 0.15f : 0.5f;    // never through cloth
                 free = Mathf.Min(free, Mathf.Max(nearest, hits[i].distance - 0.2f));
             }

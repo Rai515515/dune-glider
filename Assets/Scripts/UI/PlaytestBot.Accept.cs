@@ -43,7 +43,7 @@ namespace DuneGlider.UI
             Step("leg_" + legs.ToString("00"), arrived, t, "straight=" + straight.ToString("0") + "m rode=" +
                 (rodeSeconds - rode).ToString("0") + "s deaths=" + (deathsOnWay - died) + " replans=" + replans +
                 " water=" + (meters != null ? meters.Water.ToString("0") : "?") + " health=" + health.Current.ToString("0") +
-                (arrived ? "" : " STUCK at " + P(player.transform.position) + " wanted " + P(to)));
+                (arrived ? "" : " STUCK at " + P(player.transform.position) + " wanted " + P(to) + " beside " + Around()));
             replans += again;
             if (!arrived) { rescues++; Place(to); }
         }

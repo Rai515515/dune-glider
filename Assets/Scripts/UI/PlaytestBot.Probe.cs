@@ -20,7 +20,7 @@ namespace DuneGlider.UI
             var rig = cam.GetComponent<ThirdPersonCamera>();
             int full = rig.collisionMask;
             var roofs = FindObjectsByType<CameraRoof>(FindObjectsSortMode.None);
-            int before = 0, after = 0, views = 0;
+            int before = 0, after = 0, views = 0, cut = 0, jammed = 0;
             foreach (var roof in roofs)
             {
                 var shape = roof.GetComponent<MeshCollider>();
@@ -38,7 +38,9 @@ namespace DuneGlider.UI
                             rig.Face(yaw);
                             yield return new WaitForSeconds(0.25f);
                             Vector3 head = player.transform.position + Vector3.up * 0.6f, way = cam.transform.position - head;
+                            if (fixedNow == 1 && way.magnitude < 1.2f) jammed++;
                             if (!shape.Raycast(new Ray(head, way.normalized), out _, way.magnitude)) continue;
+                            if (roof.Cut) { cut++; continue; }    // cloth that is not drawn hides nothing
                             if (fixedNow == 1) after++; else before++;
                         }
                     }
@@ -51,7 +53,7 @@ namespace DuneGlider.UI
             }
             rig.collisionMask = full;
             Step("camera_under_tents", roofs.Length > 0 && after <= views / 20, Time.time,
-                "tents=" + roofs.Length + " views=" + views + " roofBetween before=" + before + " after=" + after);
+                "tents=" + roofs.Length + " views=" + views + " roofBetween before=" + before + " after=" + after + " cutAway=" + cut + " closerThan1.2m=" + jammed);
         }
 
         // Sora hidden by something solid at corners and slopes around the places people go.

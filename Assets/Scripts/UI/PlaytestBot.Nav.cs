@@ -56,26 +56,25 @@ namespace DuneGlider.UI
             var cost = new Dictionary<int, float> { { start, 0f } };
             var came = new Dictionary<int, int>();
             var queue = new SortedSet<(float, int)> { (0f, start) };
+            int best = start;
+            float bestLeft = FlatDist(At(start), to);
             for (int looked = 0; queue.Count > 0 && looked < 300000; looked++)
             {
                 var first = queue.Min;
                 queue.Remove(first);
                 int k = first.Item2;
-                if ((At(k) - At(goal)).sqrMagnitude <= 10f)
-                {
-                    var path = new List<Vector3> { to };
-                    for (int at = k; at != start; at = came[at]) path.Add(At(at));
-                    path.Reverse();
-                    return path;
-                }
-                Vector3 here = At(k);
+                if ((At(k) - At(goal)).sqrMagnitude <= 10f) return Trace(came, start, k, to);
+                float left = FlatDist(At(k), to);
+                if (left < bestLeft) { bestLeft = left; best = k; }
+                // The first step leaves from where Sora really stands: the cell centre may be inside a wall.
+                Vector3 here = k == start ? new Vector3(from.x, Ground(from.x, from.z), from.z) : At(k);
                 for (int dx = -1; dx <= 1; dx++)
                     for (int dz = -1; dz <= 1; dz++)
                     {
                         if (dx == 0 && dz == 0) continue;
                         int next = Key(Cx(k) + dx, Cz(k) + dz);
                         Vector3 there = At(next);
-                        bool near = (there - to).sqrMagnitude < 9f || (there - from).sqrMagnitude < 9f;
+                        bool near = (there - to).sqrMagnitude < 9f;    // the person or door we came for is solid
                         if (!near && (!Free(next) || Walled(here, there) || Mathf.Abs(there.y - here.y) > 2.4f)) continue;
                         float step = (dx != 0 && dz != 0 ? 1.41f : 1f) * Cell;
                         if (worm != null && Vector2.Distance(new Vector2(there.x, there.z), worm.TerritoryCenter) <
@@ -84,10 +83,29 @@ namespace DuneGlider.UI
                         if (cost.TryGetValue(next, out float old) && old <= c) continue;
                         cost[next] = c;
                         came[next] = k;
-                        queue.Add((c + FlatDist(there, to), next));
+                        queue.Add((c + FlatDist(there, to) * 1.4f, next));    // leans towards the goal: long roads stay searchable
                     }
             }
-            return null;
+            // Too far to solve in one search: go as far as it got, then search again from there.
+            return bestLeft < FlatDist(from, to) - 20f ? Trace(came, start, best, At(best)) : null;
+        }
+
+        List<Vector3> Trace(Dictionary<int, int> came, int start, int end, Vector3 last)
+        {
+            var path = new List<Vector3> { last };
+            for (int at = end; at != start; at = came[at]) path.Add(At(at));
+            path.Reverse();
+            return path;
+        }
+
+        // What is solid right next to Sora, for the report of a stuck leg.
+        string Around()
+        {
+            var names = new List<string>();
+            foreach (var c in Physics.OverlapSphere(player.transform.position, 1.5f, Solid, QueryTriggerInteraction.Ignore))
+                if (!(c is TerrainCollider) && c.transform.root != player.transform.root && names.Count < 4)
+                    names.Add(c.transform.root.name + "/" + c.name);
+            return names.Count == 0 ? "nothing" : string.Join(",", names.ToArray());
         }
 
         bool Under(Vector3 p) => p.y < Ground(p.x, p.z) - 5f;
@@ -155,6 +173,7 @@ namespace DuneGlider.UI
                     if (path == null) break;
                 }
                 while (i < path.Count - 1 && FlatDist(p, path[i]) < (board.IsSliding ? 9f : 1.6f)) i++;
+                if (i == path.Count - 1 && FlatDist(path[i], aim) > 3f && FlatDist(p, path[i]) < 9f) { path = null; continue; }
                 bool ride = !InTown(p) && !InTown(path[Mathf.Min(i + 15, path.Count - 1)]) && Time.time > noRideUntil &&
                             (path.Count - i) * Cell > (board.IsSliding ? 30f : 90f);
                 if (ride != board.IsSliding)
