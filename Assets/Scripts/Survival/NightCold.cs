@@ -20,7 +20,8 @@ namespace DuneGlider.Survival
             meters = GetComponent<SurvivalMeters>();
             courier = GetComponent<CourierState>();
             clock = FindAnyObjectByType<DayNightCycle>();
-            off = SaveKeeper.TestRun;
+            off = SaveKeeper.TestRun &&    // the real-speed run keeps the night cold
+                  System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-accept") < 0;
         }
 
         void Update()

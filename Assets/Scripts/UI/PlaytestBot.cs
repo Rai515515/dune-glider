@@ -116,14 +116,14 @@ namespace DuneGlider.UI
                 yield break;
             }
             Directory.CreateDirectory(outDir);
-            yield return null;
-            yield return null;
+            yield return null; yield return null;
             if (RestartStage > 0) yield return RestartSteps();
             else if (SaveKeeper.SaveTest) yield return SaveSteps();
             else
             {
                 Step("load", true, Time.time, "seconds from program start to playable=" + loaded.ToString("0.0"));
                 if (!accept) yield return CostProbe("home");
+                else yield return Settle();
                 yield return Steps();
                 yield return StorySteps();
                 SceneChecks();

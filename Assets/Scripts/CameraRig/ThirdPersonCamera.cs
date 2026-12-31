@@ -99,6 +99,7 @@ namespace DuneGlider.CameraRig
             if (Mathf.Abs(pivot.y - pivotY) > 5f) { pivotY = pivot.y; ySpeed = 0f; }
             pivotY = Mathf.SmoothDamp(pivotY, pivot.y, ref ySpeed, riding ? 0.09f : 0.05f, 200f, dt);
             pivot.y = pivotY;
+            pivot.y = UnderRoof(pivot.y);
 
             ride = Mathf.MoveTowards(ride, riding ? 1f : 0f, dt * 1.5f);
             float ease = Mathf.SmoothStep(0f, 1f, ride);
@@ -159,6 +160,15 @@ namespace DuneGlider.CameraRig
             yaw += Mathf.Clamp(off, -60f, 60f) * 0.7f * dt;
         }
 
+        // Under a low cloth roof the point the camera swings around has to stay below the cloth.
+        float UnderRoof(float wanted)
+        {
+            float above = wanted - target.position.y;
+            if (above <= 0f || !Physics.Raycast(target.position, Vector3.up, out var roof, above + collisionRadius,
+                    collisionMask & (1 << World.CameraRoof.Layer), QueryTriggerInteraction.Ignore)) return wanted;
+            return target.position.y + Mathf.Clamp(roof.distance - collisionRadius - 0.05f, 0f, above);
+        }
+
         // How far back the camera can go before something solid.
         float FreeReach(Vector3 pivot, Vector3 back, float reach)
         {
@@ -169,7 +179,8 @@ namespace DuneGlider.CameraRig
             {
                 if (hits[i].transform.root == target.root || hits[i].distance <= 0f) continue;
                 if (hits[i].collider is TerrainCollider) continue;   // dunes only lift the camera, they never pull it in
-                free = Mathf.Min(free, Mathf.Max(0.5f, hits[i].distance - 0.2f));
+                float nearest = hits[i].collider.gameObject.layer == World.CameraRoof.Layer ? 0.15f : 0.5f;    // never through cloth
+                free = Mathf.Min(free, Mathf.Max(nearest, hits[i].distance - 0.2f));
             }
             return free;
         }

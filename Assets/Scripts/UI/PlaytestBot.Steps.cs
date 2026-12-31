@@ -25,6 +25,12 @@ namespace DuneGlider.UI
             yield return GoTo(new Vector3(gate.x, 0f, gate.y), 1.5f, 45f);
             yield return GoTo(new Vector3(center.x, 0f, center.y), 2f, 45f);
             float squareDist = FlatDist(player.transform.position, new Vector3(center.x, 0f, center.y));
+            if (accept && FlatDist(player.transform.position, spawn) < 5f)    // controls are dead: nothing after this means anything
+            {
+                Step("accept_smoke", false, t, "Sora never moved; run stopped");
+                WriteReportAndQuit();
+                yield return new WaitForSecondsRealtime(60f);
+            }
             bool cityOk = squareDist <= 4f;
             yield return Screenshot("02_city_square");
             Step("02_reach_city", cityOk, t, "distToSquare=" + squareDist.ToString("0.0") + "m pos=" +

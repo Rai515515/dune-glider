@@ -4,6 +4,8 @@ using System.Collections;
 using DuneGlider.Courier;
 using DuneGlider.Survival;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace DuneGlider.UI
 {
@@ -15,6 +17,15 @@ namespace DuneGlider.UI
         float walkedMetres, lowestWater = 100f;
 
         float Scale => accept ? 1f : StoryScale;
+
+        // The cloud machine draws in software. Drawing fewer pixels keeps game time close to real time;
+        // nothing about movement, meters or missions changes.
+        IEnumerator Settle()
+        {
+            var pipe = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (pipe != null) { pipe.renderScale = 0.3f; pipe.shadowDistance = 0f; }
+            yield return new WaitForSeconds(3f);
+        }
 
         IEnumerator Reach(Vector3 to)
         {
