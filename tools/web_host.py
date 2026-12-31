@@ -2,7 +2,7 @@
 # raw.githubusercontent.com (split under GitHub's size limit), the page itself via raw.githack.com.
 import os, re, subprocess, sys, zipfile
 
-REPO, BRANCH, PART = "Rai515515/dune-glider", "p4-web-files", 45 * 1024 * 1024
+REPO, BRANCH, PART = "Rai515515/dune-glider", "p4-web-files", 10 * 1024 * 1024
 zip_path, site = sys.argv[1], sys.argv[2]
 zipfile.ZipFile(zip_path).extractall(site)
 
@@ -41,9 +41,16 @@ var got = 0, total = parts.dataUrl.length + parts.codeUrl.length;
 async function join(list) {
   var pieces = [];
   for (var p of list) {
-    var r = await fetch(rawBase + p);
-    if (!r.ok) throw new Error("download failed: " + p + " " + r.status);
-    pieces.push(await r.blob());
+    var blob = null, why = "";
+    for (var t = 0; t < 4 && !blob; t++) {
+      try {
+        var r = await fetch(rawBase + p);
+        if (r.ok) blob = await r.blob(); else why = "status " + r.status;
+      } catch (e) { why = e.message; }
+      if (!blob) await new Promise(function (ok) { setTimeout(ok, 1500 * (t + 1)); });
+    }
+    if (!blob) throw new Error("Download failed: " + p + " (" + why + ")");
+    pieces.push(blob);
     how.textContent = "Downloading " + (++got) + " of " + total + " (about 130 MB)";
   }
   return URL.createObjectURL(new Blob(pieces));
