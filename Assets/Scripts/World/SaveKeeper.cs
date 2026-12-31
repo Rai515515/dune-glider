@@ -44,7 +44,7 @@ namespace DuneGlider.World
             {
                 string[] args = Environment.GetCommandLineArgs();
                 return Array.IndexOf(args, "-playtest") >= 0 || Array.IndexOf(args, "-phototour") >= 0 ||
-                       Array.IndexOf(args, "-accept") >= 0;
+                       Array.IndexOf(args, "-accept") >= 0 || Array.IndexOf(args, "-clip") >= 0;
             }
         }
 

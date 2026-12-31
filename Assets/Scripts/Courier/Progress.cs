@@ -79,7 +79,7 @@ namespace DuneGlider.Courier
         public int Complete(bool late)
         {
             if (!hasJob) return 0;
-            int earned = CourierMath.Payout(PayFor(job), late);
+            int earned = JobKinds.Pay(PayFor(job), job.kind, job.knocks, late);
             money += earned;
             if (!string.IsNullOrEmpty(job.id) && !done.Contains(job.id)) done.Add(job.id);
             if (job.trustGroup >= 0 && job.trustGroup < Groups) trust[job.trustGroup]++;

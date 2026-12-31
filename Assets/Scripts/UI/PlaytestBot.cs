@@ -47,7 +47,7 @@ namespace DuneGlider.UI
         static void Bootstrap()
         {
             string[] args = System.Environment.GetCommandLineArgs();
-            if (System.Array.IndexOf(args, "-playtest") < 0 && !Accept && !SaveKeeper.SaveTest) return;
+            if (System.Array.IndexOf(args, "-playtest") < 0 && !Accept && !Clip && !SaveKeeper.SaveTest) return;
             if (SaveKeeper.SaveTest && RestartStage <= 1) PlayerPrefs.DeleteKey(SaveKeeper.Key);    // before SaveKeeper.Start loads it
             var go = new GameObject("PlaytestBot");
             DontDestroyOnLoad(go);
@@ -117,7 +117,8 @@ namespace DuneGlider.UI
             }
             Directory.CreateDirectory(outDir);
             yield return null; yield return null;
-            if (RestartStage > 0) yield return RestartSteps();
+            if (Clip) yield return ClipSteps();
+            else if (RestartStage > 0) yield return RestartSteps();
             else if (SaveKeeper.SaveTest) yield return SaveSteps();
             else
             {

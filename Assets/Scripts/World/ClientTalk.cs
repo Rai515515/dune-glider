@@ -74,9 +74,23 @@ namespace DuneGlider.World
 
         public static string Terms(CourierState courier, DeliveryJob job)
         {
-            return "Pays " + courier.Data.PayFor(job) + " coins. Due " + DayClock.Format(job.dueHour) + ". " +
-                   (job.wormPull > 1f ? "Worms smell this from far away." :
-                    job.wormPull > 0f ? "Worms smell this cargo." : "Ordinary cargo: worms only hear you.");
+            int pay = courier.Data.PayFor(job);
+            var from = courier.transform.position;
+            var goal = MapPlace.TargetPosition(job.targetId);
+            var worm = FindAnyObjectByType<Creatures.BurrowerAI>();
+            string due = "Pays " + pay + " coins. Due " + DayClock.Format(job.dueHour) + ". ";
+            if (job.kind == JobKinds.Express && goal.HasValue)
+                due = "Urgent: " + JobKinds.Pay(pay, job.kind, 0, false) + " coins within " + CourierMath.Clock(
+                    JobKinds.ExpressSeconds(Vector2.Distance(Flat(from), Flat(goal.Value)))) + ", " + pay / 2 + " after. ";
+            else if (job.kind == JobKinds.Fragile)
+                due += "Fragile: each hard hit takes " + JobKinds.KnockPercent + "%. ";
+            string road = goal.HasValue && worm != null &&
+                JobKinds.Crosses(Flat(from), Flat(goal.Value), worm.TerritoryCenter, worm.territoryRadius)
+                ? " The straight road crosses worm ground." : "";
+            return due + (job.wormPull > 1f ? "Worms smell this from far away." :
+                job.wormPull > 0f ? "Worms smell this cargo." : "Worms only hear you.") + road;
         }
+
+        static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
     }
 }

@@ -89,7 +89,8 @@ namespace DuneGlider.Courier
             return list;
         }
 
-        static readonly string[] Ordinary = { "lamp oil", "dried fruit", "mended cloth", "copper pots", "letters", "tea bricks" };
+        static readonly string[] Brittle = { "lamp glass", "water jars", "clay seals", "bird eggs" };
+        static readonly string[] Urgent = { "fever herbs", "a midwife's bag", "pump parts", "a warning letter" };
         static readonly string[] Targets = { Hessa, Elder, Rebel };
         static readonly int[] OrdinaryPay = { 35, 75, 90 };
         static readonly int[] PowderPay = { 60, 140, 160 };
@@ -105,10 +106,19 @@ namespace DuneGlider.Courier
                 if (p.IsDone(id)) continue;
                 int roll = ((day * 7 + i * 5) % 11 + 11) % 11;
                 bool powder = (day + i) % 3 == 0;
-                list.Add(Make(id, Guild, Targets[i], powder ? Powder : Ordinary[roll % Ordinary.Length],
+                int kind = powder ? JobKinds.Plain : (day + i) % 3 == 1 ? JobKinds.Fragile : JobKinds.Express;
+                string cargo = powder ? Powder : kind == JobKinds.Fragile ? Brittle[roll % Brittle.Length]
+                    : Urgent[roll % Urgent.Length];
+                var job = Make(id, Guild, Targets[i], cargo,
                     (powder ? PowderPay[i] : OrdinaryPay[i]) + roll * 2, i, powder ? 1f : 0f, null,
-                    new[] { powder ? "Powder. Keep moving and listen to the ground." : "Ordinary cargo. Keep it dry and be on time." },
-                    new[] { "Right on time to be useful. Here is your pay." }));
+                    new[] { powder ? "Powder. Stay near rock and listen to the ground."
+                        : kind == JobKinds.Fragile ? "This breaks. Land softly and hit nothing, or they pay less."
+                        : "They cannot wait. Be there in time and it pays half as much again." },
+                    new[] { powder ? "You brought it past the worm. Take your pay."
+                        : kind == JobKinds.Fragile ? "Let me count the pieces... here is your pay."
+                        : "You came when it mattered. Here is your pay." });
+                job.kind = kind;
+                list.Add(job);
             }
             return list;
         }

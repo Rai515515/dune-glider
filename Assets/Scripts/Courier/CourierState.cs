@@ -44,10 +44,27 @@ namespace DuneGlider.Courier
                 if (goal.HasValue)
                 {
                     Vector3 way = goal.Value - transform.position;
-                    job.parSeconds = CourierMath.Par(new Vector2(way.x, way.z).magnitude);
+                    float metres = new Vector2(way.x, way.z).magnitude;
+                    job.parSeconds = CourierMath.Par(metres);
+                    if (job.kind == JobKinds.Express)
+                    {
+                        job.dueReal = Clock.realSeconds + JobKinds.ExpressSeconds(metres);
+                        job.parSeconds = 0f;    // the extra pay is already in the price
+                    }
                 }
             }
             Data.Take(job);
+            Changed?.Invoke();
+        }
+
+        // P4: the board hit something or landed badly. Only a fragile load minds.
+        public void Knock()
+        {
+            var job = CurrentJob;
+            if (job == null || job.kind != JobKinds.Fragile) return;
+            if (100 - JobKinds.KnockPercent * job.knocks <= JobKinds.LowestPercent) return;
+            job.knocks++;
+            UI.Toast.Show("Something cracked in the load: pay -" + JobKinds.KnockPercent * job.knocks + "%", 3f);
             Changed?.Invoke();
         }
 

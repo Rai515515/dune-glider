@@ -22,6 +22,15 @@ namespace DuneGlider.Player
 
         public static float Brake(float speed, float rate, float dt) { return Mathf.Max(0f, speed - rate * dt); }
 
+        // P4: the speed kept after running into something: a glancing touch costs little, head on costs a lot.
+        public static float BumpKeep(float headOn) { return Mathf.Lerp(0.85f, 0.4f, Mathf.Clamp01(headOn)); }
+
+        // P4: a long hard carve stores up a kick, paid out on release. 0 = not held long enough.
+        public static float CarveKick(float heldSeconds)
+        {
+            return heldSeconds < 0.9f ? 0f : Mathf.Lerp(3f, 6f, Mathf.InverseLerp(0.9f, 2f, heldSeconds));
+        }
+
         // Degrees per second at full steer: sharp when slow, wide when fast.
         public static float TurnRate(float speed)
         {

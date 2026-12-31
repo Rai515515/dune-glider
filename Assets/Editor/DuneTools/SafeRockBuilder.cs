@@ -57,7 +57,7 @@ namespace DuneTools
 
         // T74: stepping stones across the worm's ground, never more than about 110 m apart. The pillar shows
         // them from far away.
-        static readonly Vector2[] Islands =
+        internal static readonly Vector2[] Islands =
         {
             new Vector2(905f, 800f), new Vector2(850f, 900f), new Vector2(960f, 880f), new Vector2(790f, 880f),
             new Vector2(930f, 965f), new Vector2(850f, 700f), new Vector2(1010f, 790f), new Vector2(700f, 900f),

@@ -10,7 +10,8 @@ namespace DuneGlider.Sound
     {
         public const string Coin = "coin", Hop = "hop", Land = "land", Boost = "boost", Bad = "bad", Good = "good",
             Roar = "roar", Engine = "engine", Wind = "wind", Sand = "sand", Step = "step",
-            Tick = "tick", Open = "open";      // T81: menus
+            Tick = "tick", Open = "open",      // T81: menus
+            Town = "town", Crickets = "crickets", Water = "water";    // P4: places
 
         const int Rate = 22050;
         static Sfx instance;
@@ -135,6 +136,19 @@ namespace DuneGlider.Sound
                     case Sand:
                         low += (noise - low) * 0.5f;
                         s = (noise - low) * 0.5f;
+                        break;
+                    case Town:                                   // many far voices, none of them words
+                        low += (noise - low) * 0.09f;
+                        lower += (low - lower) * 0.03f;
+                        s = (low - lower) * 1.8f * Mathf.Max(0f, 0.55f + 0.3f * Sin(1.5f, t) + 0.25f * Sin(3.5f, t));
+                        break;
+                    case Crickets:
+                        s = Sin(4200f, t) * Mathf.Max(0f, Sin(17f, t)) * (Mathf.Repeat(t, 0.5f) < 0.22f ? 0.16f : 0f);
+                        break;
+                    case Water:
+                        low += (noise - low) * 0.3f;
+                        lower += (low - lower) * 0.08f;
+                        s = (low - lower) * (0.5f + 0.5f * Mathf.Abs(Sin(2.5f, t) * Sin(4f, t))) * 0.9f;
                         break;
                     default:   // Wind
                         low += (noise - low) * 0.035f;

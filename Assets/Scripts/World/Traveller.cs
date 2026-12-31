@@ -19,6 +19,21 @@ namespace DuneGlider.World
 
         void Start() { GetComponent<Interactable>().Used += OnUsed; }
 
+        // P4: help once given, the stranded trader's goods still have to reach someone, in one piece.
+        void AskToCarry(CourierState courier, int day)
+        {
+            if (!courier.Act1Done || courier.HasCargo) return;
+            bool toHessa = speaker != "Dast";
+            var job = JobBook.Make("rescue_" + speaker + "_" + day, JobBook.Guild,
+                toHessa ? JobBook.Hessa : JobBook.Elder, "stranded goods", 90, toHessa ? 0 : 1, 0f, null,
+                new[] { "My cart will not move again. Will you carry my goods? Gently, the jars are old." },
+                new[] { "These are from the road? Then somebody lived. Thank you." });
+            job.client = speaker;
+            job.giverId = "traveller_" + speaker;
+            job.kind = JobKinds.Fragile;
+            ClientTalk.Offer(courier, speaker, job, gameObject);
+        }
+
         void OnUsed(GameObject who)
         {
             if (DialogueBox.IsOpen) return;
@@ -37,7 +52,7 @@ namespace DuneGlider.World
                         helpedDay = day;
                         courier.Earn(reward);
                         Sfx.Play(Sfx.Good, 0.45f);
-                        DialogueBox.Show(speaker, thanks, null, gameObject);
+                        DialogueBox.Show(speaker, thanks, () => AskToCarry(courier, day), gameObject);
                     }),
                 new ChoiceMenu.Row("Not now", null, "", true, null)
             }), gameObject);

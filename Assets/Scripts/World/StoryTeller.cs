@@ -28,6 +28,7 @@ namespace DuneGlider.World
             board = GetComponent<SlideController>();
             if (courier == null) { enabled = false; return; }
             courier.Changed += SetStage;
+            if (board != null) board.Knocked += courier.Knock;
             SetStage();
         }
 
@@ -87,6 +88,30 @@ namespace DuneGlider.World
                 courier.Earn(0);    // tells the screen, the stage and the save
                 if (step.card != null) ActCard.Show(step.card, 5f);
             }, owner);
+            if (step.id == "battle")
+            {
+                var teller = FindAnyObjectByType<StoryTeller>();
+                if (teller != null) teller.StartCoroutine(teller.Battle(courier.transform));
+            }
+        }
+
+        // P4: while the voices of the battle are heard, the ground shakes, sand is thrown up and drums beat.
+        IEnumerator Battle(Transform sora)
+        {
+            var worm = FindAnyObjectByType<Creatures.BurrowerAI>();
+            Sound.Sfx.Play(Sound.Sfx.Roar, 0.5f, 0.8f);
+            int beat = 0;
+            while (DialogueBox.IsOpen)
+            {
+                Sound.Sfx.Play(Sound.Sfx.Land, 0.7f, beat++ % 4 == 0 ? 0.6f : 0.85f);
+                if (beat % 4 == 0)
+                {
+                    CameraRig.ThirdPersonCamera.Shake = Mathf.Max(CameraRig.ThirdPersonCamera.Shake, 0.5f);
+                    Vector2 off = Random.insideUnitCircle.normalized * Random.Range(12f, 26f);
+                    if (worm != null) worm.Spray(sora.position + new Vector3(off.x, 0f, off.y), 30);
+                }
+                yield return new WaitForSeconds(0.55f);
+            }
         }
 
         // The ending is filmed in the late afternoon; the game goes on in the morning.

@@ -172,8 +172,12 @@ namespace DuneGlider.UI
                 var job = courier.CurrentJob;
                 string what = char.ToUpperInvariant(job.cargoName[0]) + job.cargoName.Substring(1);
                 string where = "to " + job.targetName + ", by " + DayClock.Format(job.dueHour);
+                bool urgent = job.kind == JobKinds.Express && dayNight != null;
+                if (urgent) where = "to " + job.targetName + ", " + CourierMath.Clock(job.dueReal - dayNight.realSeconds) + " left";
+                else if (job.knocks > 0) where += "  (cracked -" + JobKinds.KnockPercent * job.knocks + "%)";
                 float w = 66f + Mathf.Max(Ui.Measure(what, Face.Head, 20f), Ui.Measure(where, Face.Bold, 17f));
-                bool late = dayNight != null && (dayNight.Hour >= job.dueHour || dayNight.Hour < 6f);
+                bool late = urgent ? dayNight.realSeconds >= job.dueReal
+                    : dayNight != null && (dayNight.Hour >= job.dueHour || dayNight.Hour < 6f);
                 Card(x, y, w, late ? Ui.Madder : Ui.Brass, job.wormPull > 0f ? "powder" : "parcel");
                 Ui.Text(new Rect(x + 50f, y + 5f, w, 24f), what, Face.Head, 20f, Ui.Ivory);
                 Ui.Text(new Rect(x + 50f, y + 28f, w, 22f), late ? where + "  (late)" : where, Face.Bold, 17f, Ui.Fade(Ui.Ivory, 0.8f));

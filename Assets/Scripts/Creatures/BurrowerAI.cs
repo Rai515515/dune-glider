@@ -89,6 +89,7 @@ namespace DuneGlider.Creatures
             if (spray != null) spray.Play();
             if (burstColumn != null) burstColumn.gameObject.SetActive(false);
             SetupRumble();
+            gameObject.AddComponent<ThreatSense>().worm = this;    // P4
         }
 
         static float Ground(Vector3 p)

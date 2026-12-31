@@ -43,11 +43,13 @@ namespace DuneTools
             Prop(t, ArtLookup.SupplyPile, "Peace_Supplies", Gate + Out * 13f - Side * 8.5f, Gate + Out * 30f, JobBook.WelcomeId);
             Prop(t, City + "HandCart.fbx", "Peace_Cart_2", post + new Vector2(-9f, -9f), post, JobBook.WelcomeId);
             Prop(t, ArtLookup.RockSlab, "Peace_Stone", post + new Vector2(-3f, -12f), post, JobBook.WelcomeId);
+            LandmarkBuilder.Build(t);    // P4
+
             Prop(t, ArtLookup.Root + "env_guild/fbx/GuildDesk.fbx", "Council_Table", StoryBuilder.Centre + new Vector2(0f, -3f),
                 StoryBuilder.Centre + new Vector2(0f, -10f), JobBook.WelcomeId);
         }
 
-        static void Prop(Terrain t, string art, string name, Vector2 at, Vector2 lookAt, string from, string until = null)
+        internal static void Prop(Terrain t, string art, string name, Vector2 at, Vector2 lookAt, string from, string until = null)
         {
             var go = StoryBuilder.Prop(t, art, name, at, lookAt);
             if (go == null) return;

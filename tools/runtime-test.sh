@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # T85: runs a Linux build through the story bot (-playtest), the reload bot (-savetest) and the restart
 # stages (-restarttest 1-5, one program start each) on a virtual screen.
-# Use: tools/runtime-test.sh <build folder> <results folder> [playtest|savetest|restart|accept ...]. Fails if any run fails.
+# Use: tools/runtime-test.sh <build folder> <results folder> [playtest|savetest|restart|accept|clip ...]. Fails if any run fails.
 # On GitHub each report is also posted as a note on the run, so it can be read without downloading the files.
 set -u
 build="$1"; out="$(mkdir -p "$2" && cd "$2" && pwd)"; shift 2
@@ -54,12 +54,26 @@ run() {
   note "$name errors" error "$out/$name/errors.txt"
 }
 
+# P4: the same stretch filmed without and with the new feel, then put side by side.
+film() {
+  run clip 40m -clip
+  command -v ffmpeg >/dev/null || sudo apt-get install -y -q ffmpeg >/dev/null || return 0
+  local n
+  for n in before after; do
+    ffmpeg -loglevel error -y -framerate 15 -i "$out/clip/frames_$n/%04d.jpg" -pix_fmt yuv420p "$out/clip/$n.mp4" &&
+      rm -rf "$out/clip/frames_$n"
+  done
+  ffmpeg -loglevel error -y -i "$out/clip/before.mp4" -i "$out/clip/after.mp4" \
+    -filter_complex "[0:v]scale=640:-2[a];[1:v]scale=640:-2[b];[a][b]hstack" -pix_fmt yuv420p "$out/clip/before_after.mp4" || true
+}
+
 for set in "${@:-playtest savetest restart}"; do
   for what in $set; do
     case "$what" in
       playtest) run playtest 50m -playtest ;;
       savetest) run savetest 20m -savetest ;;
-      accept) run accept 105m -accept ;;
+      accept) run accept 105m -accept; film ;;
+      clip) film ;;
       restart) for stage in 1 2 3 4 5; do run "restart$stage" 12m -restarttest "$stage"; done ;;
     esac
   done

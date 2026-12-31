@@ -40,7 +40,7 @@ namespace DuneGlider.UI
                             Vector3 head = player.transform.position + Vector3.up * 0.6f, way = cam.transform.position - head;
                             if (fixedNow == 1 && way.magnitude < 1.2f) jammed++;
                             if (!shape.Raycast(new Ray(head, way.normalized), out _, way.magnitude)) continue;
-                            if (roof.Cut) { cut++; continue; }    // cloth that is not drawn hides nothing
+                            if (fixedNow == 1 && roof.Cut) { cut++; continue; }    // cloth that is not drawn hides nothing
                             if (fixedNow == 1) after++; else before++;
                         }
                     }

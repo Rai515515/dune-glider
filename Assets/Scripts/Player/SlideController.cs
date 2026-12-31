@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DuneGlider.Player
 {
     [RequireComponent(typeof(CharacterController), typeof(PlayerMotor), typeof(PlayerInputReader))]
-    public class SlideController : MonoBehaviour
+    public partial class SlideController : MonoBehaviour
     {
         public float cruiseSpeed = 20f;       // m/s, engine alone (GearEffects raises it)
         public float boostSpeed = 30f;        // m/s, BOOST held
@@ -153,6 +153,7 @@ namespace DuneGlider.Player
         void OneStep(float dt, float wanted, bool brake)
         {
             steer = Mathf.MoveTowards(steer, wanted, dt / 0.15f);
+            Carve(dt);
             float turn = steer * SlideMath.TurnRate(SlideSpeed) * steerScale * (InAir ? 0.45f : 1f) * dt;
             heading = Quaternion.Euler(0f, turn, 0f) * heading;
             StayInDesert(dt);
@@ -230,65 +231,10 @@ namespace DuneGlider.Player
             climb = 0f;
             int flips = SlideMath.Flips(flip);
             bool clean = SlideMath.CleanLanding(flip);
-            if (!clean) { SlideSpeed *= 0.6f; flips = 0; }
+            if (!clean) { SlideSpeed *= 0.6f; flips = 0; Knocked?.Invoke(); }
             else if (flips > 0) { Push(6f, 2f); Refuel(0.3f * flips); }
             flip = flipLeft = 0f;
             Landed?.Invoke(airTime, flips, clean);
-        }
-
-        void Move(Vector3 delta, Vector3 flat)
-        {
-            Vector3 before = transform.position;
-            body.Move(delta);
-            Vector3 went = transform.position - before;
-            went.y = 0f;
-            float wanted = flat.magnitude;
-            if (wanted < 0.01f || went.magnitude > wanted * 0.55f) return;
-            // Ran into something solid: slide along it and lose speed.
-            if (went.magnitude > wanted * 0.15f)
-            {
-                travel = went.normalized;
-                heading = Flat(Vector3.Slerp(heading, travel, 0.3f));
-            }
-            if (bumpWait > 0f) return;
-            bumpWait = 0.4f;
-            if (SlideSpeed > 14f) CameraRig.ThirdPersonCamera.Shake = Mathf.Max(CameraRig.ThirdPersonCamera.Shake, 0.6f);
-            SlideSpeed *= 0.4f;
-        }
-
-        // Near the edge of the world the board turns back by itself.
-        void StayInDesert(float dt)
-        {
-            var land = Terrain.activeTerrain;
-            if (land == null) return;
-            Vector3 p = transform.position - land.transform.position, size = land.terrainData.size;
-            const float edge = 45f;
-            if (p.x > edge && p.z > edge && p.x < size.x - edge && p.z < size.z - edge) return;
-            Vector3 middle = Flat(land.transform.position + size * 0.5f - transform.position);
-            heading = Flat(Vector3.RotateTowards(heading, middle, 200f * Mathf.Deg2Rad * dt, 0f));
-        }
-
-        // Height of the highest solid thing under this point, looking from a little above the board.
-        float HeightAt(Vector3 at, float fallback)
-        {
-            var from = new Vector3(at.x, transform.position.y + 0.9f, at.z);
-            int count = Physics.RaycastNonAlloc(from, Vector3.down, hits, 40f, ~0, QueryTriggerInteraction.Ignore);
-            float best = float.MinValue;
-            for (int i = 0; i < count; i++)
-                if (hits[i].transform.root != transform.root && hits[i].point.y > best) best = hits[i].point.y;
-            return best > float.MinValue ? best : fallback;
-        }
-
-        static float SandAt(Vector3 at)
-        {
-            var land = Terrain.activeTerrain;
-            return land != null ? land.SampleHeight(at) : 0f;
-        }
-
-        static Vector3 Flat(Vector3 v)
-        {
-            v.y = 0f;
-            return v.sqrMagnitude > 1e-6f ? v.normalized : Vector3.forward;
         }
 
         // Give control back to the walking script (also used on respawn).

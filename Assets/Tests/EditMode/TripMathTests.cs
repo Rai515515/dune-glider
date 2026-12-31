@@ -38,7 +38,7 @@ namespace DuneGlider.Tests
         public void SoundsAreAudibleAndNotTooLoud()
         {
             foreach (var name in new[] { Sfx.Coin, Sfx.Hop, Sfx.Land, Sfx.Boost, Sfx.Bad, Sfx.Good, Sfx.Roar,
-                         Sfx.Engine, Sfx.Wind, Sfx.Sand, Sfx.Step })
+                         Sfx.Engine, Sfx.Wind, Sfx.Sand, Sfx.Step, Sfx.Town, Sfx.Crickets, Sfx.Water })
             {
                 float peak = 0f;
                 foreach (float s in Sfx.Wave(name, 6000)) peak = System.Math.Max(peak, System.Math.Abs(s));

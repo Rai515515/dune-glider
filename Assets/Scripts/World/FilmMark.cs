@@ -42,7 +42,8 @@ namespace DuneGlider.World
             place += drift * seconds;
             var land = Terrain.activeTerrain;
             if (land != null) place.y = Mathf.Max(place.y, land.SampleHeight(place) + land.transform.position.y + 0.6f);
-            ThirdPersonCamera.Shot(place, place + ahead * 10f, fov, 100f);
+            // P4: the lens closes in slowly, so every ending picture moves towards what it shows.
+            ThirdPersonCamera.Shot(place, place + ahead * 10f, fov - Mathf.Min(7f, seconds * 0.9f), 100f);
         }
     }
 }

@@ -22,5 +22,7 @@ namespace DuneGlider.Courier
         public string after;                     // T66: id of the story job that must be done first
         public string[] offerLines;              // T66: said when the job is offered
         public string[] doneLines;               // T66: said by the receiver
+        public int kind;                         // P4: see JobKinds (plain, fragile, urgent)
+        public int knocks;                       // P4: hard hits a fragile load has taken
     }
 }
