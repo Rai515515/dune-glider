@@ -8,18 +8,18 @@ T64-T84 and T86-T88 done in code. T82 = the final story (6 chapters). T49 still 
 Art (30 Dec): scenery polish, Sora's new face, new camel/lizard/rat/scorpion are in. Photo tour passed (test run 11). Not playtested on a phone. Known: rat/lizard toes dip into sand; faces very dark in shade; stiff stance on the board.
 
 ## Last session
-- Date: 2026-12-30
+- Date: 2026-12-31
 - Tool: claude (cloud chat)
-- Task: T85 (candidate 593ee8c passed CI run 52832129650; waits for review, not merged)
-- What was done: rescued families stay at the gate after loading; the ending film replays if the game closes during it (no second pay); story bot for all 32 steps (-playtest), save/reload bot (-savetest, own save slot), CI job "playtest" (manual runs only). Branch t85/candidate, not pushed.
-- Open: everything above is unproven until a manual CI run on the branch.
+- Task: P2 on p2/art-integration (123b851 passed CI run 52890576077: 131 EditMode, bot 50/50, save/restart pass)
+- What was done: battle speakers placed; blinking drives every face mesh; checks for speakers, materials and blocked faces; CI fails on a bad exit. No art changed.
+- Open: T85 and P2 not merged; normal-speed traversal and screenshot comparison not built; no human, phone or web test.
 - Test: web page with ?dunetest, SendMessage("TestBridge","Run","step <id>") jumps to a story step (ids in StoryFlow.cs); "near HomeDoor" stands at the home door.
 - Interface (T81): colours, letters and icons live in Assets/Scripts/UI/Ui.cs; title and pause in GameMenu.cs; art and licences in Assets/Art/Ui. The icon credit must stay in the game. Test page with title: ?dunetest&dunetitle.
 - Test trap: in the headless test browser the frame rate halves after the first key press. Run document.exitPointerLock() before measuring.
 - Builder trap: saving a generated material under the same name twice deletes the first one. One name per use.
 
 ## Next step
-T85: ChatGPT reviews t85/candidate (130/130 EditMode, 48/48 bot, save/restart pass). Merge to main only with Rahul's yes. Then a human playtest.
+Merge to main only with Rahul's yes. Then a human playtest.
 New art: join + sha256-check the zips, then `tools/install_art.sh <ready folder> <pack>`. Skip dune_old_* packs.
 - Web: https://rai515515.github.io/dune-glider/ (publish only after Rahul says yes)
 - Photo tour rerun: `tools/phototour.sh` (needs a fetched Linux build; default log `~/.config/unity3d/RahulGames/DuneGlider/Player.log`).
