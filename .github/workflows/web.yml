@@ -1,63 +1,22 @@
-# TEST build for the browser (branch p4/web only). It does NOT touch GitHub Pages (the live page).
-# It puts the built page in the pre-release "p4-web-preview" for a separate preview host.
+# TEST hosting only (branch p4/web). Does NOT touch GitHub Pages (the live page).
+# Takes web.zip from the pre-release "p4-web-preview" (built by run 52982382357 from commit 85d3ae6)
+# and lays it out on the branch "p4-web-files", which raw.githack.com can serve as a web page.
 name: Web build
 
 on:
   workflow_dispatch:
 
-# Free Unity Personal licence = ONE seat (same group as ci.yml and android.yml).
-concurrency:
-  group: unity-personal-license
-  cancel-in-progress: false
-
 jobs:
-  build-web:
-    name: WebGL build
+  host:
+    name: Lay out the test page
     runs-on: ubuntu-latest
-    timeout-minutes: 90
     permissions:
       contents: write
     steps:
-      - name: Free disk space
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-
       - uses: actions/checkout@v4
-        with:
-          lfs: true
-
-      - uses: actions/cache@v4
-        with:
-          path: Library
-          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: |
-            Library-WebGL-
-
-      - uses: game-ci/unity-builder@v6.0.0
-        env:
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          GAME_CI_UNITY_LICENSING_METHOD: personal
-        with:
-          cliVersion: v0.1.72
-          containerRegistryImageVersion: '4'
-          targetPlatform: WebGL
-          buildName: DuneGlider
-          buildMethod: DuneTools.CiBuild.Build
-
-      - name: Find the web page that was built
-        id: find
-        run: |
-          page=$(find build -name index.html | head -1)
-          [ -n "$page" ] || { echo "ERROR: no index.html in the build"; exit 1; }
-          echo "dir=$(dirname "$page")" >> "$GITHUB_OUTPUT"
-
-      - name: Put the page in the pre-release
+      - name: Unpack, split and push
         env:
           GH_TOKEN: ${{ github.token }}
-          DIR: ${{ steps.find.outputs.dir }}
         run: |
-          (cd "$DIR" && zip -qr -0 "$GITHUB_WORKSPACE/web.zip" .)
-          ls -l web.zip; unzip -l web.zip
-          gh release view p4-web-preview >/dev/null 2>&1 || gh release create p4-web-preview --prerelease \
-            --target "$GITHUB_SHA" --title "P4 web test build" --notes "Test build of branch p4/web. Not a release of the game."
-          gh release upload p4-web-preview web.zip --clobber
+          gh release download p4-web-preview -p web.zip -O "$RUNNER_TEMP/web.zip"
+          python3 tools/web_host.py "$RUNNER_TEMP/web.zip" "$RUNNER_TEMP/site"
