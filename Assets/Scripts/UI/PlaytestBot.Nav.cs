@@ -28,13 +28,25 @@ namespace DuneGlider.UI
         {
             if (open.TryGetValue(key, out bool ok)) return ok;
             Vector3 p = At(key);
-            int n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * 0.8f, p + Vector3.up * 1.6f, 0.45f, found,
+            int n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * 0.75f, p + Vector3.up * 1.6f, 0.45f, found,
                 Solid, QueryTriggerInteraction.Ignore);
             ok = true;
             for (int i = 0; i < n; i++)
                 if (!(found[i] is TerrainCollider) && found[i].transform.root != player.transform.root) ok = false;
             open[key] = ok;
             return ok;
+        }
+
+        // A thin wall can stand between two free cells, so the step itself has to be clear too.
+        readonly RaycastHit[] crossed = new RaycastHit[8];
+        bool Walled(Vector3 from, Vector3 to)
+        {
+            Vector3 way = to - from;
+            int n = Physics.CapsuleCastNonAlloc(from + Vector3.up * 0.75f, from + Vector3.up * 1.6f, 0.4f, way.normalized,
+                crossed, way.magnitude, Solid, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (!(crossed[i].collider is TerrainCollider) && crossed[i].transform.root != player.transform.root) return true;
+            return false;
         }
 
         // The way from here to there, or null. Worm ground costs more, as a careful player would go round it.
@@ -64,7 +76,7 @@ namespace DuneGlider.UI
                         int next = Key(Cx(k) + dx, Cz(k) + dz);
                         Vector3 there = At(next);
                         bool near = (there - to).sqrMagnitude < 9f || (there - from).sqrMagnitude < 9f;
-                        if (!near && (!Free(next) || Mathf.Abs(there.y - here.y) > 2.4f)) continue;
+                        if (!near && (!Free(next) || Walled(here, there) || Mathf.Abs(there.y - here.y) > 2.4f)) continue;
                         float step = (dx != 0 && dz != 0 ? 1.41f : 1f) * Cell;
                         if (worm != null && Vector2.Distance(new Vector2(there.x, there.z), worm.TerritoryCenter) <
                             worm.territoryRadius + 30f) step *= 5f;
@@ -104,7 +116,13 @@ namespace DuneGlider.UI
                     path = null;
                     continue;
                 }
-                if (DialogueBox.Talking) { Halt(); yield return TapInteract(); continue; }
+                if (DialogueBox.Talking)
+                {
+                    Halt();
+                    if (FlatDist(player.transform.position, goal) < 30f) { arrived = true; break; }    // the scene we came for
+                    yield return TapInteract();
+                    continue;
+                }
                 Vector3 p = player.transform.position;
                 if (FlatDist(p, goal) < 1.4f && Under(p) == Under(goal)) { arrived = true; break; }
                 if (Under(p) && !Under(goal))

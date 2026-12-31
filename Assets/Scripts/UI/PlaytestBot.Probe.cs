@@ -13,6 +13,7 @@ namespace DuneGlider.UI
     public partial class PlaytestBot
     {
         readonly List<float> darkFace = new List<float>(), litFace = new List<float>();
+        int talkShots, clothShots;    // dialogue camera, checked apart from the walking camera
 
         IEnumerator CameraProbe()
         {
@@ -93,6 +94,11 @@ namespace DuneGlider.UI
                 cam.targetTexture = rt;
                 yield return new WaitForEndOfFrame();
                 cam.Render();
+                if (on == 1)
+                {
+                    talkShots++;
+                    if (Physics.Linecast(DialogueBox.Head.position, cam.transform.position, 1 << CameraRoof.Layer)) clothShots++;
+                }
                 Vector3 v = cam.WorldToViewportPoint(DialogueBox.Head.position + Vector3.up * 0.07f);
                 if (v.z > 0f && v.x > 0.05f && v.x < 0.95f && v.y > 0.05f && v.y < 0.95f)
                 {
@@ -122,7 +128,8 @@ namespace DuneGlider.UI
         }
 
         string FaceSummary() => accept || SaveKeeper.SaveTest ? "" :
-            "\nFACE BRIGHTNESS (0-1) without fill: " + Faces(darkFace) + " | with fill: " + Faces(litFace);
+            "\nFACE BRIGHTNESS (0-1) without fill: " + Faces(darkFace) + " | with fill: " + Faces(litFace) +
+            "\nDIALOGUE CAMERA: cloth between face and camera in " + clothShots + " of " + talkShots + " shots";
 
         IEnumerator CostProbe(string where)
         {

@@ -31,7 +31,8 @@ namespace DuneGlider.CameraRig
 
         public static void Shot(Vector3 place, Vector3 lookAt, float fov, float speed)
         {
-            shotPlace = place;
+            Vector3 near = BeforeCloth(lookAt, place, 0.8f);    // film shots too, unless that lands in a face
+            shotPlace = near;
             shotLook = lookAt;
             shotFov = fov;
             shotSpeed = speed;
@@ -115,6 +116,7 @@ namespace DuneGlider.CameraRig
             var land = Terrain.activeTerrain;
             if (land != null && target.position.y > land.SampleHeight(target.position) + land.transform.position.y - 5f)
                 place.y = Mathf.Max(place.y, land.SampleHeight(place) + land.transform.position.y + 0.5f);
+            place = BeforeCloth(target.position + Vector3.up * 0.6f, place, 0.25f);    // Sora's head stays in view
             transform.position = place;
 
             roll = Mathf.Lerp(roll, riding ? -slide.LeanDegrees * 0.14f : 0f, 1f - Mathf.Exp(-6f * dt));
@@ -167,6 +169,14 @@ namespace DuneGlider.CameraRig
             if (above <= 0f || !Physics.Raycast(target.position, Vector3.up, out var roof, above + collisionRadius,
                     collisionMask & (1 << World.CameraRoof.Layer), QueryTriggerInteraction.Ignore)) return wanted;
             return target.position.y + Mathf.Clamp(roof.distance - collisionRadius - 0.05f, 0f, above);
+        }
+
+        static Vector3 BeforeCloth(Vector3 from, Vector3 to, float closest)
+        {
+            if (!Physics.Linecast(from, to, out var cloth, 1 << World.CameraRoof.Layer, QueryTriggerInteraction.Ignore))
+                return to;
+            float reach = Mathf.Max(closest, cloth.distance - 0.1f);
+            return reach >= Vector3.Distance(from, to) ? to : Vector3.MoveTowards(from, to, reach);
         }
 
         // How far back the camera can go before something solid.
