@@ -91,6 +91,7 @@ namespace DuneGlider.UI
             for (int i = 0; i < 2 && !DialogueBox.Talking && !ChoiceMenu.IsOpen; i++)
             {
                 yield return Reach(Beside(who.position, who.forward * (1.6f - 0.6f * i)));
+                if (i > 0 && accept) yield return GoTo(who.position, 1.3f, 8f);    // a step closer, as a player would
                 yield return new WaitForSecondsRealtime(0.5f);
                 yield return TapInteract();
                 yield return Until(() => DialogueBox.Talking || ChoiceMenu.IsOpen, 2f);

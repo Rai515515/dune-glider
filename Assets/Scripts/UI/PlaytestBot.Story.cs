@@ -78,6 +78,7 @@ namespace DuneGlider.UI
             yield return Deliver(job.id);
             Result(job.id, offered && took && delivered, start,
                 "giver=" + (giver != null) + " offer=" + offered + " took=" + took + " " + why);
+            if (courier.HasCargo) { courier.Data.Complete(false); courier.Earn(0); }    // one failure, not a chain of them
         }
 
         // Hands in the current job. Sets "delivered" and "why".
@@ -103,6 +104,10 @@ namespace DuneGlider.UI
             delivered = handed && marker && lines && paid && once;
             why = "target=" + (target != null) + " marker=" + marker + " lines=" + lines + " paid=" + got +
                   " (expected " + plain + " or " + (plain + bonus) + ") once=" + once;
+            if (!delivered)    // say what was on screen, so the fault can be found without the pictures
+                why += " heard=" + heard.Count + " first='" + (heard.Count > 0 ? heard[0] : "") + "' away=" +
+                    (target == null ? -1f : Vector3.Distance(player.transform.position, target.position)).ToString("0.0") +
+                    " menu=" + ChoiceMenu.IsOpen + " talking=" + DialogueBox.Talking + " at=" + P(player.transform.position);
         }
 
         IEnumerator StoryRun(StoryStep s)

@@ -39,13 +39,14 @@ namespace DuneGlider.UI
 
         // A thin wall can stand between two free cells, so the step itself has to be clear too.
         readonly RaycastHit[] crossed = new RaycastHit[8];
-        bool Walled(Vector3 from, Vector3 to)
+        bool Walled(Vector3 from, Vector3 to, bool touching = false)
         {
             Vector3 way = to - from;
             int n = Physics.CapsuleCastNonAlloc(from + Vector3.up * 0.75f, from + Vector3.up * 1.6f, 0.4f, way.normalized,
                 crossed, way.magnitude, Solid, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
-                if (!(crossed[i].collider is TerrainCollider) && crossed[i].transform.root != player.transform.root) return true;
+                if (!(crossed[i].collider is TerrainCollider) && crossed[i].transform.root != player.transform.root &&
+                    !(touching && crossed[i].distance <= 0f)) return true;    // leaning on a wall is not walking into it
             return false;
         }
 
@@ -75,7 +76,7 @@ namespace DuneGlider.UI
                         int next = Key(Cx(k) + dx, Cz(k) + dz);
                         Vector3 there = At(next);
                         bool near = (there - to).sqrMagnitude < 9f;    // the person or door we came for is solid
-                        if (!near && (!Free(next) || Walled(here, there) || Mathf.Abs(there.y - here.y) > 2.4f)) continue;
+                        if (!near && (!Free(next) || Walled(here, there, k == start) || Mathf.Abs(there.y - here.y) > 2.4f)) continue;
                         float step = (dx != 0 && dz != 0 ? 1.41f : 1f) * Cell;
                         if (worm != null && Vector2.Distance(new Vector2(there.x, there.z), worm.TerritoryCenter) <
                             worm.territoryRadius + 30f) step *= 5f;
