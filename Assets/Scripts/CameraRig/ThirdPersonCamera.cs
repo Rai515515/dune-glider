@@ -31,7 +31,9 @@ namespace DuneGlider.CameraRig
 
         public static void Shot(Vector3 place, Vector3 lookAt, float fov, float speed)
         {
-            Vector3 near = BeforeCloth(lookAt, place, 0.8f);    // film shots too, unless that lands in a face
+            Vector3 near = BeforeCloth(lookAt, place, 0.25f, 1 << World.CameraRoof.Layer);
+            // If a roof leaves too little room, use the ordinary camera, not a shot inside a face.
+            if ((near - lookAt).sqrMagnitude < 0.8f * 0.8f) return;
             shotPlace = near;
             shotLook = lookAt;
             shotFov = fov;
@@ -46,6 +48,11 @@ namespace DuneGlider.CameraRig
         public float ridePitch = 10f;            // degrees it settles at behind the board
         public float rideFollowSeconds = 0.3f;   // s to swing behind the board
         public float lookHoldSeconds = 1.2f;     // s after you look around before it swings back
+
+        public float indoorDistance = 2.8f;  // m: compact shoulder view under roofs
+        public float indoorFov = 65f;       // degrees: preserve context at this distance
+        public float roofSearchHeight = 4f; // m above capsule centre to detect roof
+        float sheltered, roofUntil;
 
         PlayerMotor motor;
         SlideController slide;
@@ -73,6 +80,8 @@ namespace DuneGlider.CameraRig
             yaw = newYaw;
             pitch = 12f;
             reachNow = 1f;
+            sheltered = 0f;
+            roofUntil = -1f;
             if (target == null) return;
             pivotY = Pivot.y;
             transform.position = Pivot - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * reachNow;
@@ -100,7 +109,10 @@ namespace DuneGlider.CameraRig
             if (Mathf.Abs(pivot.y - pivotY) > 5f) { pivotY = pivot.y; ySpeed = 0f; }
             pivotY = Mathf.SmoothDamp(pivotY, pivot.y, ref ySpeed, riding ? 0.09f : 0.05f, 200f, dt);
             pivot.y = pivotY;
-            pivot.y = UnderRoof(pivot.y);
+            int roofMask = collisionMask & (1 << World.CameraRoof.Layer);
+            bool overhead = Physics.Raycast(target.position, Vector3.up, out var roof,
+                roofSearchHeight, roofMask, QueryTriggerInteraction.Ignore);
+            if (overhead) pivot.y = RoofCameraMath.SafePivot(pivot.y, roof.point.y, collisionRadius, roof.normal.y);
 
             ride = Mathf.MoveTowards(ride, riding ? 1f : 0f, dt * 1.5f);
             float ease = Mathf.SmoothStep(0f, 1f, ride);
@@ -108,26 +120,48 @@ namespace DuneGlider.CameraRig
             if (PullBack <= 0f && pull < 0.05f) pull = 0f;
             float reach = distance + pull + ease * (rideExtraDistance + Mathf.InverseLerp(12f, 32f, speed) * 1.2f);
 
-            Quaternion turn = Quaternion.Euler(Mathf.Lerp(pitch, Mathf.Max(pitch, 0f), ease), yaw, 0f);
-            Vector3 back = turn * Vector3.back;
-            Cutaway(target.position + Vector3.up * 0.6f, pivot + back * reach);
+            float outdoorPitch = Mathf.Lerp(pitch, Mathf.Max(pitch, 0f), ease);
+            Vector3 outdoorBack = Quaternion.Euler(outdoorPitch, yaw, 0f) * Vector3.back;
+            // A roof ahead of the outdoor view (including a tent at the doorway) also requests the
+            // compact view. Hold it briefly over the edge so crossing back and forth never flickers.
+            bool roofAhead = Physics.SphereCast(pivot, collisionRadius, outdoorBack, out _,
+                reach, roofMask, QueryTriggerInteraction.Ignore);
+            if (overhead || roofAhead) roofUntil = Time.time + 0.2f;
+            sheltered = RoofCameraMath.Blend(sheltered, Time.time <= roofUntil, dt);
+            reach = Mathf.Lerp(reach, Mathf.Min(reach, indoorDistance), sheltered);
+            float cameraPitch = Mathf.Lerp(outdoorPitch, Mathf.Clamp(outdoorPitch, -12f, 8f), sheltered);
+            if (overhead)
+                cameraPitch = RoofCameraMath.SafePitch(cameraPitch, reach, roof.point.y - pivot.y - RoofCameraMath.VerticalClearance(collisionRadius, roof.normal.y));
+            Vector3 back = Quaternion.Euler(cameraPitch, yaw, 0f) * Vector3.back;
             float free = FreeReach(pivot, back, reach);
+            // Sloped cloth can still obstruct a nominally clear view. Try a lower angle without
+            // changing the player's yaw, accepting it only if it actually creates more room.
+            if ((overhead || roofAhead) && free < Mathf.Min(2.2f, reach) && cameraPitch > -8f)
+            {
+                Vector3 lower = Quaternion.Euler(-8f, yaw, 0f) * Vector3.back;
+                float lowerFree = FreeReach(pivot, lower, reach);
+                if (lowerFree > free + 0.15f) { back = lower; free = lowerFree; }
+            }
             reachNow = free < reachNow ? free : Mathf.Lerp(reachNow, free, 1f - Mathf.Exp(-5f * dt));
             Vector3 place = pivot + back * reachNow;
             var land = Terrain.activeTerrain;
             if (land != null && target.position.y > land.SampleHeight(target.position) + land.transform.position.y - 5f)
                 place.y = Mathf.Max(place.y, land.SampleHeight(place) + land.transform.position.y + 0.5f);
-            place = BeforeCloth(target.position + Vector3.up * 0.6f, place, 0.25f);    // Sora's head stays in view
+            // Terrain correction can raise the camera again. Retest against cloth from the safe pivot.
+            place = BeforeCloth(pivot, place, collisionRadius, roofMask);
             transform.position = place;
 
             roll = Mathf.Lerp(roll, riding ? -slide.LeanDegrees * 0.14f : 0f, 1f - Mathf.Exp(-6f * dt));
-            Vector3 aim = pivot + Vector3.up * (pull * 0.3f);
-            transform.rotation = Quaternion.LookRotation(aim - place) * Quaternion.Euler(0f, 0f, roll);
+            Vector3 aim = pivot + Vector3.up * (pull * 0.3f * (1f - sheltered));
+            Vector3 direction = aim - place;
+            if (direction.sqrMagnitude < 0.0001f) direction = -back;
+            transform.rotation = Quaternion.LookRotation(direction) * Quaternion.Euler(0f, 0f, roll);
 
             if (view != null)
             {
                 float wide = Mathf.Lerp(baseFov, maxFov, Mathf.Clamp01(speed / fovFullSpeed)) +
                              (riding && slide.Boosting ? 4f : 0f);
+                wide = Mathf.Lerp(wide, Mathf.Max(wide, indoorFov), sheltered);
                 fovNow = fovNow < 1f ? wide : Mathf.Lerp(fovNow, wide, 1f - Mathf.Exp(-4f * dt));
                 view.fieldOfView = fovNow;
             }
@@ -141,7 +175,12 @@ namespace DuneGlider.CameraRig
             shot = Mathf.MoveTowards(shot, on ? 1f : 0f, dt * (on ? shotSpeed : shotSpeed > 50f ? 0.7f : 2.6f));
             if (shot <= 0f) return;
             float k = Mathf.SmoothStep(0f, 1f, shot);
-            transform.position = Vector3.Lerp(transform.position, shotPlace, k);
+            Vector3 place = Vector3.Lerp(transform.position, shotPlace, k);
+            int roofMask = collisionMask & (1 << World.CameraRoof.Layer);
+            Vector3 clear = BeforeCloth(shotLook, place, collisionRadius, roofMask);
+            // The transition itself may cross cloth even though both endpoints are clear.
+            if ((clear - place).sqrMagnitude > 0.01f) return;
+            transform.position = place;
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(shotLook - shotPlace), k);
             if (view != null) view.fieldOfView = Mathf.Lerp(fovNow, shotFov, k);
         }
@@ -163,32 +202,19 @@ namespace DuneGlider.CameraRig
             yaw += Mathf.Clamp(off, -60f, 60f) * 0.7f * dt;
         }
 
-        public float cutawayNearer = 2.2f;    // m: cloth that would jam the camera this close is not drawn instead
-
-        void Cutaway(Vector3 head, Vector3 place)
+        static Vector3 BeforeCloth(Vector3 from, Vector3 to, float margin, int mask)
         {
-            Vector3 way = place - head;
-            int n = Physics.RaycastNonAlloc(head, way.normalized, hits, Mathf.Min(cutawayNearer, way.magnitude),
-                collisionMask & (1 << World.CameraRoof.Layer), QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++)
-                if (hits[i].collider.TryGetComponent<World.CameraRoof>(out var roof)) roof.CutAway();
-        }
-
-        // Under a low cloth roof the point the camera swings around has to stay below the cloth.
-        float UnderRoof(float wanted)
-        {
-            float above = wanted - target.position.y;
-            if (above <= 0f || !Physics.Raycast(target.position, Vector3.up, out var roof, above + collisionRadius,
-                    collisionMask & (1 << World.CameraRoof.Layer), QueryTriggerInteraction.Ignore)) return wanted;
-            return target.position.y + Mathf.Clamp(roof.distance - collisionRadius - 0.05f, 0f, above);
-        }
-
-        static Vector3 BeforeCloth(Vector3 from, Vector3 to, float closest)
-        {
-            if (!Physics.Linecast(from, to, out var cloth, 1 << World.CameraRoof.Layer, QueryTriggerInteraction.Ignore) ||
-                (cloth.collider.TryGetComponent<World.CameraRoof>(out var roof) && roof.Cut)) return to;
-            float reach = Mathf.Max(closest, cloth.distance - 0.1f);
-            return reach >= Vector3.Distance(from, to) ? to : Vector3.MoveTowards(from, to, reach);
+            Vector3 way = to - from;
+            float distance = way.magnitude;
+            if (distance < 0.0001f || mask == 0) return to;
+            float reach = distance;
+            // Sphere catches a roof edge grazing the lens; ray fallback catches initial overlaps
+            // that Unity's sphere query can miss.
+            if (Physics.SphereCast(from, margin, way / distance, out var sphere, distance, mask, QueryTriggerInteraction.Ignore))
+                reach = RoofCameraMath.SafeReach(reach, sphere.distance, 0.02f);
+            if (Physics.Linecast(from, to, out var cloth, mask, QueryTriggerInteraction.Ignore))
+                reach = Mathf.Min(reach, RoofCameraMath.SafeReach(distance, cloth.distance, margin));
+            return from + way * (reach / distance);
         }
 
         // How far back the camera can go before something solid.
@@ -199,11 +225,15 @@ namespace DuneGlider.CameraRig
                 collisionMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
-                if (hits[i].transform.root == target.root || hits[i].distance <= 0f) continue;
+                if (hits[i].transform.root == target.root) continue;
                 if (hits[i].collider is TerrainCollider) continue;   // dunes only lift the camera, they never pull it in
-                if (hits[i].collider.TryGetComponent<World.CameraRoof>(out var cut) && cut.Cut) continue;
-                float nearest = hits[i].collider.gameObject.layer == World.CameraRoof.Layer ? 0.15f : 0.5f;    // never through cloth
-                free = Mathf.Min(free, Mathf.Max(nearest, hits[i].distance - 0.2f));
+                if (hits[i].collider.gameObject.layer == World.CameraRoof.Layer)
+                {
+                    free = Mathf.Min(free, RoofCameraMath.SafeReach(reach, hits[i].distance, 0.05f));
+                    continue;
+                }
+                if (hits[i].distance <= 0f) continue;
+                free = Mathf.Min(free, Mathf.Max(0.5f, hits[i].distance - 0.2f));
             }
             return free;
         }
@@ -215,7 +245,7 @@ namespace DuneGlider.CameraRig
             float t = Time.time * 35f;
             Vector3 offset = new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f) *
                              (Shake * 0.35f);
-            transform.position += transform.rotation * offset;
+            transform.position += transform.rotation * offset * (1f - sheltered);
             Shake = Mathf.MoveTowards(Shake, 0f, dt * 2.5f);
         }
     }

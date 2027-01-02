@@ -49,10 +49,12 @@ namespace DuneGlider.World
                 return;
             }
             bool ending = job.id == JobBook.FinalId;
+            float hour = dayNight != null ? dayNight.Hour : 12f;
+            float? handover = dayNight != null ? dayNight.realSeconds : (float?)null;
             DialogueBox.Show(speaker, job.doneLines, () =>
             {
                 int before = courier.Data.Chapter;
-                int earned = courier.CompleteJob(dayNight != null ? dayNight.Hour : 12f);
+                int earned = courier.CompleteJob(hour, handover);
                 if (ending) { StoryTeller.TheEnd(); return; }
                 string text = "+" + earned + " coins";
                 if (job.trustGroup >= 0) text += "\n" + Progress.GroupNames[job.trustGroup] + " trust you more";

@@ -33,7 +33,9 @@ namespace DuneGlider.World
             if (courier != null && courier.HasCargo)
             {
                 busy = true;
-                DialogueBox.Show(speaker, cargoLines, OnCargoTalkDone, gameObject);
+                float hour = dayNight != null ? dayNight.Hour : 12f;
+                float? handover = dayNight != null ? dayNight.realSeconds : (float?)null;
+                DialogueBox.Show(speaker, cargoLines, () => OnCargoTalkDone(hour, handover), gameObject);
             }
             else
             {
@@ -41,12 +43,11 @@ namespace DuneGlider.World
             }
         }
 
-        void OnCargoTalkDone()
+        void OnCargoTalkDone(float hour, float? handover)
         {
             busy = false;
             if (courier == null) return;
-            float hour = dayNight != null ? dayNight.Hour : 12f;
-            courier.CompleteJob(hour);
+            courier.CompleteJob(hour, handover);
             courier.Act1Done = true;
             ActCard.Show(cardText, cardSeconds);
         }

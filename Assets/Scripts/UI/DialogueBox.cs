@@ -28,6 +28,8 @@ namespace DuneGlider.UI
         int openedFrame;
         float openedAt, lineAt;
         PlayerInputReader input;
+        readonly RaycastHit[] shotHits = new RaycastHit[16];
+        readonly Collider[] shotOverlaps = new Collider[16];
 
         // True while anything that needs the player's hands is open: talking, a menu, the map or the title/pause screen.
         public static bool IsOpen => (instance != null && instance.open) || ChoiceMenu.IsOpen || MapScreen.IsOpen || GameMenu.IsOpen || ActCard.StoryOpen;
@@ -116,7 +118,8 @@ namespace DuneGlider.UI
             who = cut >= 0 ? line.Substring(0, cut) : speaker;
             words = cut >= 0 ? line.Substring(cut + 1) : line;
             lineAt = Ui.Now;
-            if (cut == 0) return;                       // told, not spoken: the camera stays
+            // Narration belongs to nobody: stop the previous actor talking and release the close-up.
+            if (cut == 0 || string.IsNullOrEmpty(who)) { focus = null; head = null; return; }
             focus = cut < 0 || who == speaker ? owner : StoryActor.Find(who, Sora());
             head = HeadOf(focus);
         }
@@ -165,15 +168,14 @@ namespace DuneGlider.UI
         void LookAtSpeaker()
         {
             if (black || focus == null || head == null) { Fill(false, default); return; }
-            Vector3 ahead = focus.transform.forward;
-            ahead.y = 0f;
-            if (ahead.sqrMagnitude < 0.01f) return;
-            ahead.Normalize();
-            Vector3 right = Vector3.Cross(Vector3.up, ahead), place = ShotFrom(head.position, ahead, out var face);
-            if (Physics.Linecast(face + ahead * 0.45f, place, out var wall, ~0, QueryTriggerInteraction.Ignore) &&
-                wall.transform.root != focus.transform.root && wall.distance < 1f) return;   // no room for it
-            // The face sits a little left of the middle and above the words.
-            ThirdPersonCamera.Shot(place, face - right * 0.02f + Vector3.down * 0.19f, 43f, 3.2f);
+            if (!DialogueShot.TryFind(head.position, focus.transform.forward, focus.transform,
+                    shotHits, shotOverlaps, out var place, out var face))
+            {
+                Fill(false, default);   // no stale light from the last successful close-up
+                return;
+            }
+            // Keep the face above the dialogue panel, whichever shoulder has space.
+            ThirdPersonCamera.Shot(place, face + Vector3.down * 0.19f, 43f, 3.2f);
             Fill(true, place);
         }
 

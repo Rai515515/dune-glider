@@ -20,10 +20,18 @@ namespace DuneGlider.UI
             var rig = cam.GetComponent<ThirdPersonCamera>();
             int full = rig.collisionMask;
             var roofs = FindObjectsByType<CameraRoof>(FindObjectsSortMode.None);
-            int before = 0, after = 0, views = 0, cut = 0, jammed = 0;
+            int before = 0, after = 0, views = 0, disabledCloth = 0, missingCloth = 0, jammed = 0;
             foreach (var roof in roofs)
             {
                 var shape = roof.GetComponent<MeshCollider>();
+                // CameraRoof is a collider child of the LOD1 mesh; its parent tent holds all cloth LODs.
+                var mesh = roof.transform.parent;
+                var tent = mesh != null && mesh.parent != null ? mesh.parent : mesh;
+                var cloth = new List<Renderer>();
+                if (tent != null)
+                    foreach (var renderer in tent.GetComponentsInChildren<Renderer>(true))
+                        if (renderer.name.Contains("Cloth")) cloth.Add(renderer);
+                if (cloth.Count == 0) missingCloth++;
                 Vector3 c = shape.bounds.center;
                 foreach (var off in new[] { Vector3.zero, Vector3.forward, Vector3.back, Vector3.left, Vector3.right })
                 {
@@ -38,9 +46,14 @@ namespace DuneGlider.UI
                             rig.Face(yaw);
                             yield return new WaitForSeconds(0.25f);
                             Vector3 head = player.transform.position + Vector3.up * 0.6f, way = cam.transform.position - head;
-                            if (fixedNow == 1 && way.magnitude < 1.2f) jammed++;
+                            if (fixedNow == 1)
+                            {
+                                if (way.magnitude < 1.2f) jammed++;
+                                // Do not award a PASS for simply hiding cloth; check each sampled view.
+                                // Ignore LOD-managed enabled flags: forceRenderingOff is the cutaway switch.
+                                if (cloth.Exists(renderer => renderer != null && renderer.forceRenderingOff)) disabledCloth++;
+                            }
                             if (!shape.Raycast(new Ray(head, way.normalized), out _, way.magnitude)) continue;
-                            if (fixedNow == 1 && roof.Cut) { cut++; continue; }    // cloth that is not drawn hides nothing
                             if (fixedNow == 1) after++; else before++;
                         }
                     }
@@ -52,8 +65,14 @@ namespace DuneGlider.UI
                 yield return Shot("roof_" + views);
             }
             rig.collisionMask = full;
-            Step("camera_under_tents", roofs.Length > 0 && after <= views / 20, Time.time,
-                "tents=" + roofs.Length + " views=" + views + " roofBetween before=" + before + " after=" + after + " cutAway=" + cut + " closerThan1.2m=" + jammed);
+            // P4 measured 2/240 blocked and 17/240 too-close samples. Neither ratio may regress;
+            // no cloth may disappear deliberately. The visual target is zero blocked samples.
+            int jamLimit = views * 17 / 240, blockLimit = views * 2 / 240;
+            Step("camera_under_tents", roofs.Length > 0 && after <= blockLimit &&
+                jammed <= jamLimit && disabledCloth == 0 && missingCloth == 0, Time.time,
+                "tents=" + roofs.Length + " views=" + views + " roofBetween before=" + before + " after=" + after +
+                " blockLimit=" + blockLimit + " disabledClothViews=" + disabledCloth + " missingCloth=" + missingCloth +
+                " closerThan1.2m=" + jammed + " limit=" + jamLimit);
         }
 
         // Sora hidden by something solid at corners and slopes around the places people go.

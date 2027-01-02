@@ -93,17 +93,22 @@ namespace DuneGlider.UI
             bool marker = MapPlace.TargetPosition(job.targetId).HasValue;
             var target = Target(job.targetId);
             int pay = courier.Data.PayFor(job);
-            bool late = job.dueReal > 0f && sky.realSeconds >= job.dueReal;
+            float handoverEarliest = sky.realSeconds;
             yield return Press(target);
+            float handoverObserved = sky.realSeconds;
             yield return ReadAll("deliver_" + id);
             bool lines = Same(expected), handed = !courier.HasCargo;
-            int plain = CourierMath.Payout(pay, late), got = handed ? courier.LastPaid : 0;
-            int bonus = late ? 0 : (int)(plain * 0.3f);    // the fast-delivery extra, if the time allowed it
-            bool paid = got == plain || got == plain + bonus;
+            float arrived = handed ? (courier.LastHandoverReal ?? handoverObserved) : handoverObserved;
+            bool arrivalRecorded = courier.LastHandoverReal.HasValue && arrived >= handoverEarliest && arrived <= handoverObserved;
+            bool late = job.dueReal > 0f ? arrived >= job.dueReal : CourierMath.IsLate(DayClock.HourAt(arrived), job.dueHour);
+            int plain = JobKinds.Pay(pay, job.kind, job.knocks, late), got = handed ? courier.LastPaid : 0;
+            float rideSeconds = job.takenReal > 0f ? arrived - job.takenReal : 0f;
+            int bonus = late ? 0 : CourierMath.FastBonus(plain, rideSeconds, job.parSeconds);
+            bool paid = arrivalRecorded && got == plain + bonus;
             bool once = handed && courier.CompleteJob(sky.Hour) == 0 && courier.Data.done.FindAll(d => d == id).Count == 1;
             delivered = handed && marker && lines && paid && once;
             why = "target=" + (target != null) + " marker=" + marker + " lines=" + lines + " paid=" + got +
-                  " (expected " + plain + " or " + (plain + bonus) + ") once=" + once;
+                  " (expected " + (plain + bonus) + ") arrival=" + arrivalRecorded + " once=" + once;
             if (!delivered)    // say what was on screen, so the fault can be found without the pictures
                 why += " heard=" + heard.Count + " first='" + (heard.Count > 0 ? heard[0] : "") + "' away=" +
                     (target == null ? -1f : Vector3.Distance(player.transform.position, target.position)).ToString("0.0") +

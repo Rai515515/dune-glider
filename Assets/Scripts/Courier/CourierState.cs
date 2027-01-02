@@ -54,6 +54,7 @@ namespace DuneGlider.Courier
                 }
             }
             Data.Take(job);
+            ClearHandoverReport();
             Changed?.Invoke();
         }
 
@@ -69,18 +70,27 @@ namespace DuneGlider.Courier
         }
 
         // Hands in the current job and returns the money earned (0 if there was no job).
-        // What the last hand-in paid, apart from coins found or fined on the road.
+        // What the last hand-in paid, apart from coins found or fined on the road. Cleared when taking/loading work.
         public int LastPaid { get; private set; }
+        public float? LastHandoverReal { get; private set; }    // s on the game clock when the receiver was reached
 
-        public int CompleteJob(float hourNow)
+        void ClearHandoverReport()
+        {
+            LastPaid = 0;
+            LastHandoverReal = null;
+        }
+
+        // Spoken lines can take as long as the player needs. Judge the ride at handover, not after reading them.
+        public int CompleteJob(float hourNow, float? handoverReal = null)
         {
             if (CurrentJob == null) return 0;
             var job = CurrentJob;
-            bool late = job.dueReal > 0f && Clock != null
-                ? Clock.realSeconds >= job.dueReal
+            float? arrived = handoverReal ?? (Clock != null ? Clock.realSeconds : (float?)null);
+            bool late = job.dueReal > 0f && arrived.HasValue
+                ? arrived.Value >= job.dueReal
                 : CourierMath.IsLate(hourNow, job.dueHour);
             int earned = Data.Complete(late);
-            float seconds = Clock != null && job.takenReal > 0f ? Clock.realSeconds - job.takenReal : 0f;
+            float seconds = arrived.HasValue && job.takenReal > 0f ? arrived.Value - job.takenReal : 0f;
             int bonus = late ? 0 : CourierMath.FastBonus(earned, seconds, job.parSeconds);
             Data.money += bonus;
             string time = CourierMath.Clock(seconds);
@@ -91,6 +101,7 @@ namespace DuneGlider.Courier
                 UI.Toast.Show("Best time on this road: " + time, 5f);
             earned += bonus;
             LastPaid = earned;
+            LastHandoverReal = arrived;
             Changed?.Invoke();
             return earned;
         }
@@ -127,6 +138,7 @@ namespace DuneGlider.Courier
         {
             Data = saved ?? new Progress();
             Data.Repair();
+            ClearHandoverReport();
             Changed?.Invoke();
         }
     }
